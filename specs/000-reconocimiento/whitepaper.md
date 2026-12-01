@@ -2,7 +2,7 @@
 
 > **Procedencia**: transcripción íntegra (texto) del PDF
 > `.opencode/resources/CypherDream_v3.pdf`, documento FUNDACIONAL del
-> proyecto (~2019; el titular del repositorio lo sitúa como el vigente
+> proyecto (2018; el titular del repositorio lo sitúa como el vigente
 > cuando se desarrolló el sistema, hace unos 8 años; nada se ha vuelto a
 > desarrollar desde entonces — testimonio del titular, 2026-12-01).
 > Transcripción verbatim, sin alterar el contenido ni la autoría (es copia

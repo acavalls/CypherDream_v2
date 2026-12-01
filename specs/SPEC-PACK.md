@@ -7,7 +7,7 @@ documenta; las correcciones corresponden a la modernización.
 
 **Documento genérico de proyecto** (qué es CypherDream, qué existe hoy, hacia
 dónde va): `specs/PROYECTO.md`. La temática del proyecto está documentada en
-los dos documentos FUNDACIONALES (~2019) del fundador, transcritos verbatim al
+los dos documentos FUNDACIONALES (2018) del fundador, transcritos verbatim al
 paquete: `specs/000-reconocimiento/whitepaper.md` y
 `specs/000-reconocimiento/estado-y-limitaciones.md` (PDF originales en
 `.opencode/resources/`).
@@ -115,7 +115,7 @@ tenían valor», acta P25). R3 sigue vivo hasta la rotación.
 | Documento | Qué contiene | Cuándo consultarlo |
 |---|---|---|
 | **`specs/PROYECTO.md`** | Documento genérico de proyecto: qué es CypherDream (visión fundacional), qué existe hoy, decisiones del negocio y objetivo de la modernización. | Primera lectura de cualquiera que llegue al proyecto. |
-| **`whitepaper.md`** | Transcripción verbatim del whitepaper fundacional (~2019): visión, stack y los dos módulos (mercado + servicios científicos). Documento FUNDACIONAL, no visión vigente. | Para conocer la idea original y citar la intención fundacional. |
+| **`whitepaper.md`** | Transcripción verbatim del whitepaper fundacional (2018): visión, stack y los dos módulos (mercado + servicios científicos). Documento FUNDACIONAL, no visión vigente. | Para conocer la idea original y citar la intención fundacional. |
 | **`estado-y-limitaciones.md`** | Transcripción verbatim del complemento fundacional: estado declarado en su época, pruebas de rendimiento (33 GB en 6 h), 9 limitaciones reconocidas por el fundador y la hoja de ruta nunca ejecutada. | Para entender por qué el sistema es como es y qué quedó pendiente. |
 | `mapa-sistema.md` | Mapa completo del sistema: contrato, cliente, servidor e infraestructura, con evidencia fichero:línea. | Para localizar cualquier componente antes de tocarlo. |
 | **Glosario** | No existe como fichero: está como **Anexo A de este SPEC-PACK** (abajo). | Ante cualquier término ambiguo. |

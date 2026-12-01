@@ -17,6 +17,14 @@ client/package.json:19), que sugiere que el código se escribió hacia
 eventos de la sesión de trabajo del agente sí tienen fecha cierta
 (2026-11-17).
 
+**Actualización 2026-12-01** (testimonio del titular del repositorio):
+el proyecto se desarrolló en **2018**; desde entonces no se ha vuelto a
+desarrollar nada. El testimonio prevalece sobre la inferencia: todas las
+fechas aproximadas «~2019» de este documento deben leerse como **2018**
+(la evidencia indirecta de react-scripts 3.0.1, publicada en 2019,
+correspondería a una actualización de dependencias posterior o al
+traslado del snapshot, no a la fecha de desarrollo).
+
 **Sobre "quién"**: no hay ni un solo nombre de persona en ningún comentario
 del proyecto. Los responsables aparecen como roles: "el autor del código"
 (anónimo), "CypherDream" (persona jurídica implícita en el Tutorial), "el

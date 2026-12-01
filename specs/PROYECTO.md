@@ -25,7 +25,7 @@ transcrito en `specs/000-reconocimiento/whitepaper.md`). Su idea central:
   separados; el sistema nunca almacena datasets ni claves en servidor.
 
 **Estado de la visión**: el whitepaper y su documento complementario
-(`estado-y-limitaciones.md`) son FUNDACIONALES (~2019): eran el vigente
+(`estado-y-limitaciones.md`) son FUNDACIONALES (2018): eran el vigente
 cuando se desarrolló el sistema y no se ha vuelto a desarrollar nada desde
 entonces (testimonio del titular, 2026-12-01). NO constituyen la visión
 vigente: la única dirección ratificada desde entonces está en las actas

@@ -4,7 +4,7 @@
 > `.opencode/resources/CurrentState_and_Limitations_v3.pdf`, documento
 > FUNDACIONAL complementario del whitepaper (`whitepaper.md`), al que el
 > whitepaper remite seis veces (limitaciones 3, 5, 6, 9 y Testing).
-> Mismo origen y época (~2019). Transcripción verbatim.
+> Mismo origen y época (2018). Transcripción verbatim.
 > **Estado**: histórico. Es testimonio del fundador de la época; NO
 > refleja el sistema actual (el reconocimiento completo está en
 > `mapa-sistema.md` y las 10 specs de `specs/`). Las divergencias y
