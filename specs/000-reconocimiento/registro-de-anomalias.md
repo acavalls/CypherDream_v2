@@ -749,6 +749,177 @@ resultado; no disponible en todo el registro), **NEGOCIO** (quién y cuándo).
   pregunta de visibilidad. Contradice que el código lo permita (el
   contrato acepta nombrar data owner a cualquier cuenta). CERRADA.
 
+## A-42 — El precio vacío NO produce NaN: publica un dataset gratuito de 0 wei (corrección del dato de RN-09/A-08)
+
+- Descripción: ejecución real de la expresión de producción
+  (Forms.js:180, MyDatasets.js:74, GenomicsForm.js:233, DicomForm.js:232;
+  testigo CÓDIGO ejecutado en Node v20.12.2, 2026-12-01):
+  `Math.pow(10, 18) * ""` es **0**, no NaN. Con el campo de precio vacío,
+  `new BigNumber(0)` produce 0 wei y la publicación NO revierte: queda
+  registrado un dataset gratuito. La afirmación de RN-09 y A-08 («precio
+  vacío produce NaN y revierte la publicación») era una SUPOSICIÓN
+  errónea. Solo con el campo inexistente (undefined) `bignumber.js 8.0.1`
+  produce la instancia "NaN" (cadena) sin lanzar.
+- Testigos: CÓDIGO ejecutado — test/caracterizacion/01-conversion-eth-wei.test.js
+  («CONGELA comportamiento actual (A-42)»); Forms.js:180; MyDatasets.js:74.
+  DATOS: no disponible. NEGOCIO: no disponible.
+- Clasificación: **ACCIDENTAL** (defecto de la documentación de
+  reconocimiento + fallo silencioso real: el precio vacío publica
+  gratuitamente sin aviso).
+- Depende de: vendedores que publiquen sin rellenar el precio.
+- Tratamiento: corregir en modernización (validación de precio vacío); el
+  comportamiento de 0 wei está congelado en la red de caracterización.
+- Decisión pendiente: — (el precio 0 explícito ya es legítimo según el
+  negocio, acta P9; el precio VACÍO que publica gratis sin aviso es el
+  defecto).
+- Congelado en: test/caracterizacion/01-conversion-eth-wei.test.js y
+  caso C5 del golden master (test/caracterizacion/master/).
+
+## A-43 — La mutación local del Admin sin selección (index null) borra la última solicitud real de la lista
+
+- Descripción: ejecución real de la transcripción de Admin.js:94-99 /
+  107-112 con `index` en su valor inicial `null` (Admin.js:13): 
+  `newArr[null] = newArr[newArr.length-1]` NO añade un índice, sino una
+  propiedad NO índice llamada "null"; el `delete newArr[newArr.length-1]`
+  y el recorte eliminan la ÚLTIMA solicitud real de la lista (y la copia
+  del último queda en la propiedad oculta "null"). La SUPOSICIÓN del
+  reconocimiento («añade una entrada null y después recorta, con
+  resultado dependiente del motor», flujo-aplicacion 4.3 variante A) era
+  incorrecta.
+- Testigos: CÓDIGO ejecutado — test/caracterizacion/07-mutacion-lista-solicitudes.test.js
+  («CONGELA comportamiento actual (A-43)»); Admin.js:13, 94-99, 107-112.
+  DATOS: no disponible. NEGOCIO: no disponible.
+- Clasificación: **BUG A SECAS** (un clic sin selección corrompe la lista
+  local: pierde la última entrada aunque nada se haya enviado on-chain).
+- Depende de: admins que usen los botones sin seleccionar solicitud.
+- Tratamiento: corregir en modernización (guard de selección y aprobación
+  por identidad, ya decidido en A-11); comportamiento congelado.
+- Decisión pendiente: — (A-11 ya decidió aprobación por identidad).
+- Congelado en: test/caracterizacion/07-mutacion-lista-solicitudes.test.js.
+
+## A-44 — getBalance() NO devuelve las fees: devuelve TODO el balance del contrato (custodias incluidas), y las fees no tienen getter público
+
+- Descripción: hallazgo de la ejecución real del bytecode en la red de
+  caracterización on-chain (testigo CÓDIGO ejecutado en la EVM
+  ethereumjs-vm 2.4.0, 2026-12-01). `getBalance()` (Marketplace.sol:625-631)
+  devuelve `address(this).balance`: el ETH físico del contrato, que incluye
+  las custodias abiertas de las deals, las fees acumuladas y los wei
+  huérfanos del reparto 95/5 (A-10). Las fees de la variable `fees`
+  (Marketplace.sol:36, declarada sin `public`) NO tienen getter: su único
+ _manifestación observable_ es la transferencia de `ownerWithdrawal`
+  (Marketplace.sol:223-230). Cualquiera que lea `getBalance()` como «fees
+  del mercado» obtiene una cifra desfasada e inflada (con custodias de 2 ETH
+  abiertas, `getBalance()` devolvió 4.2 ETH cuando las fees reales eran
+  4 wei).
+- Testigos: CÓDIGO ejecutado — test/caracterizacion/contrato/c05-retiro.test.js
+  (aritmética exacta de custodias, fees y huérfanos) y
+  c07-emergencia.test.js; Marketplace.sol:36, 223-230, 294-297, 625-631.
+  DATOS: no disponible. NEGOCIO: no disponible.
+- Clasificación: **ACCIDENTAL** (semántica engañosa del getter + opacidad
+  de las fees).
+- Depende de: cualquier lector del contrato (UI, dashboards, auditorías)
+  que interprete getBalance() como fees.
+- Tratamiento: registrar tal cual (no corregir en esta fase); en
+  modernización, exponer getter de fees o renombrar getBalance().
+- Decisión pendiente: —
+- Congelado en: test/caracterizacion/contrato/c05-retiro.test.js
+  (balances wei a wei) y caso del golden master on-chain
+  (test/caracterizacion/contrato/master-contrato/).
+
+## A-45 — El retiro del VENDEDOR escribe la autorización del COMPRADOR (allowWithdrawalbyDataPurchaser = true en withdrawTransactionBalance)
+
+- Descripción: hallazgo de la lectura + ejecución real (2026-12-01).
+  `withdrawTransactionBalance` (Marketplace.sol:298) pone
+  `allowWithdrawalbyDataPurchaser[buyer][id] = true` cuando retira el
+  VENDEDOR. La autorización es conceptualmente del comprador
+  (allowWithdrawal, Marketplace.sol:214-221); el retiro del vendedor la
+  escribe por él. Efecto observable: una deal retirada por puerta 2 (los 5
+  minutos, sin autorización) queda con el flag de autorización a true, y el
+  estado on-chain ya no distingue una deal autorizada por el comprador de
+  una retirada unilateralmente por el vendedor.
+- Testigos: CÓDIGO — Marketplace.sol:298 (dentro de
+  withdrawTransactionBalance); CÓDIGO ejecutado —
+  test/caracterizacion/contrato/c05-retiro.test.js (puerta 2) y
+  c04-entrega.test.js (idempotencia del flag).
+  DATOS: no disponible. NEGOCIO: no disponible.
+- Clasificación: **ACCIDENTAL** (escritura cruzada de estado; sin daño
+  directo hoy porque el flag solo habilita la puerta 1 del propio vendedor,
+  que ya retiró).
+- Depende de: cualquier lógica futura que lea el flag como «el comprador
+  aprobó» (p. ej. disputas, analítica, migraciones).
+- Tratamiento: registrar tal cual; revisar en modernización al tocar el
+  flujo de retiro.
+- Decisión pendiente: —
+- Congelado en: test/caracterizacion/contrato/c05-retiro.test.js y
+  c04-entrega.test.js.
+
+## A-46 — allowWithdrawal es idempotente: reautorizar prospera (reescritura del mismo valor)
+
+- Descripción: hallazgo de la ejecución real (2026-12-01). Llamar
+  `allowWithdrawal` dos veces NO revierte la segunda vez: el require solo
+  exige `passwordSentbyDataOwner == true` (Marketplace.sol:218), que sigue
+  cumplido; la segunda llamada reescribe `true` y emite el evento de nuevo.
+  (Cotejo: `passwordUpload` SÍ revierte en el segundo envío,
+  Marketplace.sol:197.)
+- Testigos: CÓDIGO ejecutado — test/caracterizacion/contrato/c04-entrega.test.js
+  («segunda autorización prospera (reescritura idempotente)»);
+  Marketplace.sol:214-221.
+  DATOS: no disponible. NEGOCIO: no disponible.
+- Clasificación: **INFORMATIVA** (asimetría menor con passwordUpload; sin
+  daño observable).
+- Depende de: —
+- Tratamiento: congelado tal cual; sin acción prevista.
+- Decisión pendiente: —
+- Congelado en: test/caracterizacion/contrato/c04-entrega.test.js.
+
+## A-47 — Tras destroyAndSend, TODAS las llamadas al contrato «prosperan» como no-ops silenciosos y las custodias son irrecuperables
+
+- Descripción: hallazgo de la ejecución real (2026-12-01). Tras
+  `destroyAndSend` (selfdestruct, Destructible.sol), la cuenta del contrato
+  queda sin código y sin balance; cualquier llamada posterior —lectura o
+  escritura, de quien sea— devuelve ÉXITO con retorno vacío sin hacer nada
+  (la EVM ejecuta una cuenta vacía). La UI y cualquier integración seguirán
+  obteniendo «éxito» de un contrato muerto, y los ETH en custodia que se
+  drenaron no son reclamables por ningún procedimiento del sistema.
+  Complementa la decisión de negocio del 2026-11-18 (A-34: retirar el
+  freezer en modernización).
+- Testigos: CÓDIGO ejecutado — test/caracterizacion/contrato/c07-emergencia.test.js
+  («CONGELA comportamiento actual (A-47)»); Destructible.sol
+  (installed_contracts/zeppelin/contracts/lifecycle/).
+  DATOS: no disponible. NEGOCIO: no disponible (A-34 ya decidió retirarlo).
+- Clasificación: **ACCIDENTAL** (semántica EVM post-destrucción con
+  superfície de engaño para la UI).
+- Depende de: que alguien llame al contrato después de su destrucción.
+- Tratamiento: registrar tal cual; en modernización, al retirar el freezer
+  (A-34), considerar una estrategia de aviso en la UI.
+- Decisión pendiente: — (A-34).
+- Congelado en: test/caracterizacion/contrato/c07-emergencia.test.js.
+
+## A-48 — No existe lógica de calendario en el sistema: los plazos son segundos de bloque; no hay tratamiento de fin de mes ni bisiestos
+
+- Descripción: verificación de cierre de la red de caracterización
+  (2026-12-01). El sistema no contiene ningún código de calendario: los
+  plazos on-chain son aritmética de segundos sobre `now` (timestamp de
+  bloque; Marketplace.sol:35, 290, 310-311) y los plazos mostrados al
+  usuario son divisiones enteras de milisegundos de época (Buyer.js:390,
+  MyDeals.js:220). No existe tratamiento de fechas de calendario (fin de
+  mes, bisiestos, zonas horarias) porque no hay ningún cálculo de fechas de
+  calendario en el sistema. Se registra para cerrar la cuestión «¿qué pasa
+  con las fechas fin de mes/bisiesto?» planteada en el reconocimiento: no
+  hay superficie donde pueda ocurrir.
+- Testigos: CÓDIGO — Marketplace.sol:35, 290, 310-311; Buyer.js:390;
+  MyDeals.js:220; CÓDIGO ejecutado —
+  test/caracterizacion/contrato/c01-roles.test.js (getTime = timestamp del
+  bloque) y 04-cuenta-atras.test.js (divisiones enteras de época).
+  DATOS: no disponible. NEGOCIO: no disponible.
+- Clasificación: **INFORMATIVA** (ausencia, no defecto).
+- Depende de: —
+- Tratamiento: registrar tal cual; si modernización introduce plazos
+  calendario, habrá que diseñarlo desde cero.
+- Decisión pendiente: —
+- Congelado en: test/caracterizacion/contrato/c01-roles.test.js y
+  04-cuenta-atras.test.js.
+
 ---
 
 ## Tabla resumen
