@@ -471,6 +471,12 @@ resultado; no disponible en todo el registro), **NEGOCIO** (quién y cuándo).
   CONCLUYENTE — no está decidido si existió o sigue en hoja de ruta. Sigue
   ABIERTA; pasa a la agenda de la próxima ronda (acta, sección «Pendiente
   para próxima ronda»).
+- **Cierre 2026-12-01** (acta `acta-cierre-pendientes.md`, NEGOCIO: DIR):
+  «No lo sé. Igual a día de hoy no tiene ni sentido lo del MyERC721.» —
+  La tokenización NO está en la hoja de ruta; el comentario de Forms.js:180
+  queda como rastro histórico sin objeto. Reclasificada: **rastro
+  histórico** (fuera de alcance de la modernización salvo decisión
+  futura). CERRADA.
 
 ## A-25 — El roundtrip de identificador bytes32↔base58 está copiado en diez puntos
 
@@ -653,6 +659,12 @@ resultado; no disponible en todo el registro), **NEGOCIO** (quién y cuándo).
   CONCLUYENTE — «tenemos que investigar» (mainnet vs red de bajo coste vs
   local). Sigue ABIERTA; agenda de la próxima ronda, ligada al camino a
   producción (misma condición que A-05).
+- **Cierre 2026-12-01** (acta `acta-cierre-pendientes.md`, NEGOCIO: DIR):
+  estrategia acordada — primero una blockchain SIN DINERO REAL, y mainnet
+  una vez validado. La red concreta de la fase de pruebas queda como
+  decisión de diseño de modernización. Reclasificada: **decisión de
+  diseño pendiente de modernización** (ya no requiere negocio). CERRADA
+  como cuestión de negocio.
 
 ## A-36 — El nodo IPFS remoto (209.250.245.197) fue desactivado sin constancia
 
@@ -682,6 +694,11 @@ resultado; no disponible en todo el registro), **NEGOCIO** (quién y cuándo).
 - **Actualización 2026-11-18** (acta, P21, NEGOCIO: DIR): SIN RESPUESTA
   CONCLUYENTE — no está decidido quién responde de las advertencias. Sigue
   ABIERTA; agenda de la próxima ronda.
+- **Cierre 2026-12-01** (acta `acta-cierre-pendientes.md`, NEGOCIO: DIR
+  delega; decisión del agente): responsable operativo de TODAS las
+  advertencias «no tocar» = el TITULAR DEL REPOSITORIO; toda modificación
+  de ficheros marcados exige su aprobación explícita (acta o commit).
+  Criterio: sin autoría atribuible (A-38) no hay reparto posible. CERRADA.
 
 ## A-38 — El proyecto carece de autoría, fechas e historial: nace de un snapshot único
 
@@ -700,6 +717,10 @@ resultado; no disponible en todo el registro), **NEGOCIO** (quién y cuándo).
   memoria del sistema. La mitad restante (quién fue el equipo original)
   queda SIN RESPUESTA: el proyecto queda formalmente sin autoría
   atribuible. CERRADA parcialmente.
+- **Cierre 2026-12-01** (acta `acta-cierre-pendientes.md`, NEGOCIO: DIR):
+  mitad humana cerrada — «Yo. No pongas nombre»: el equipo original se
+  identifica con el titular actual del proyecto; sin nombre en la
+  documentación viva. CERRADA.
 
 ## A-39 — El bilingüismo es deliberado: comentarios históricos en inglés, contenido nuevo en español
 
@@ -976,31 +997,24 @@ resultado; no disponible en todo el registro), **NEGOCIO** (quién y cuándo).
 
 ## Lista de clasificaciones PENDIENTES (agenda de la próxima conversación con el negocio)
 
-> **Estado tras la entrevista del 2026-11-18** (acta
-> `entrevista-negocio.md`): de las 13 cuestiones que integraban esta
-> lista, quedaron CERRADAS 9 (A-11, A-14, A-15, A-20, A-21, A-32, A-33,
-> A-34, A-36 y la mitad técnica de A-38), DESCARTADAS por falta de datos
-> las arqueologías (A-03/06/10/23, acta P25) y APLAZADAS A-05 (acta P3).
-> La lista NO queda vacía: las entradas vigentes son las que siguen.
+> **Estado a 2026-12-01** (acta `acta-cierre-pendientes.md`): la lista
+> queda **VACÍA**. Las cuatro entradas vigentes de la entrevista del
+> 2026-11-18 (A-24, A-35, A-37 y la mitad humana de A-38) se cerraron en
+> la conversación de cierre, junto con las cinco preguntas nuevas de la
+> ronda anterior (índice Firebase extinto, clúster IPFS extinto, rotación
+> de credenciales decidida como «rotación total en el corte»,
+> apelación de disputas abierta para diseño, prohibición admin-vendedor
+> decidida en la concesión). Las anomalías A-42 a A-48 quedaron
+> ratificadas sin objeción.
+>
+> Lo que queda ya NO requiere negocio: son decisiones de DISEÑO de
+> modernización (red de la fase de pruebas, base de datos índice nueva,
+> sistema de validación y su apelación, almacenamiento IPFS) y tareas
+> técnicas no bloqueantes (`npm audit`, A-13).
 
-**Entradas pendientes vigentes (agenda de la siguiente conversación):**
+---
 
-1. **A-24** — ¿Existió o está planificado MyERC721? ¿La tokenización sigue
-   en la hoja de ruta? (acta P19, DIR: sin respuesta concluyente)
-2. **A-35** — ¿Cuál es la red de destino real del negocio (mainnet, L2,
-   otra)? «Tenemos que investigar» (acta P20, DIR)
-3. **A-37** — ¿Quién responde operativo de cada advertencia «no tocar»?
-   (acta P21, DIR: sin respuesta concluyente)
-4. **A-38 (mitad humana)** — ¿Quién fue el equipo original? (acta P22,
-   DIR: sin respuesta concluyente)
-
-**Preguntas nuevas surgidas de la entrevista** (acta, sección «Pendiente
-para próxima ronda»): estado real de la base índice Firebase tras la
-pérdida de datos; existencia y ubicación del clúster IPFS de pruebas
-fuera del repositorio; alcance exacto de la rotación de credenciales en
-el camino a producción; quién ejercerá la apelación humana del sistema de
-validación de disputas; en qué punto implementar la prohibición
-admin-vendedor (solicitud vs concesión).
-
-**Nota técnica no bloqueante**: `npm audit` (A-13) sigue pendiente como
-tarea de análisis estático de dependencias; no requiere negocio.
+**Historial de esta sección** (conservado por trazabilidad): la lista
+estuvo vacía tras la constitución (2026-11-17), se pobló con 13
+cuestiones, la entrevista del 2026-11-18 la dejó en 4 + 5 preguntas
+nuevas, y la conversación de cierre del 2026-12-01 la dejó vacía.
