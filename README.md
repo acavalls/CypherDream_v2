@@ -2,7 +2,7 @@
 
 **Un mercado de datos biológicos y una plataforma de servicios científicos**
 
-> ⚠️ **Este repositorio es un proyecto legacy (~2019) en proceso de
+> ⚠️ **Este repositorio es un proyecto legacy (2018) en proceso de
 > modernización.** El código original no se toca: se está modernizando
 > mediante ingeniería inversa — el comportamiento actual está congelado
 > con 235 pruebas automáticas y especificado en 10 especificaciones
