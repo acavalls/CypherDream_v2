@@ -1,0 +1,184 @@
+{
+  "descripcion": "Golden master ON-CHAIN del contrato Marketplace.sol (bytecode real en EVM in-process)",
+  "fechaCongelacion": "2026-12-01",
+  "cuentas": {
+    "owner": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+    "admin": "0x1563915e194d8cfba1943570603f7606a3115508",
+    "vendedorA": "0x5cbdd86a2fa8dc4bddd8a8f69dba48572eec07fb",
+    "vendedorB": "0x7564105e977516c53be337314c7e53838967bdac",
+    "comprador": "0xe1fae9b4fab2f5726677ecfa912d96b0b683e6a9",
+    "tercero": "0xdb2430b4e9ac14be6554d3942822be74811a1af9"
+  },
+  "contrato": "0xae519fc2ba8e6ffe6473195c092bf1bae986ff90",
+  "pasos": [
+    {
+      "paso": "despliegue del contrato (lo paga el owner)",
+      "de": "owner",
+      "ok": true,
+      "gasUsed": "3279700",
+      "timestamp": 1000
+    },
+    {
+      "paso": "vendedorA solicita condición de vendedor",
+      "de": "vendedorA",
+      "ok": true,
+      "gasUsed": "64558",
+      "timestamp": 9000
+    },
+    {
+      "paso": "owner aprueba a vendedorA (índice 0)",
+      "de": "owner",
+      "ok": true,
+      "gasUsed": "38837",
+      "timestamp": 9001
+    },
+    {
+      "paso": "vendedorA publica X a 2 ETH",
+      "de": "vendedorA",
+      "ok": true,
+      "gasUsed": "167898",
+      "timestamp": 9010
+    },
+    {
+      "paso": "tercero pide ser vendedor (1 de 3, RN-04)",
+      "de": "tercero",
+      "ok": true,
+      "gasUsed": "64558",
+      "timestamp": 9020
+    },
+    {
+      "paso": "tercero pide ser vendedor (2 de 3, RN-04)",
+      "de": "tercero",
+      "ok": true,
+      "gasUsed": "49558",
+      "timestamp": 9021
+    },
+    {
+      "paso": "tercero pide ser vendedor (3 de 3, RN-04)",
+      "de": "tercero",
+      "ok": true,
+      "gasUsed": "49558",
+      "timestamp": 9022
+    },
+    {
+      "paso": "comprador compra X pagando 2.05 (el cliente flota: RN-23)",
+      "de": "comprador",
+      "ok": true,
+      "gasUsed": "294731",
+      "timestamp": 9030
+    },
+    {
+      "paso": "comprador registra su clave pública",
+      "de": "comprador",
+      "ok": true,
+      "gasUsed": "70493",
+      "timestamp": 9040
+    },
+    {
+      "paso": "vendedorA entrega IV y clave cifradas",
+      "de": "vendedorA",
+      "ok": true,
+      "gasUsed": "112514",
+      "timestamp": 9050
+    },
+    {
+      "paso": "comprador autoriza el retiro (puerta 1)",
+      "de": "comprador",
+      "ok": true,
+      "gasUsed": "46763",
+      "timestamp": 9060
+    },
+    {
+      "paso": "vendedorA retira su 95 %",
+      "de": "vendedorA",
+      "ok": true,
+      "gasUsed": "73762",
+      "timestamp": 9070
+    },
+    {
+      "paso": "owner cobra las fees",
+      "de": "owner",
+      "ok": true,
+      "gasUsed": "21896",
+      "timestamp": 9080
+    },
+    {
+      "paso": "vendedorA publica Y a 1 ETH",
+      "de": "vendedorA",
+      "ok": true,
+      "gasUsed": "137898",
+      "timestamp": 9100
+    },
+    {
+      "paso": "comprador compra Y con 1 ETH exacto",
+      "de": "comprador",
+      "ok": true,
+      "gasUsed": "272224",
+      "timestamp": 9110
+    },
+    {
+      "paso": "comprador recupera Y (9110 + 301, 100 %)",
+      "de": "comprador",
+      "ok": true,
+      "gasUsed": "63338",
+      "timestamp": 9411
+    },
+    {
+      "paso": "vendedorA publica Z a 1 ETH",
+      "de": "vendedorA",
+      "ok": true,
+      "gasUsed": "137898",
+      "timestamp": 9500
+    },
+    {
+      "paso": "vendedorA retira Z del catálogo (sin historial)",
+      "de": "vendedorA",
+      "ok": true,
+      "gasUsed": "61470",
+      "timestamp": 9510
+    },
+    {
+      "paso": "comprador compra Z retirado «gratis» (refund íntegro)",
+      "de": "comprador",
+      "ok": true,
+      "gasUsed": "264731",
+      "timestamp": 9520
+    }
+  ],
+  "estadoFinal": {
+    "saldos": {
+      "owner": "0x36372cf33e3bf7076f",
+      "admin": "0x056bc75e2d63100000",
+      "vendedorA": "0x058625861c544276e2",
+      "vendedorB": "0x056bc75e2d63100000",
+      "comprador": "0x055005f0c614388dc8",
+      "tercero": "0x056bc75e2d630d80a6",
+      "contrato": "0x"
+    },
+    "estados": {
+      "precioX": "2000000000000000000",
+      "precioY": "1000000000000000000",
+      "precioZ": "0",
+      "totalDatasets": "2",
+      "vendedorAesVendedor": "1",
+      "terceroEsVendedor": "0",
+      "solicitudesPendientes": "3",
+      "esCompradorX": "1",
+      "passwordEnviadaX": "1",
+      "retiroAutorizadoX": "1",
+      "custodiaX": "0",
+      "checkpointOwnerX": "9050",
+      "clavePublicaComprador": "clavePublicaDelComprador",
+      "ivX": "aXY=",
+      "claveX": "aKk=",
+      "esCompradorY": "0",
+      "custodiaY": "0",
+      "esCompradorZ": "1",
+      "vendedorAesOwnerZ": "0",
+      "listaComprador": [
+        "0xf1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1",
+        "0xf3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3"
+      ]
+    }
+  }
+}

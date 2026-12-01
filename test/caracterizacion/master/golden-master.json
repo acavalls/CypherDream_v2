@@ -1,0 +1,494 @@
+{
+  "casos": [
+    {
+      "caso": "C1",
+      "entrada": {
+        "bytes32": "0x59948439065f29619ef41280cbb932be52c56d99c5966b65e0111239f098bbef",
+        "bytesFichero": 70000000,
+        "checkpointInicioCustodia": 700,
+        "consulta": {
+          "Address": "",
+          "Age": "30",
+          "Country": "Francia",
+          "Data": "VCF",
+          "Gender": ""
+        },
+        "periodoRetirada": 300,
+        "precioEth": "2.05",
+        "saldoCustodiaWei": "99",
+        "tiempoBloque": 1000
+      },
+      "salida": {
+        "busquedaParcial": [
+          "30/España/VCF",
+          "30/SPAIN/BAM",
+          "40/Francia/VCF"
+        ],
+        "busquedaTotal": [],
+        "idBase58": "QmUNLLsPACCz1vLxQVkXqqLX5R1X345qqfHbsf67hvA3Nn",
+        "minutosRestantesComprador": "0",
+        "minutosRestantesVendedor": "0",
+        "precioMostrado": "2.05",
+        "receta": {
+          "chunkSize": 30000000,
+          "directorioBase": "QmUNLLsPACCz1vLxQVkXqqLX5R1X345qqfHbsf67hvA3Nn",
+          "nombresPartes": [
+            "part_0000.txt",
+            "part_0001.txt",
+            "part_0002.txt"
+          ],
+          "numeroPartes": 3,
+          "sizeEnlaceDeclarado": 37
+        },
+        "reparto95y5": {
+          "bloqueado": "1",
+          "comision": "4",
+          "repartido": "98",
+          "vendedor": "94"
+        },
+        "weiCompraDicom": "2049999999999999700",
+        "weiCompraGenomics": "2049999999999999700",
+        "weiFormulario": "2049999999999999700"
+      }
+    },
+    {
+      "caso": "C2",
+      "entrada": {
+        "bytes32": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "bytesFichero": 30000000,
+        "checkpointInicioCustodia": 0,
+        "consulta": {
+          "Address": "",
+          "Age": "",
+          "Country": "",
+          "Data": "VCF",
+          "Gender": ""
+        },
+        "periodoRetirada": 300,
+        "precioEth": "8.2",
+        "saldoCustodiaWei": "20",
+        "tiempoBloque": 1000000000
+      },
+      "salida": {
+        "busquedaParcial": [
+          "30/España/VCF",
+          "40/Francia/VCF"
+        ],
+        "busquedaTotal": [
+          "30/España/VCF",
+          "40/Francia/VCF"
+        ],
+        "idBase58": "QmNLei78zWmzUdbeRB3CiUfAizWUrbeeZh5K1rhAQKCh51",
+        "minutosRestantesComprador": "-16666661",
+        "minutosRestantesVendedor": "-16666661",
+        "precioMostrado": "8.2",
+        "receta": {
+          "chunkSize": 30000000,
+          "directorioBase": "QmUNLLsPACCz1vLxQVkXqqLX5R1X345qqfHbsf67hvA3Nn",
+          "nombresPartes": [
+            "part_0000.txt"
+          ],
+          "numeroPartes": 1,
+          "sizeEnlaceDeclarado": 37
+        },
+        "reparto95y5": {
+          "bloqueado": "0",
+          "comision": "1",
+          "repartido": "20",
+          "vendedor": "19"
+        },
+        "weiCompraDicom": "8199999999999999000",
+        "weiCompraGenomics": "8199999999999999000",
+        "weiFormulario": "8199999999999999000"
+      }
+    },
+    {
+      "caso": "C3",
+      "entrada": {
+        "bytes32": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "bytesFichero": 1,
+        "checkpointInicioCustodia": 699,
+        "consulta": {
+          "Address": "",
+          "Age": "",
+          "Country": "",
+          "Data": "",
+          "Gender": ""
+        },
+        "periodoRetirada": 300,
+        "precioEth": "0.07",
+        "saldoCustodiaWei": "1",
+        "tiempoBloque": 1000
+      },
+      "salida": {
+        "busquedaParcial": [],
+        "busquedaTotal": [],
+        "idBase58": "QmfZy5bvk7a3DQAjCbGNtmrPXWkyVvPrdnZMyBZ5q5ieKG",
+        "minutosRestantesComprador": "0",
+        "minutosRestantesVendedor": "0",
+        "precioMostrado": "0.07",
+        "receta": {
+          "chunkSize": 30000000,
+          "directorioBase": "QmUNLLsPACCz1vLxQVkXqqLX5R1X345qqfHbsf67hvA3Nn",
+          "nombresPartes": [
+            "part_0000.txt"
+          ],
+          "numeroPartes": 1,
+          "sizeEnlaceDeclarado": 37
+        },
+        "reparto95y5": {
+          "bloqueado": "1",
+          "comision": "0",
+          "repartido": "0",
+          "vendedor": "0"
+        },
+        "weiCompraDicom": "70000000000000010",
+        "weiCompraGenomics": "70000000000000010",
+        "weiFormulario": "70000000000000010"
+      }
+    },
+    {
+      "caso": "C4",
+      "entrada": {
+        "bytes32": "0xabababababababababababababababababababababababababababababababab",
+        "bytesFichero": 30000000,
+        "checkpointInicioCustodia": 1000,
+        "consulta": {
+          "Address": "",
+          "Age": "",
+          "Country": "España",
+          "Data": "",
+          "Gender": ""
+        },
+        "periodoRetirada": 300,
+        "precioEth": "0",
+        "saldoCustodiaWei": "0",
+        "tiempoBloque": 1000
+      },
+      "salida": {
+        "busquedaParcial": [
+          "30/España/VCF"
+        ],
+        "busquedaTotal": [
+          "30/España/VCF"
+        ],
+        "idBase58": "QmZtnFaddFtzGNT8BxdHVbQrhSFdq1pWxud5z4fA4kxfDt",
+        "minutosRestantesComprador": "5",
+        "minutosRestantesVendedor": "5",
+        "precioMostrado": "0",
+        "receta": {
+          "chunkSize": 30000000,
+          "directorioBase": "QmUNLLsPACCz1vLxQVkXqqLX5R1X345qqfHbsf67hvA3Nn",
+          "nombresPartes": [
+            "part_0000.txt"
+          ],
+          "numeroPartes": 1,
+          "sizeEnlaceDeclarado": 37
+        },
+        "reparto95y5": {
+          "bloqueado": "0",
+          "comision": "0",
+          "repartido": "0",
+          "vendedor": "0"
+        },
+        "weiCompraDicom": "0",
+        "weiCompraGenomics": "0",
+        "weiFormulario": "0"
+      }
+    },
+    {
+      "caso": "C5",
+      "entrada": {
+        "bytes32": "0x1212121212121212121212121212121212121212121212121212121212121212",
+        "bytesFichero": 30000001,
+        "checkpointInicioCustodia": 640,
+        "consulta": {
+          "Address": "",
+          "Age": "30",
+          "Country": "España",
+          "Data": "",
+          "Gender": ""
+        },
+        "periodoRetirada": 300,
+        "precioEth": "",
+        "saldoCustodiaWei": "19",
+        "tiempoBloque": 1000
+      },
+      "salida": {
+        "busquedaParcial": [
+          "30/España/VCF",
+          "30/SPAIN/BAM"
+        ],
+        "busquedaTotal": [
+          "30/España/VCF"
+        ],
+        "idBase58": "QmPZC2gZNhRMpi7GvJtab1tvciuLeDmnvT8f1fk1D6egsj",
+        "minutosRestantesComprador": "-1",
+        "minutosRestantesVendedor": "-1",
+        "precioMostrado": "0",
+        "receta": {
+          "chunkSize": 30000000,
+          "directorioBase": "QmUNLLsPACCz1vLxQVkXqqLX5R1X345qqfHbsf67hvA3Nn",
+          "nombresPartes": [
+            "part_0000.txt",
+            "part_0001.txt"
+          ],
+          "numeroPartes": 2,
+          "sizeEnlaceDeclarado": 37
+        },
+        "reparto95y5": {
+          "bloqueado": "1",
+          "comision": "0",
+          "repartido": "18",
+          "vendedor": "18"
+        },
+        "weiCompraDicom": "0",
+        "weiCompraGenomics": "0",
+        "weiFormulario": "0"
+      }
+    },
+    {
+      "caso": "C6",
+      "entrada": {
+        "bytes32": "0xdeadbeefcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+        "bytesFichero": 90000000,
+        "checkpointInicioCustodia": 701,
+        "consulta": {
+          "Address": "",
+          "Age": "",
+          "Country": "",
+          "Data": "",
+          "Gender": "Male"
+        },
+        "periodoRetirada": 300,
+        "precioEth": "1.1",
+        "saldoCustodiaWei": "100",
+        "tiempoBloque": 1000
+      },
+      "salida": {
+        "busquedaParcial": [],
+        "busquedaTotal": [],
+        "idBase58": "QmdKtt159tN54pC1wi3pGEPcn4FD3nCAfmVMCkGN3f5ejN",
+        "minutosRestantesComprador": "0",
+        "minutosRestantesVendedor": "0",
+        "precioMostrado": "1.1",
+        "receta": {
+          "chunkSize": 30000000,
+          "directorioBase": "QmUNLLsPACCz1vLxQVkXqqLX5R1X345qqfHbsf67hvA3Nn",
+          "nombresPartes": [
+            "part_0000.txt",
+            "part_0001.txt",
+            "part_0002.txt"
+          ],
+          "numeroPartes": 3,
+          "sizeEnlaceDeclarado": 37
+        },
+        "reparto95y5": {
+          "bloqueado": "0",
+          "comision": "5",
+          "repartido": "100",
+          "vendedor": "95"
+        },
+        "weiCompraDicom": "1100000000000000100",
+        "weiCompraGenomics": "1100000000000000100",
+        "weiFormulario": "1100000000000000100"
+      }
+    },
+    {
+      "caso": "C7",
+      "entrada": {
+        "bytes32": "0x01232323232323232323232323232323ff",
+        "bytesFichero": 65000000,
+        "checkpointInicioCustodia": -2600,
+        "consulta": {
+          "Address": "",
+          "Age": "",
+          "Country": "SPAIN",
+          "Data": "",
+          "Gender": ""
+        },
+        "periodoRetirada": 300,
+        "precioEth": "3.14",
+        "saldoCustodiaWei": "21",
+        "tiempoBloque": 1000
+      },
+      "salida": {
+        "busquedaParcial": [
+          "30/SPAIN/BAM"
+        ],
+        "busquedaTotal": [
+          "30/SPAIN/BAM"
+        ],
+        "idBase58": "4KTJo3Ug5v7W5vC64TTksXaYop",
+        "minutosRestantesComprador": "-55",
+        "minutosRestantesVendedor": "-55",
+        "precioMostrado": "3.14",
+        "receta": {
+          "chunkSize": 30000000,
+          "directorioBase": "QmUNLLsPACCz1vLxQVkXqqLX5R1X345qqfHbsf67hvA3Nn",
+          "nombresPartes": [
+            "part_0000.txt",
+            "part_0001.txt",
+            "part_0002.txt"
+          ],
+          "numeroPartes": 3,
+          "sizeEnlaceDeclarado": 37
+        },
+        "reparto95y5": {
+          "bloqueado": "1",
+          "comision": "1",
+          "repartido": "20",
+          "vendedor": "19"
+        },
+        "weiCompraDicom": "3140000000000000000",
+        "weiCompraGenomics": "3140000000000000000",
+        "weiFormulario": "3140000000000000000"
+      }
+    },
+    {
+      "caso": "C8",
+      "entrada": {
+        "bytes32": "0xa5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a55a",
+        "bytesFichero": 0,
+        "checkpointInicioCustodia": 940,
+        "consulta": {
+          "Address": "",
+          "Age": "40",
+          "Country": "",
+          "Data": "BAM",
+          "Gender": ""
+        },
+        "periodoRetirada": 300,
+        "precioEth": "0.5",
+        "saldoCustodiaWei": "40",
+        "tiempoBloque": 1000
+      },
+      "salida": {
+        "busquedaParcial": [
+          "40/Francia/VCF",
+          "30/SPAIN/BAM"
+        ],
+        "busquedaTotal": [],
+        "idBase58": "QmZVGUipqCMCV1cagv1VY5fc4rngZon8qzGdz8JsoAUfGM",
+        "minutosRestantesComprador": "4",
+        "minutosRestantesVendedor": "4",
+        "precioMostrado": "0.5",
+        "receta": {
+          "chunkSize": 30000000,
+          "directorioBase": "QmUNLLsPACCz1vLxQVkXqqLX5R1X345qqfHbsf67hvA3Nn",
+          "nombresPartes": [],
+          "numeroPartes": 0,
+          "sizeEnlaceDeclarado": 37
+        },
+        "reparto95y5": {
+          "bloqueado": "0",
+          "comision": "2",
+          "repartido": "40",
+          "vendedor": "38"
+        },
+        "weiCompraDicom": "500000000000000000",
+        "weiCompraGenomics": "500000000000000000",
+        "weiFormulario": "500000000000000000"
+      }
+    },
+    {
+      "caso": "C9",
+      "entrada": {
+        "bytes32": "0xf0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f00f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+        "bytesFichero": 70000000,
+        "checkpointInicioCustodia": 0,
+        "consulta": {
+          "Address": "",
+          "Age": "",
+          "Country": "",
+          "Data": "BAM",
+          "Gender": ""
+        },
+        "periodoRetirada": 300,
+        "precioEth": "123.456789",
+        "saldoCustodiaWei": "101",
+        "tiempoBloque": 0
+      },
+      "salida": {
+        "busquedaParcial": [
+          "30/SPAIN/BAM"
+        ],
+        "busquedaTotal": [
+          "30/SPAIN/BAM"
+        ],
+        "idBase58": "QmeZBeTQkxhZm15NSyitzzVFUBJpjMpGS3ZYAvK8tJVg7g",
+        "minutosRestantesComprador": "5",
+        "minutosRestantesVendedor": "5",
+        "precioMostrado": "123.456789",
+        "receta": {
+          "chunkSize": 30000000,
+          "directorioBase": "QmUNLLsPACCz1vLxQVkXqqLX5R1X345qqfHbsf67hvA3Nn",
+          "nombresPartes": [
+            "part_0000.txt",
+            "part_0001.txt",
+            "part_0002.txt"
+          ],
+          "numeroPartes": 3,
+          "sizeEnlaceDeclarado": 37
+        },
+        "reparto95y5": {
+          "bloqueado": "1",
+          "comision": "5",
+          "repartido": "100",
+          "vendedor": "95"
+        },
+        "weiCompraDicom": "123456789000000000000",
+        "weiCompraGenomics": "123456789000000000000",
+        "weiFormulario": "123456789000000000000"
+      }
+    },
+    {
+      "caso": "C10",
+      "entrada": {
+        "bytes32": "0x1234567890abcdefefefefefefefefefefefefef00",
+        "bytesFichero": 29999999,
+        "checkpointInicioCustodia": 699,
+        "consulta": {
+          "Address": "",
+          "Age": "40",
+          "Country": "España",
+          "Data": "VCF",
+          "Gender": ""
+        },
+        "periodoRetirada": 300,
+        "precioEth": "1e-7",
+        "saldoCustodiaWei": "19",
+        "tiempoBloque": 1000
+      },
+      "salida": {
+        "busquedaParcial": [
+          "40/Francia/VCF",
+          "30/España/VCF"
+        ],
+        "busquedaTotal": [],
+        "idBase58": "NiNFVnAFuRo5viFqH3MnmBheJxe3t5m",
+        "minutosRestantesComprador": "0",
+        "minutosRestantesVendedor": "0",
+        "precioMostrado": "1e-7",
+        "receta": {
+          "chunkSize": 30000000,
+          "directorioBase": "QmUNLLsPACCz1vLxQVkXqqLX5R1X345qqfHbsf67hvA3Nn",
+          "nombresPartes": [
+            "part_0000.txt"
+          ],
+          "numeroPartes": 1,
+          "sizeEnlaceDeclarado": 37
+        },
+        "reparto95y5": {
+          "bloqueado": "1",
+          "comision": "0",
+          "repartido": "18",
+          "vendedor": "18"
+        },
+        "weiCompraDicom": "100000000000",
+        "weiCompraGenomics": "100000000000",
+        "weiFormulario": "100000000000"
+      }
+    }
+  ]
+}

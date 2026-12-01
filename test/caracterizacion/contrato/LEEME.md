@@ -1,0 +1,107 @@
+# LEEME — Red de caracterización ON-CHAIN del contrato Marketplace.sol
+
+## Qué es esta red
+
+Congelación del comportamiento ACTUAL del contrato inteligente
+`contracts/Marketplace.sol` mediante **ejecución real de su bytecode**
+(no de mocks, no de transcripciones). Constituye la cobertura del hueco
+declarado en el reconocimiento: «la ley del mercado» era la única parte
+del sistema sin red de caracterización.
+
+- Método: ejecutar-transcribir-congelar, igual que la red del cliente
+  (`test/caracterizacion/LEEME` raíz), pero con la EVM real.
+- Fecha de congelación: **2026-12-01**.
+- Regla de oro vigente: si un test falla, se corrigue el TEST o se
+  registra una anomalía; el código de producción NO se toca (fase de
+  protección, constitución v1.0.0).
+
+## Cómo se ejecuta
+
+```bash
+npm test        # corre la red completa: cliente (01-09) + contrato (c01-c07) + masters
+```
+
+El corredor (`test/caracterizacion/run.js`) descubre recursivamente los
+`*.test.js`, los ejecuta en orden secuencial y soporta tests asíncronos.
+La API es describe/it/assert nativos, compatible con mocha (y con
+`truffle test` si algún día se dispone de él; hoy truffle NO está
+instalado — ver nota de corredor abajo).
+
+## Evidencia previa: el artefacto es el código actual
+
+`verificar-artefacto.js` compila `Marketplace.sol` con el **solc 0.4.25
+ya instalado** (el mismo compilador que produjo el artefacto, según el
+metadato de `build/contracts/Marketplace.json`) y compara:
+
+- Código ejecutable: **IDÉNTICO** al del artefacto (23848 hex).
+- Difiere solo el hash swarm final de los metadatos (no es código
+  ejecutable; truffle lo regenera con sus propios nombres de fichero).
+
+Por eso el harness despliega el bytecode del ARTEFACTO de producción.
+
+## El harness (`harness.js`)
+
+- **Cero dependencias nuevas** (constitución, Principio IV): usa lo que
+  ya está en `node_modules` como transitivas: `ethereumjs-vm 2.4.0` (la
+  EVM real; ganache de la época está construido sobre ella), 
+  `ethereumjs-tx 1.3.7`, `ethereumjs-abi 0.6.7`, `ethereumjs-util 6.0.0`,
+  `solc 0.4.25`.
+- Cuentas deterministas: claves privadas fijas → direcciones fijas
+  congelables (`owner`, `admin`, `vendedorA`, `vendedorB`, `comprador`,
+  `tercero`). Fondos iniciales: owner 1000 ETH (paga el despliegue),
+  resto 100 ETH.
+- **Control del tiempo**: cada transacción corre en un bloque con
+  timestamp explícito, que es lo que el contrato lee como `now`
+  (Marketplace.sol:267, 290, 311). Así se congelan las fronteras reales
+  de los 5 minutos al segundo.
+- Los saldos se leen directamente del trie del estado (fuente de verdad;
+  `getAccountBalance` del StateManager 2.4.0 devuelve el buffer crudo).
+- **Parches de infraestructura del harness** (no tocan código de
+  producción): levelup 1.x enruta `batch()` y el vaciado de checkpoints
+  por `createWriteStream()` (level-ws), que se cuelga en Node 20
+  («Callback was already called»); se sustituye por un Writable
+  secuencial equivalente. Registrado aquí como desviación documentada,
+  igual que el corredor propio del cliente.
+
+## Nota de corredor (desviación documentada)
+
+La constitución (Principio IV) asigna los tests al runner nativo
+`truffle test` «ya presente en el proyecto». Hecho verificado: **truffle
+no está instalado** ni en `package.json` ni globalmente (AGENTS.md lo
+marcaba como SUPOSICIÓN pendiente). La red usa el corredor nativo sin
+dependencias `run.js`, con API mocha-compatible; migrar a `truffle test`
+cuando se apruebe su instalación es directo (los ficheros no cambian).
+
+## Fronteras y hallazgos clave congelados
+
+- Puerta 2 del retiro (Marketplace.sol:290): comparación **ESTRICTA**
+  (`now > t + 300`): en el segundo exacto t+300 AÚN revierte; abre en
+  t+301. Igual en la recuperación (Marketplace.sol:310).
+- La recuperación devuelve el **100 %** de la custodia; el retiro del
+  vendedor, el 95 % con división entera (wei huérfanos: A-10).
+- `rejectPassword` es `onlyBuyer` (lo rechaza el comprador,
+  Marketplace.sol:196) y borra IV/clave (RN-37).
+- El contrato permite `passwordUpload` sin clave pública del comprador:
+  el guard de RN-22 vive en la UI, no on-chain.
+- Anomalías nuevas de la ejecución: A-44 (getBalance no son las fees),
+  A-45 (el retiro escribe la autorización del comprador), A-46
+  (idempotencia de allowWithdrawal), A-47 (no-ops silenciosos tras
+  destroy), A-48 (no hay lógica de calendario). Registro:
+  `specs/000-reconocimiento/registro-de-anomalias.md`.
+
+## Golden master on-chain
+
+`master-contrato/master-contrato.json` congela el flujo completo
+(18 pasos, gas incluido, saldos wei a wei): flujo feliz → recuperación →
+deal fantasma.
+
+**Regla del master (igual que el master del cliente): solo se regenera
+con una decisión de negocio documentada.**
+
+```bash
+node test/caracterizacion/contrato/master-contrato/generar.js   # SOLO con decisión de negocio
+```
+
+El test `master-contrato.test.js` re-ejecuta el escenario y compara byte
+a byte; si falla, el contrato cambió de comportamiento: registrar la
+divergencia, no regenerar.
