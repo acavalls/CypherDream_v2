@@ -941,6 +941,54 @@ resultado; no disponible en todo el registro), **NEGOCIO** (quién y cuándo).
 - Congelado en: test/caracterizacion/contrato/c01-roles.test.js y
   04-cuenta-atras.test.js.
 
+## A-49 — La documentación fundacional promete más de lo que el sistema implementa
+
+- Descripción: hallazgo de 2026-12-01 al incorporar al paquete los dos
+  documentos fundacionales (whitepaper `CypherDream_v3.pdf` y complemento
+  `CurrentState_and_Limitations_v3.pdf`, transcritos en
+  `whitepaper.md` y `estado-y-limitaciones.md`). El whitepaper promete
+  «tokens in custody are given automatically to the corresponding good
+  actor» ante conflictos (§3.1) y pago «in exchange of Ether (ETH) or any
+  other created ERC20 token» (Abstract). El sistema real no implementa
+  ninguna de las dos: con clave errónea el comprador pierde el dinero
+  (A-01) y solo se paga en ETH. MATIZACIÓN del propio fundador: su
+  complemento ya reconocía los límites — «the smart contract reach is
+  limited against some situations», con reputación, ban y verificación de
+  validez como trabajo pendiente (Limitaciones §6) — y la resolución
+  automática era aspiración, no conducta. La hoja de ruta fundacional
+  (servicios científicos, ERC-20, ICO, testnet) llevó ~8 años sin
+  ejecutarse (testimonio del titular, 2026-12-01: «era el vigente cuando
+  se desarrolló el proyecto, hace 8 años. No se ha vuelto a desarrollar
+  nada desde entonces»). Dato histórico de rendimiento registrado por el
+  fundador: cifrado+subida de un fasta de 33 GB en 6 h y descarga en 3 h
+  30 min en hardware de ~2010 (CurrentState §Testing); respalda la receta
+  de troceado congelada en S-07. Testimonio adicional del fundador sobre
+  los formularios: «Genomics and DICOM (and they probably don't have much
+  sense)» (Limitaciones §4) — contexto para S-02/S-06.
+- Testigos: DOCUMENTO — whitepaper §3.1 y Abstract (transcripción
+  specs/000-reconocimiento/whitepaper.md); CurrentState_and_Limitations
+  §5.2, §Limitaciones 1/4/6/7 y §Testing, §Further developments
+  (transcripción specs/000-reconocimiento/estado-y-limitaciones.md);
+  CÓDIGO — A-01 ( Buyer.js:32, 175, 362-365; Marketplace.sol:310),
+  A-24 (MyERC721 no usado), S-03 FR-010 (solo ETH, precio en wei).
+  DATOS: no disponible. NEGOCIO: titular, 2026-12-01 (validez histórica
+  del whitepaper; servicios científicos fuera de la modernización).
+- Clasificación: **INFORMATIVA** (divergencia documental fundacional, ya
+  reconocida en parte por el propio fundador; sin conducta a corregir
+  más allá de las anomalías ya registradas).
+- Depende de: A-01 (rechazo inalcanzable), A-24 (tokenización cerrada),
+  P2 (sistema de validación, diseño pendiente).
+- Tratamiento: registrar tal cual. Cierres cruzados: ERC-20/ICO → A-24
+  (fuera de hoja de ruta); testnet → estrategia en dos fases (acta de
+  cierre §1.2); servicios científicos → DECISIÓN DEL NEGOCIO
+  (testimonio del titular, 2026-12-01): descrito pero no implementado,
+  NO va en la modernización; solo en una ampliación futura del proyecto;
+  resolución automática «buen actor» → sistema de validación P2, sin
+  diseño aún.
+- Decisión pendiente: — (todas cerradas; la de servicios científicos se
+  cerró con esta entrada).
+- Congelado en: — (documento; sin comportamiento ejecutable).
+
 ---
 
 ## Tabla resumen
@@ -1011,6 +1059,12 @@ resultado; no disponible en todo el registro), **NEGOCIO** (quién y cuándo).
 > modernización (red de la fase de pruebas, base de datos índice nueva,
 > sistema de validación y su apelación, almacenamiento IPFS) y tareas
 > técnicas no bloqueantes (`npm audit`, A-13).
+>
+> **Actualización 2026-12-01 (A-49)**: registrada la divergencia
+> documental fundacional (whitepaper) sin pendiente de negocio nuevo;
+> la cuestión de los servicios científicos quedó cerrada el mismo día
+> (fuera de la modernización, solo en ampliación futura). La lista
+> PENDIENTE sigue VACÍA.
 
 ---
 
