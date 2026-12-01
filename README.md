@@ -1,7 +1,6 @@
 # CypherDream
 
 **Un mercado de datos biológicos y una plataforma de servicios científicos**
-*("A biological data marketplace and a scientific services platform" — eslogan fundacional)*
 
 > ⚠️ **Este repositorio es un proyecto legacy (~2019) en proceso de
 > modernización.** El código original no se toca: se está modernizando
