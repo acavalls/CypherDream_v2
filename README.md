@@ -1,2 +1,91 @@
 # CypherDream
-A biological data marketplace and a scientific services platform
+
+**Un mercado de datos biológicos y una plataforma de servicios científicos**
+*("A biological data marketplace and a scientific services platform" — eslogan fundacional)*
+
+> ⚠️ **Este repositorio es un proyecto legacy (~2019) en proceso de
+> modernización.** El código original no se toca: se está modernizando
+> mediante ingeniería inversa — el comportamiento actual está congelado
+> con 235 pruebas automáticas y especificado en 10 especificaciones
+> inversas — para después reconstruirlo con tecnologías actuales
+> respetando ese contrato. Completada la modernización, se podrán crear
+> nuevas especificaciones para ampliar funcionalidades (p. ej. los
+> servicios científicos descritos en el whitepaper fundacional, hoy fuera
+> de alcance) o para pivotar hacia otro tipo de producto.
+
+## ¿Qué es CypherDream?
+
+CypherDream es una plataforma de compraventa de datos biológicos (genómicos
+BAM/VCF e imagen médica DICOM) sobre Ethereum:
+
+- El **vendedor** cifra el dataset en su propio navegador (AES, clave
+  aleatoria), lo trocea y lo sube a un almacenamiento distribuido (IPFS), y
+  registra el identificador y el precio en el contrato.
+- El **comprador** paga en ETH: el dinero queda en **custodia** en el
+  contrato hasta que la operación se resuelve.
+- El vendedor entrega las **claves cifradas** del dataset (cifradas con la
+  clave pública del comprador); el comprador descarga, descifra y autoriza
+  el cobro (95 % para el vendedor, 5 % de comisión) o recupera su dinero
+  íntegro.
+- El propietario del contrato dispone de un **interruptor de emergencia**
+  (pausa) y de capacidades de administración (altas de vendedores,
+  retirada de comisiones, destrucción).
+
+## Cómo funciona (flujo de una operación)
+
+```mermaid
+flowchart LR
+    V[Vendedor] -->|1. cifra AES<br/>en su navegador| P[Partes cifradas<br/>en IPFS]
+    V -->|2. registra id + precio| C[Contrato Marketplace<br/>Ethereum]
+    P -.->|identificador| C
+    CO[Comprador] -->|3. paga ETH| C
+    C -->|4. custodia<br/>el pago| C
+    V -->|5. entrega claves<br/>cifradas ECIES| C
+    C -->|6. comprador descarga<br/>y descifra| CO
+    CO -->|7a. autoriza: cobro<br/>95% vendedor / 5% comisión| C
+    CO -->|7b. o recupera:<br/>devolución 100%| C
+```
+
+## Estado actual del proyecto
+
+| Elemento | Estado |
+|---|---|
+| Reconocimiento (ingeniería inversa) | ✅ Completo: 10 especificaciones (`specs/001..010/`) |
+| Red de seguridad | ✅ 235/235 pruebas en verde (`npm test`) |
+| Registro de anomalías | ✅ 49 hallazgos documentados (A-01..A-49) |
+| Decisiones de negocio | ✅ Todas ratificadas (lista de pendientes vacía) |
+| Congelado pendiente | ⏳ Rutas HTTP y remesa end-to-end (primera tarea de la modernización) |
+| Modernización | 🔜 Siguiente fase |
+| Servicios científicos / token | 🚫 Fuera de alcance (solo en una ampliación futura) |
+
+## Ejecutar las pruebas
+
+```bash
+npm test    # red completa: 235 pruebas (cliente + contrato + masters)
+```
+
+Regla de oro: si una prueba falla, **se corrige la prueba, nunca el
+sistema**. Los «golden masters» (fotografías completas de operaciones) solo
+se regeneran con decisión de negocio documentada.
+
+## Documentación
+
+| Documento | Contenido |
+|---|---|
+| [`specs/PROYECTO.md`](specs/PROYECTO.md) | Documento genérico de proyecto: qué es, qué existe, hacia dónde va |
+| [`specs/SPEC-PACK.md`](specs/SPEC-PACK.md) | Entrada única al paquete: resumen ejecutivo, riesgos, índice, glosario |
+| [`specs/000-reconocimiento/whitepaper.md`](specs/000-reconocimiento/whitepaper.md) | Whitepaper fundacional (transcripción del PDF) |
+| [`specs/000-reconocimiento/estado-y-limitaciones.md`](specs/000-reconocimiento/estado-y-limitaciones.md) | Estado y limitaciones declarados por el fundador (transcripción) |
+| [`specs/001..010/`](specs/) | Las 10 especificaciones inversas del comportamiento actual |
+| [`specs/000-reconocimiento/registro-de-anomalias.md`](specs/000-reconocimiento/registro-de-anomalias.md) | Los 49 hallazgos con clasificación y tratamiento |
+
+## Avisos
+
+- **Credenciales**: el repositorio contiene material de despliegue
+  versionado; su rotación total está decidida y debe ejecutarse antes de
+  exponer el proyecto (riesgo R3).
+- **Código legacy congelado**: `Marketplace.sol`, `migrations/`, `build/`
+  y la configuración de despliegue no se modifican en esta fase
+  (constitución v1.0.0).
+- Contenido nuevo en español de España; sin autoría atribuible en
+  documentación nueva (decisión de negocio).
