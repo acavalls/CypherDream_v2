@@ -22,9 +22,9 @@ description: "Lista de tareas de implementación de la feature"
 
 **Purpose**: estructura inicial de las tres adiciones del plan
 
-- [ ] T001 Crear `docker-compose.yml` en raíz con PostgreSQL 16, nodo Kubo (puerto 5001) y peer de IPFS Cluster (9094), con volúmenes nombrados persistentes y healthchecks por servicio
-- [ ] T002 [P] Crear esqueleto del proyecto Hardhat en `blockchain/`: `package.json`, `tsconfig.json`, `hardhat.config.ts` (red local por defecto, Solidity 0.8.x), `scripts/deploy.ts` y `.gitignore` propio (artefactos y caché)
-- [ ] T003 [P] Crear esqueleto del cliente en `client-v2/`: `package.json`, `vite.config.ts`, `tsconfig.json`, `index.html`, `src/main.tsx`, `src/App.tsx` y estructura `src/pages/` con las cuatro pantallas shell
+- [X] T001 Crear `docker-compose.yml` en raíz con PostgreSQL 16, nodo Kubo (puerto 5001) y peer de IPFS Cluster (9094), con volúmenes nombrados persistentes y healthchecks por servicio
+- [X] T002 [P] Crear esqueleto del proyecto Hardhat en `blockchain/`: `package.json`, `tsconfig.json`, `hardhat.config.ts` (red local por defecto, Solidity 0.8.x), `scripts/deploy.ts` y `.gitignore` propio (artefactos y caché)
+- [X] T003 [P] Crear esqueleto del cliente en `client-v2/`: `package.json`, `vite.config.ts`, `tsconfig.json`, `index.html`, `src/main.tsx`, `src/App.tsx` y estructura `src/pages/` con las cuatro pantallas shell
 
 ---
 

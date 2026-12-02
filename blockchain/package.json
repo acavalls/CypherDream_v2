@@ -1,0 +1,23 @@
+{
+  "name": "cypherdream-blockchain",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Contrato del mercado portado a Solidity 0.8 (Fase 0 de la modernización)",
+  "scripts": {
+    "compile": "hardhat compile",
+    "deploy": "hardhat run scripts/deploy.ts",
+    "test": "hardhat test"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-ethers": "^3.0.8",
+    "@types/mocha": "^10.0.7",
+    "@types/node": "^20.12.2",
+    "ethers": "^6.13.0",
+    "hardhat": "^2.22.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.5.0"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.0.2"
+  }
+}
