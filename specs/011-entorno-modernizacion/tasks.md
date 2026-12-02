@@ -34,9 +34,9 @@ description: "Lista de tareas de implementación de la feature"
 
 **⚠️ CRITICAL**: US2 (despliegue de contrato) requiere el entorno levantado (T006); US3 es independiente (FR-008)
 
-- [ ] T004 Instalar y fijar dependencias de `blockchain/` (hardhat, @openzeppelin/contracts, toolchain Solidity 0.8.x) registrando las versiones exactas en `blockchain/package.json`
-- [ ] T005 [P] Instalar y fijar dependencias de `client-v2/` (vite, react, typescript, tailwindcss, shadcn/ui base, vitest, @tanstack/react-query) registrando las versiones exactas en `client-v2/package.json`
-- [ ] T006 Levantar el entorno con `docker compose up -d` y verificar los tres servicios según `specs/011-entorno-modernizacion/quickstart.md` §1 (pg_isready, API del nodo 5001, API del cluster 9094)
+- [X] T004 Instalar y fijar dependencias de `blockchain/` (hardhat, @openzeppelin/contracts, toolchain Solidity 0.8.x) registrando las versiones exactas en `blockchain/package.json`
+- [X] T005 [P] Instalar y fijar dependencias de `client-v2/` (vite, react, typescript, tailwindcss, shadcn/ui base, vitest, @tanstack/react-query) registrando las versiones exactas en `client-v2/package.json`
+- [X] T006 Levantar el entorno con `docker compose up -d` y verificar los tres servicios según `specs/011-entorno-modernizacion/quickstart.md` §1 (pg_isready, API del nodo 5001, API del cluster 9094)
 
 **Checkpoint**: entorno operativo; US2 puede empezar. US3 puede ejecutarse en paralelo desde aquí (o desde el Setup).
 

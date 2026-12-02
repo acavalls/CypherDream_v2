@@ -44,6 +44,11 @@ services:
     container_name: cd2-ipfs-cluster
     environment:
       CLUSTER_IPFSHTTP_NODEMULTIADDRESS: /dns4/kubo/tcp/5001
+      # API REST en HTTP plano: replica el acceso del cliente histórico
+      # (client/src/ipfs.js:11 usa protocol http contra 9094).
+      # Bind a 0.0.0.0 para que el mapeo de puertos la alcance.
+      CLUSTER_RESTAPI_TLS: "0"
+      CLUSTER_RESTAPI_HTTPLISTENMULTIADDRESS: /ip4/0.0.0.0/tcp/9094
     ports:
       - "9094:9094"
       - "9095:9095"
