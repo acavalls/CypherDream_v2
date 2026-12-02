@@ -1,8 +1,8 @@
 # Propuesta de partición del sistema en specs formales — Reconocimiento (000)
 
-> Fecha: 2026-12-01. Estado: PROPUESTA pendiente de aprobación. No se
-> ejecuta ningún `/speckit.specify`: esta propuesta se revisa y se aprueba
-> antes de invertir.
+> Fecha: 2026-12-01. Estado: **APROBADA por el negocio (titular del
+> repositorio) el 2026-12-02**, como primer hito de la Fase 0 del plan de
+> modernización (`plan-de-modernizacion.md`).
 >
 > Precondición verificada: la lista PENDIENTE del registro de anomalías
 > está **VACÍA** a 2026-12-01 (acta `acta-cierre-pendientes.md`: se
