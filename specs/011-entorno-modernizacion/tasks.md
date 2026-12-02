@@ -50,9 +50,9 @@ description: "Lista de tareas de implementación de la feature"
 
 ### Implementation for User Story 1
 
-- [ ] T007 [US1] Completar `docker-compose.yml` con la persistencia definitiva (volúmenes para datos de índice y bloques IPFS/pins) y healthchecks con condiciones de arranque (`depends_on` con `condition: service_healthy`)
-- [ ] T008 [US1] Manejo de errores informativos: comprobar el mensaje cuando el daemon de Docker no responde y cuando un puerto histórico (5001/9094) está ocupado; documentar los mensajes esperados en el quickstart (edge cases de la spec)
-- [ ] T009 [US1] Validar persistencia: `docker compose down` + `up -d` conserva los datos; ejecutar el ciclo completo del quickstart §1
+- [X] T007 [US1] Completar `docker-compose.yml` con la persistencia definitiva (volúmenes para datos de índice y bloques IPFS/pins) y healthchecks con condiciones de arranque (`depends_on` con `condition: service_healthy`)
+- [X] T008 [US1] Manejo de errores informativos: comprobar el mensaje cuando el daemon de Docker no responde y cuando un puerto histórico (5001/9094) está ocupado; documentar los mensajes esperados en el quickstart (edge cases de la spec)
+- [X] T009 [US1] Validar persistencia: `docker compose down` + `up -d` conserva los datos; ejecutar el ciclo completo del quickstart §1
 
 **Checkpoint**: US1 completa y verificable de forma independiente (criterio de salida SC-001)
 

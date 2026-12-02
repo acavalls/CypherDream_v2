@@ -30,7 +30,20 @@ no pierde los datos (volúmenes).
 
 Si Docker no está arrancado o un puerto histórico (5001/9094) está
 ocupado, el fallo se informa por servicio con mensaje claro (edge cases
-de la spec).
+de la spec). Mensajes observados (verificados el 2026-12-02):
+
+- **Puerto ocupado** (arranque limpio con algo escuchando en 9094):
+  `Error response from daemon: ... Error starting userland proxy: listen
+  tcp4 0.0.0.0:9094: bind: address already in use` — nombra el servicio
+  afectado (`cd2-ipfs-cluster`). Al liberar el puerto, `docker compose
+  up -d` recupera el servicio sin intervención adicional.
+- **Daemon de Docker parado**: `Cannot connect to the Docker daemon at
+  unix:///var/run/docker.sock. Is the docker daemon running?` — arrancar
+  el daemon (Docker Desktop / `systemctl start docker`) y reintentar.
+
+Persistencia verificada (2026-12-02): una tabla de PostgreSQL, un
+contenido añadido a Kubo (leído por su CID tras el reinicio) y un pin
+del cluster sobreviven a `docker compose down` + `docker compose up -d`.
 
 ## 2. Compilar y desplegar el contrato portado (SC-002)
 
