@@ -8,6 +8,10 @@ const config: HardhatUserConfig = {
   solidity: {
     version: "0.8.24",
     settings: {
+      // Constantinopla: el conjunto de opcodes que la EVM del árbitro
+      // (ethereumjs-vm 2.4.0, hardfork constantinople) puede ejecutar.
+      // Evita SELFBALANCE/CHAINID (Istanbul) en el bytecode.
+      evmVersion: "constantinople",
       optimizer: {
         enabled: true,
       },

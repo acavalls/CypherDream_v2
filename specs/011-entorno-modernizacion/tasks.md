@@ -66,11 +66,11 @@ description: "Lista de tareas de implementación de la feature"
 
 ### Implementation for User Story 2
 
-- [ ] T010 [US2] Portar `contracts/Marketplace.sol` a `blockchain/contracts/Marketplace.sol` aplicando el checklist de `specs/000-reconocimiento/decisiones-de-diseno-stack.md` §3: `now`→`block.timestamp` (Marketplace.sol:198, 290, 310-311), `payable(msg.sender).transfer(fees)` (Marketplace.sol:227), `constructor()` sin visibilidad (Marketplace.sol:39), retirar herencia de Destructible (P12; Destructible.sol:19,23), sustituir zeppelin 0.4 por OpenZeppelin moderno (Ownable/Pausable) y revisar aritmética/conversiones
-- [ ] T011 [US2] Documentar la resolución punto a punto del checklist de portado en `blockchain/test/portado/CHECKLIST-PORTADO.md` (FR-006: cada punto con su evidencia fichero:línea del antes y el después)
-- [ ] T012 [US2] Ajustar `blockchain/scripts/deploy.ts` para desplegar en Hardhat Network e imprimir la dirección; verificar que el desplegador es admin y propietario (equivalencia RN-01)
-- [ ] T013 [US2] Extender el harness de caracterización `test/caracterizacion/contrato/harness.js` (tooling, no test congelado) para cargar el artefacto compilado nuevo de `blockchain/artifacts/` sin modificar ningún fichero `*.test.js` congelado
-- [ ] T014 [US2] Ejecutar `node test/caracterizacion/run.js`: c01-c07 en verde contra el bytecode nuevo; si el golden master on-chain difiere por gas, regenerarlo EN EL MISMO COMMIT citando la decisión §3 (texto del commit: «Regenera el golden master on-chain autorizado por decisiones-de-diseno-stack.md §3») y dejar la batería completa 235/235 en verde (SC-003)
+- [X] T010 [US2] Portar `contracts/Marketplace.sol` a `blockchain/contracts/Marketplace.sol` aplicando el checklist de `specs/000-reconocimiento/decisiones-de-diseno-stack.md` §3: `now`→`block.timestamp` (Marketplace.sol:198, 290, 310-311), `payable(msg.sender).transfer(fees)` (Marketplace.sol:227), `constructor()` sin visibilidad (Marketplace.sol:39), retirar herencia de Destructible (P12; Destructible.sol:19,23), sustituir zeppelin 0.4 por OpenZeppelin moderno (Ownable/Pausable) y revisar aritmética/conversiones
+- [X] T011 [US2] Documentar la resolución punto a punto del checklist de portado en `blockchain/test/portado/CHECKLIST-PORTADO.md` (FR-006: cada punto con su evidencia fichero:línea del antes y el después)
+- [X] T012 [US2] Ajustar `blockchain/scripts/deploy.ts` para desplegar en Hardhat Network e imprimir la dirección; verificar que el desplegador es admin y propietario (equivalencia RN-01)
+- [X] T013 [US2] Extender el harness de caracterización `test/caracterizacion/contrato/harness.js` (tooling, no test congelado) para cargar el artefacto compilado nuevo de `blockchain/artifacts/` sin modificar ningún fichero `*.test.js` congelado
+- [X] T014 [US2] Ejecutar `node test/caracterizacion/run.js`: c01-c07 en verde contra el bytecode nuevo; si el golden master on-chain difiere por gas, regenerarlo EN EL MISMO COMMIT citando la decisión §3 (texto del commit: «Regenera el golden master on-chain autorizado por decisiones-de-diseno-stack.md §3») y dejar la batería completa 235/235 en verde (SC-003)
 
 **Checkpoint**: US2 completa: contrato portado desplegable y árbitro en verde (SC-002, SC-003)
 

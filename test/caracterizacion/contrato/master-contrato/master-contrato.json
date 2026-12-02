@@ -15,144 +15,144 @@
       "paso": "despliegue del contrato (lo paga el owner)",
       "de": "owner",
       "ok": true,
-      "gasUsed": "3279700",
+      "gasUsed": "3453768",
       "timestamp": 1000
     },
     {
       "paso": "vendedorA solicita condición de vendedor",
       "de": "vendedorA",
       "ok": true,
-      "gasUsed": "64558",
+      "gasUsed": "63582",
       "timestamp": 9000
     },
     {
       "paso": "owner aprueba a vendedorA (índice 0)",
       "de": "owner",
       "ok": true,
-      "gasUsed": "38837",
+      "gasUsed": "32453",
       "timestamp": 9001
     },
     {
       "paso": "vendedorA publica X a 2 ETH",
       "de": "vendedorA",
       "ok": true,
-      "gasUsed": "167898",
+      "gasUsed": "167372",
       "timestamp": 9010
     },
     {
       "paso": "tercero pide ser vendedor (1 de 3, RN-04)",
       "de": "tercero",
       "ok": true,
-      "gasUsed": "64558",
+      "gasUsed": "63582",
       "timestamp": 9020
     },
     {
       "paso": "tercero pide ser vendedor (2 de 3, RN-04)",
       "de": "tercero",
       "ok": true,
-      "gasUsed": "49558",
+      "gasUsed": "48582",
       "timestamp": 9021
     },
     {
       "paso": "tercero pide ser vendedor (3 de 3, RN-04)",
       "de": "tercero",
       "ok": true,
-      "gasUsed": "49558",
+      "gasUsed": "48582",
       "timestamp": 9022
     },
     {
       "paso": "comprador compra X pagando 2.05 (el cliente flota: RN-23)",
       "de": "comprador",
       "ok": true,
-      "gasUsed": "294731",
+      "gasUsed": "294847",
       "timestamp": 9030
     },
     {
       "paso": "comprador registra su clave pública",
       "de": "comprador",
       "ok": true,
-      "gasUsed": "70493",
+      "gasUsed": "70743",
       "timestamp": 9040
     },
     {
       "paso": "vendedorA entrega IV y clave cifradas",
       "de": "vendedorA",
       "ok": true,
-      "gasUsed": "112514",
+      "gasUsed": "112400",
       "timestamp": 9050
     },
     {
       "paso": "comprador autoriza el retiro (puerta 1)",
       "de": "comprador",
       "ok": true,
-      "gasUsed": "46763",
+      "gasUsed": "46504",
       "timestamp": 9060
     },
     {
       "paso": "vendedorA retira su 95 %",
       "de": "vendedorA",
       "ok": true,
-      "gasUsed": "73762",
+      "gasUsed": "73401",
       "timestamp": 9070
     },
     {
       "paso": "owner cobra las fees",
       "de": "owner",
       "ok": true,
-      "gasUsed": "21896",
+      "gasUsed": "20775",
       "timestamp": 9080
     },
     {
       "paso": "vendedorA publica Y a 1 ETH",
       "de": "vendedorA",
       "ok": true,
-      "gasUsed": "137898",
+      "gasUsed": "137372",
       "timestamp": 9100
     },
     {
       "paso": "comprador compra Y con 1 ETH exacto",
       "de": "comprador",
       "ok": true,
-      "gasUsed": "272224",
+      "gasUsed": "272269",
       "timestamp": 9110
     },
     {
       "paso": "comprador recupera Y (9110 + 301, 100 %)",
       "de": "comprador",
       "ok": true,
-      "gasUsed": "63338",
+      "gasUsed": "56853",
       "timestamp": 9411
     },
     {
       "paso": "vendedorA publica Z a 1 ETH",
       "de": "vendedorA",
       "ok": true,
-      "gasUsed": "137898",
+      "gasUsed": "137372",
       "timestamp": 9500
     },
     {
       "paso": "vendedorA retira Z del catálogo (sin historial)",
       "de": "vendedorA",
       "ok": true,
-      "gasUsed": "61470",
+      "gasUsed": "38916",
       "timestamp": 9510
     },
     {
       "paso": "comprador compra Z retirado «gratis» (refund íntegro)",
       "de": "comprador",
       "ok": true,
-      "gasUsed": "264731",
+      "gasUsed": "264847",
       "timestamp": 9520
     }
   ],
   "estadoFinal": {
     "saldos": {
-      "owner": "0x36372cf33e3bf7076f",
+      "owner": "0x36372cf33e3bf47ccc",
       "admin": "0x056bc75e2d63100000",
-      "vendedorA": "0x058625861c544276e2",
+      "vendedorA": "0x058625861c5442dad1",
       "vendedorB": "0x056bc75e2d63100000",
-      "comprador": "0x055005f0c614388dc8",
-      "tercero": "0x056bc75e2d630d80a6",
+      "comprador": "0x055005f0c61438a611",
+      "tercero": "0x056bc75e2d630d8c16",
       "contrato": "0x"
     },
     "estados": {
