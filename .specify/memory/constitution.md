@@ -1,70 +1,78 @@
 <!--
   SYNC IMPACT REPORT
   ==================
-  Versión: (contenido previo pertenecía a otro proyecto: "Constitución del
-  Agente de Predicción Climática", sin vigencia aquí) → 1.0.0 para
-  CypherDream_v2.
-  Principios modificados: ninguno (adopción inicial para este proyecto a
-  partir del input del negocio, 4 principios innegociables + 1 principio
-  de idioma heredado de la práctica de gobernanza previa).
+  Versión: 1.0.0 → 2.0.0 (MAJOR: redefinición de principios y cambio de
+  fase; la fase de documentación y protección queda cerrada y comienza la
+  fase de MODERNIZACIÓN).
+  Principios modificados:
+    - I. "El comportamiento actual es sagrado" → "El comportamiento actual
+      es sagrado por defecto" (redefinición: ahora puede cambiar con
+      decisión de negocio registrada).
+    - II. "Evidencia obligatoria" → conservado como parte del marco,
+      reubicado en restricciones (ya no es principio numerado).
+    - III. "Los hallazgos no se corrigen, se registran" → sustituido por
+      "Los tests de caracterización son el árbitro".
+    - IV. "Cero dependencias nuevas y cero refactors" → sustituido por
+      "Estrangulamiento antes que reescritura".
+    - Añadido principio "Dependencias nuevas con justificación y
+      aprobación".
   Secciones añadidas:
-    - Principios Fundamentales (5 principios)
-    - Contexto y Evidencia del Sistema
-    - Restricciones Adicionales
-    - Flujo de Trabajo de Documentación y Protección
-    - Anomalías Conocidas en el Momento de Ratificar
-    - Gobernanza
-  Secciones eliminadas: la constitución del proyecto anterior (agente
-  climático Python/pytest); no aplica a este repositorio.
-  TODOs/elementos diferidos:
-    - PRINCIPIO IV (runner de tests): el input del negocio indicaba "runner
-      nativo". Resuelto con evidencia: los tests existentes viven en `test/`
-      y usan `artifacts.require` (test/TestMarketplace.js:1), por lo que el
-      runner nativo de este proyecto es `truffle test`. package.json no
-      define script de test (package.json:10), así que no se añade ninguno.
-    - Falta testimonio del negocio (nombre y fecha) que ratifique esta
-      constitución; se ratifica provisionalmente el 2026-11-17.
-  Próxima revisión de cumplimiento: al inicio del módulo siguiente.
+    - Flujo de Trabajo de Modernización (ciclo de módulo: spec,
+      extracción, verificación de equivalencia).
+  Secciones eliminadas:
+    - "Flujo de Trabajo de Documentación y Protección" (fase cerrada).
+    - Reglas absolutas contra dependencias y refactors (sustituidas por
+      los principios 3 y 4 de la nueva fase).
+  TODOs/elementos diferidos: ninguno.
+  Próxima revisión de cumplimiento: al cierre del primer módulo de
+  modernización.
 -->
 
 # Constitución de CypherDream_v2 (mercado de datos biológicos en Blockchain)
 
 ## Principios Fundamentales
 
-### I. El comportamiento actual es sagrado
+### I. El comportamiento actual es sagrado POR DEFECTO
 
-Ningún cambio de comportamiento observable está permitido en esta fase, ni
-siquiera cuando el comportamiento parezca un error. El sistema se documenta y
-se protege tal como es. Corregirlo pertenece a un módulo posterior.
+Ningún cambio de comportamiento observable está permitido por defecto,
+aunque el comportamiento parezca un error. Un cambio de comportamiento SOLO
+puede producirse mediante una decisión de negocio registrada en
+`specs/000-reconocimiento/registro-de-anomalias.md` (o el documento que lo
+sustituya), citando quién la tomó y cuándo. Sin esa decisión registrada, el
+comportamiento es inmutable.
 
-### II. Evidencia obligatoria
+### II. Los tests de caracterización son el árbitro
 
-Toda afirmación sobre lo que el sistema hace DEBE ir acompañada de su
-evidencia, que puede ser: fichero y líneas de código, dato real de la base de
-datos, o testimonio del negocio (con nombre y fecha). Las suposiciones se
-marcan explícitamente como SUPOSICIÓN y se convierten en preguntas.
+Los tests de caracterización son la única autoridad sobre el comportamiento
+congelado. Cualquier test marcado con el prefijo
+`CONGELA comportamiento actual:` solo puede modificarse —y el golden master
+solo puede regenerarse— citando en el propio commit la decisión de negocio
+que lo autoriza (Principio I). Un test de esos en rojo sin decisión que lo
+ampare significa que la modernización ha roto algo: se revierte el cambio,
+no se "ajusta el test".
 
-### III. Los hallazgos no se corrigen, se registran
+### III. Estrangulamiento antes que reescritura
 
-Los bugs, riesgos y rarezas detectados DEBEN registrarse en el registro de
-anomalías con su clasificación correspondiente. Corregirlos es una decisión
-del módulo siguiente, no de esta fase.
+El sistema se moderniza por módulos mediante el patrón strangler: cada
+módulo tiene su propia especificación, su extracción del sistema monolítico
+y su verificación de equivalencia contra los tests de caracterización.
+Está PROHIBIDO reescribir más de un módulo a la vez.
 
-### IV. Cero dependencias nuevas y cero refactors
+### IV. Dependencias nuevas con justificación y aprobación
 
-No se añade ningún paquete nuevo ni se reorganiza código en esta fase. Los
-tests de caracterización usarán exclusivamente el runner nativo del proyecto
-(`truffle test`; evidencia: test/TestMarketplace.js:1 usa `artifacts.require`
-y package.json:10 no define ningún script de test alternativo).
+Las dependencias nuevas dejan de estar prohibidas, pero cada una DEBE
+justificarse en la especificación del módulo correspondiente y requiere
+aprobación explícita antes de añadirse a `package.json`,
+`client/package.json` o sus ficheros de lock.
 
 ### V. Español
 
-Todo el contenido producido en esta fase (documentación, constitución,
-registros, tests y comentarios) DEBE estar en español. Principio
-heredado de la práctica de gobernanza previa del equipo; los comentarios ya
-existentes en el código fuente se conservan tal cual (Principio I).
+Todo el contenido producido en el proyecto (documentación, especificaciones,
+constitución, registros, tests, mensajes de commit y comentarios) DEBE estar
+en español. Los comentarios ya existentes en el código fuente se conservan
+tal cual salvo decisión de negocio registrada (Principio I).
 
-## Contexto y Evidencia del Sistema
+## Contexto y Restricciones Adicionales
 
 CypherDream es "a biological data marketplace and a scientific services
 platform" (README.md:1-2). El nombre interno del paquete es "newmarketplace"
@@ -85,69 +93,58 @@ platform" (README.md:1-2). El nombre interno del paquete es "newmarketplace"
   (Marketplace.sol:356-389) y registro de clave pública
   (Marketplace.sol:391-400).
 - **Servidor HTTP**: Express con endpoint único `POST /api` que fija un CID
-  IPFS en el clúster local y responde un json simple`
-  (server.js:18-29; clúster en server.js:5-6).
+  IPFS en el clúster local (server.js:18-29; clúster en server.js:5-6).
 - **Cliente**: aplicación en `client/` con React (client/src: App.js,
   containers, components) e integración IPFS (client/src/ipfs.js).
 - **Tests existentes**: `test/TestMarketplace.js` y `test/TestMarketplace.sol`;
   el fichero JavaScript está íntegramente comentado (test/TestMarketplace.js:8-707).
 
-Las afirmaciones anteriores proceden exclusivamente de lectura de código.
-Cualquier afirmación sobre intencionalidad de diseño es SUPOSICIÓN hasta
-disponer de testimonio del negocio.
+Restricciones adicionales vigentes:
 
-## Restricciones Adicionales
-
-- Está prohibido añadir dependencias durante esta fase: `package.json`,
-  `package-lock.json` y `client/package.json` DEBEN permanecer intactos en
-  cuanto a dependencias (evidencia de que existe cliente con su propio lock:
-  client/package-lock.json).
-- Está prohibido refactorizar: no se renombra, mueve ni reorganiza código
-  fuente. Solo se permite añadir artefactos de documentación y tests de
-  caracterización.
-- Los tests de caracterización se ejecutarán únicamente con `truffle test`
-  (runner nativo de Truffle, ya presente en el proyecto) usando `assert`
-  nativo como en los tests existentes; no se configura Mocha, Chai ni
-  ningún framework adicional.
+- Toda afirmación sobre lo que el sistema hace DEBE ir acompañada de su
+  evidencia: fichero y líneas de código, dato real, o testimonio del negocio
+  (con nombre y fecha). Las suposiciones se marcan como SUPOSICIÓN y se
+  convierten en preguntas.
+- Los hallazgos (bugs, riesgos, rarezas) se registran en
+  `specs/000-reconocimiento/registro-de-anomalias.md`; corregirlos solo es
+  posible dentro del módulo correspondiente y con decisión de negocio
+  registrada (Principio I).
 - No se modifica `secret.js`, `truffle.js`, `truffle-config.js`, las
-  migraciones (`migrations/`) ni los artefactos compilados (`build/`).
-- No se despliega nada a redes nuevas: solo red `development` según
-  truffle.js:6-13; la configuración de rinkeby está comentada
-  (truffle.js:21-35) y se deja tal cual.
+  migraciones (`migrations/`) ni los artefactos compilados (`build/`) salvo
+  que lo autorice la spec del módulo con aprobación explícita.
+- No se despliega a redes nuevas: solo red `development` según truffle.js:6-13;
+  la configuración de rinkeby está comentada (truffle.js:21-35) y se deja tal
+  cual salvo decisión de negocio registrada.
 
-## Flujo de Trabajo de Documentación y Protección
+## Flujo de Trabajo de Modernización
 
-1. Toda exploración del código DEBE documentar el comportamiento observado
-   con su evidencia (Principio II).
-2. Cada hallazgo (bug, riesgo, rareza) DEBE registrarse en el registro de
-   anomalías (`.specify/memory/anomalies.md`) con clasificación, sin
-   intentar corregirlo (Principio III).
-3. Las SUPOSICIONES se marcan como tales y se listan como preguntas abiertas
-   hasta disponer de evidencia o testimonio del negocio.
-4. Los tests de caracterización se escriben en `test/` con el runner nativo
-   y deben pasar contra el comportamiento actual, no contra el deseado.
-5. La revisión de cumplimiento constitucional es obligatoria antes de dar por
-   cerrada cualquier entrega de esta fase.
+Cada módulo de modernización sigue este ciclo obligatorio:
 
-## Anomalías Conocidas en el Momento de Ratificar
+1. **Especificación**: se crea una spec para el módulo (en `specs/`) que
+   declara su alcance, las dependencias nuevas propuestas con su
+   justificación (Principio IV) y las decisiones de negocio que autorizan
+   cualquier cambio de comportamiento (Principio I).
+2. **Extracción**: el módulo se separa del sistema monolítico sin alterar
+   el comportamiento observable.
+3. **Verificación de equivalencia**: los tests de caracterización del
+   módulo (y el golden master si aplica) deben pasar en verde antes de dar
+   el módulo por cerrado. Cualquier test en rojo sin decisión que lo ampare
+   obliga a revertir (Principio II).
+4. Un solo módulo activo en cada momento (Principio III).
+5. La revisión de cumplimiento constitucional es obligatoria antes de dar
+   por cerrado cada módulo.
 
-Registradas aquí por ser previas a la ratificación; se trasladarán al
-registro de anomalías en la primera pasada de documentación. Ninguna se
-corrige en esta fase (Principio III).
-
-| ID | Clasificación | Hallazgo | Evidencia |
-|----|---------------|----------|-----------|
-| A-01 | Riesgo (seguridad) | `secret.js` contiene material sensible y está en la raíz del repositorio bajo control de versiones | fichero `secret.js` en raíz; referenciado por truffle.js:1 |
-| A-02 | Bug (build/runtime) | `server.js` requiere `ipfs-cluster-api`, que no figura en las dependencias de package.json | server.js:5; package.json:13-26 |
-| A-03 | Rareza (tests) | `test/TestMarketplace.js` está íntegramente comentado y sus llamadas no coinciden con la firma actual del contrato (p. ej. `registerDataset` con distinto número de argumentos) | test/TestMarketplace.js:8-707; contracts/Marketplace.sol:174 |
-| A-04 | Rareza (consistencia) | Los tests comentados asumen `withdrawalWaitPeriod = 10 seconds`; el contrato define 5 minutos | test/TestMarketplace.js:337; contracts/Marketplace.sol:35 |
-| A-05 | Rareza (respuestas) | El endpoint `POST /api` fija un CID concreto y responde un a comportamiento que parece de prueba | server.js:18-29 |
-| A-06 | Riesgo (privacidad) | La IV y la clave cifrada del comprador se almacenan en el estado on-chain del contrato | contracts/Marketplace.sol:23-24, 190-200 |
+Las specs 001-010 ya existentes bajo `specs/` (acceso-roles-personal,
+catalogo-publicacion-precio, compra-custodia-pago, cobro-comisiones-deals,
+entrega-claves-recuperacion, busqueda-indice-catalogo,
+dataset-cifrado-receta, tiempos-plazos, emergencia-ciclo-vida,
+gobernanza-infraestructura-deuda) delimitan los módulos candidatos de
+modernización.
 
 ## Gobernanza
 
 - Esta constitución prevalece sobre cualquier otra práctica, convención o
-  instrucción del proyecto durante la fase de documentación y protección.
+  instrucción del proyecto durante la fase de modernización.
 - Las enmiendas requieren: documentación del cambio, versión actualizada
   según versionado semántico y registro en el informe de sincronización.
 - Versionado semántico: MAJOR para cambios incompatibles de gobernanza o
@@ -157,4 +154,4 @@ corrige en esta fase (Principio III).
 - Toda revisión o PR DEBE verificar el cumplimiento de estos principios; la
   complejidad añadida debe justificarse frente a ellos.
 
-**Versión**: 1.0.0 | **Ratificado**: 2026-11-17 | **Última modificación**: 2026-11-17
+**Versión**: 2.0.0 | **Ratificado**: 2026-11-17 | **Última modificación**: 2026-12-02
