@@ -84,9 +84,9 @@ description: "Lista de tareas de implementación de la feature"
 
 ### Implementation for User Story 3
 
-- [ ] T015 [US3] Implementar el router con las cuatro rutas equivalentes (App.js:69-124) en `client-v2/src/App.tsx`: `/` Home, `/tutorial` Tutorial, `/marketplace` Marketplace, `/profile` Profile
-- [ ] T016 [P] [US3] Componentes base shadcn/ui para el shell (layout/toolbar) en `client-v2/src/components/ui/` con Tailwind configurado en `client-v2/tailwind.config`
-- [ ] T017 [US3] Test de humo en Vitest (`client-v2/src/App.test.tsx`): las cuatro rutas renderizan sin errores
+- [X] T015 [US3] Implementar el router con las cuatro rutas equivalentes (App.js:69-124) en `client-v2/src/App.tsx`: `/` Home, `/tutorial` Tutorial, `/marketplace` Marketplace, `/profile` Profile
+- [X] T016 [P] [US3] Componentes base shadcn/ui para el shell (layout/toolbar) en `client-v2/src/components/ui/` con Tailwind configurado en `client-v2/tailwind.config`
+- [X] T017 [US3] Test de humo en Vitest (`client-v2/src/App.test.tsx`): las cuatro rutas renderizan sin errores
 
 **Checkpoint**: US3 completa de forma independiente (SC-004)
 
