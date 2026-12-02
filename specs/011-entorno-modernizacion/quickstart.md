@@ -22,7 +22,7 @@ Esperado: tres servicios operativos.
 | Servicio | Comprobación |
 |---|---|
 | PostgreSQL (índice) | `docker compose exec postgres pg_isready` → «accepting connections» |
-| Kubo (nodo IPFS) | `curl http://127.0.0.1:5001/api/v0/id` responde con el ID del nodo |
+| Kubo (nodo IPFS) | `curl -X POST http://127.0.0.1:5001/api/v0/id` responde con el ID del nodo (la API de Kubo exige POST; un GET devuelve 405) |
 | IPFS Cluster | `curl http://127.0.0.1:9094/id` responde con el ID del peer |
 
 Persistencia (FR-003): `docker compose down` y `docker compose up -d`

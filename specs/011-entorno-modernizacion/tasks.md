@@ -94,8 +94,8 @@ description: "Lista de tareas de implementación de la feature"
 
 ## Phase 6: Polish & Cross-Cutting
 
-- [ ] T018 Ejecutar la validación completa de `specs/011-entorno-modernizacion/quickstart.md` (los 5 pasos de principio a fin) y anotar el resultado
-- [ ] T019 Verificar SC-005: `git diff --stat main...HEAD -- client/ contracts/ migrations/ server.js secret.js truffle.js installed_contracts/` vacío; commit final de la fase citando las decisiones que autorizan cada cambio (decisiones-de-diseno-stack.md §2, §3, §6, §7)
+- [X] T018 Ejecutar la validación completa de `specs/011-entorno-modernizacion/quickstart.md` (los 5 pasos de principio a fin) y anotar el resultado
+- [X] T019 Verificar SC-005: `git diff --stat main...HEAD -- client/ contracts/ migrations/ server.js secret.js truffle.js installed_contracts/` vacío; commit final de la fase citando las decisiones que autorizan cada cambio (decisiones-de-diseno-stack.md §2, §3, §6, §7)
 
 ---
 
