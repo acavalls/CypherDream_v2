@@ -20,26 +20,44 @@ almacenamiento off-chain en IPFS:
   (client/src/ipfs.js; dependencias crypto-js, eth-ecies, @cubbit/enigma en
   client/package.json:5-18).
 
+En la fase de modernización se añadió (sin tocar lo anterior): el contrato
+portado a Solidity 0.8 en `blockchain/` (candidato a sustituir al legado,
+decisión §3), el shell del cliente nuevo `client-v2/` (Vite+React 19+TS,
+decisión §7) y el entorno de demo `docker-compose.yml` (Postgres+Kubo+
+Cluster, decisiones §4 y §6). Ver `Estructura` más abajo.
+
 ## Constitución (obligatoria antes de cualquier trabajo)
 
-Lee y respeta `.specify/memory/constitution.md`. Resumen de los principios
-innegociables en vigor (v1.0.0):
+Lee y respeta `.specify/memory/constitution.md`. La fase de documentación y
+protección quedó CERRADA; estamos en fase de **modernización** (v2.0.0,
+ratificada 2026-11-17, modificada 2026-12-02). Principios en vigor:
 
-1. **El comportamiento actual es sagrado**: ningún cambio de comportamiento
-   observable, aunque parezca un error.
-2. **Evidencia obligatoria**: toda afirmación sobre el sistema DEBE llevar
-   fichero y líneas de código, dato real, o testimonio del negocio (nombre y
-   fecha). Lo no verificable se marca como SUPOSICIÓN y se convierte en
-   pregunta.
-3. **Los hallazgos no se corrigen, se registran**: bugs, riesgos y rarezas
-   van al registro de anomalías (`.specify/memory/anomalies.md`) con su
-   clasificación. Las anomalías A-01 a A-06 ya conocidas están listadas en
-   la propia constitución; ninguna se corrige en esta fase.
-4. **Cero dependencias nuevas y cero refactors**: no añadir paquetes ni
-   reorganizar código. Los tests de caracterización usan solo el runner
-   nativo (`truffle test`).
+1. **El comportamiento actual es sagrado POR DEFECTO**: ningún cambio de
+   comportamiento observable sin decisión de negocio registrada en
+   `specs/000-reconocimiento/registro-de-anomalias.md` (o documento que lo
+   sustituya), citando quién la tomó y cuándo (constitution.md:35-42).
+2. **Los tests de caracterización son el árbitro**: la batería congelada
+   (235 tests, `npm test` = `node test/caracterizacion/run.js`) es la única
+   autoridad. Un test `CONGELA comportamiento actual:` en rojo sin decisión
+   que lo ampare ⇒ revertir el cambio, nunca «ajustar el test»
+   (constitution.md:44-52).
+3. **Estrangulamiento antes que reescritura**: modernización por módulos
+   (specs 001-010), un módulo activo cada vez; prohibido reescribir más de
+   uno a la vez (constitution.md:54-59).
+4. **Dependencias nuevas con justificación y aprobación**: permitidas, pero
+   cada una debe justificarse en la spec del módulo y tener aprobación
+   explícita antes de tocar los package.json y sus locks (constitution.md:61-66).
+   Aprobadas en bloque en `specs/000-reconocimiento/decisiones-de-diseno-stack.md` §9.
 5. **Español de España**: todo contenido nuevo (docs, comentarios, tests,
-   mensajes de commit) en español de España.
+   mensajes de commit) en español de España (constitution.md:68-73).
+
+Restricciones vigentes: evidencia obligatoria (fichero:línea, dato real o
+testimonio del negocio) en toda afirmación (constitution.md:104-107); los
+hallazgos se registran, no se corrigen, salvo dentro del módulo con
+decisión registrada (constitution.md:108-111); no se tocan `secret.js`,
+`truffle.js`, `truffle-config.js`, `migrations/` ni `build/` sin
+autorización de la spec del módulo (constitution.md:112-114); sin
+despliegues a redes nuevas (constitution.md:115-117).
 
 Esta guía no sustituye a la constitución: si hay conflicto, gana la
 constitución.
@@ -48,50 +66,72 @@ constitución.
 
 | Acción | Comando | Evidencia |
 |--------|---------|-----------|
-| Compilar contratos | `truffle compile` | truffle.js:15-19 (optimizador activo) |
-| Desplegar en desarrollo | `truffle migrate` (requiere red local en localhost:8545) | truffle.js:6-13; migrations/2_deploy_contracts.js |
-| Tests de contratos | `truffle test` | test/TestMarketplace.js:1 usa `artifacts.require`; package.json:10 no define script de test |
-| Servidor HTTP | `npm start` (ejecuta `node ./server.js`) | package.json:11 |
-| Cliente | `npm start` dentro de `client/` (react-app-rewired) | client/package.json: scripts |
+| Árbitro (tests de caracterización) | `npm test` (raíz; = `node test/caracterizacion/run.js`) | package.json:10; test/caracterizacion/run.js:13 |
+| Entorno de demo (Postgres+Kubo+Cluster) | `docker compose up -d` | docker-compose.yml; specs/011-entorno-modernizacion/quickstart.md §1 |
+| Compilar contrato nuevo | `npm run compile` en `blockchain/` (Hardhat, Solidity 0.8) | blockchain/package.json:4-9 |
+| Desplegar contrato nuevo | `npm run deploy` en `blockchain/` (Hardhat Network local) | blockchain/scripts/deploy.ts; decisión §2 |
+| Shell del cliente nuevo | `npm run dev` en `client-v2/` (Vite) | client-v2/package.json: scripts |
+| Servidor HTTP legado | `npm start` (ejecuta `node ./server.js`) | package.json:11 |
+| Cliente legado | `npm start` dentro de `client/` (react-app-rewired) | client/package.json: scripts |
+| Compilar/desplegar/tests legados | `truffle compile` / `truffle migrate` / `truffle test` — TRUFFLE NO ESTÁ INSTALADO y queda descartado (decisión §2) | truffle.js:6-19; AGENTS.md v1 marcaba su presencia como SUPOSICIÓN: resuelto, no existe |
 
-Nota: truffle no figura en las dependencias de package.json (package.json:13-26);
-se asume instalación global. Es SUPOSICIÓN pendiente de confirmación.
+Nota legado: `truffle test` no está disponible y la fase de protección usó el
+corredor nativo `node test/caracterizacion/run.js` como desviación documentada
+(test/caracterizacion/contrato/LEEME.md:66-73). La red de caracterización corre
+sobre EVM in-process: no necesita Docker ni cadena externa.
 
 ## Estructura
 
 ```
-contracts/              Marketplace.sol, Migrations.sol
-installed_contracts/    zeppelin local (Ownable, Destructible, Pausable)
-migrations/             1_initial_migration.js, 2_deploy_contracts.js
-test/                   TestMarketplace.js (íntegramente comentado), TestMarketplace.sol
-build/contracts/        artefactos compilados (no editar)
-server.js               Express + ipfs-cluster-api (puerto 3001 por defecto)
+contracts/              Marketplace.sol (0.4), Migrations.sol — legado, no tocar
+installed_contracts/    zeppelin local (Ownable, Destructible, Pausable) — legado
+migrations/             1_initial_migration.js, 2_deploy_contracts.js — legado
+build/contracts/        artefactos compilados legacy (no editar)
+blockchain/             contrato portado a Solidity 0.8 (Hardhat); artifacts/ generados
+client/                 cliente legado: React 16 + IPFS + cifrado; node_modules presente
+client-v2/              shell del cliente nuevo: Vite + React 19 + TS + Vitest
+server.js               Express + ipfs-cluster-api (puerto 3001 por defecto) — legado
+docker-compose.yml      entorno de demo: Postgres 16 + Kubo + IPFS Cluster
+test/                   test/TestMarketplace.js (comentado, legado) y
+                        test/caracterizacion/ (red congelada, árbitro: 235 tests)
+specs/                  specs de la modernización (000 reconocimiento, 001-010 módulos,
+                        011 entorno) y registro de anomalías (000-reconocimiento/)
 secret.js               material sensible (NO leer, NO mostrar, NO modificar)
-client/                 React 16 + IPFS + cifrado; client/node_modules presente
 ipfs-config/            configuración del clúster IPFS local
-.specify/               andamiaje Spec Kit (templates, scripts, workflows)
-.specify/memory/        constitución y registro de anomalías
+.specify/               andamiaje Spec Kit; memory/ solo constitution.md
 .opencode/              comandos spec-kit y skills del agente
 ```
 
 ## Reglas operativas para agentes
 
-- **No añadas dependencias** a `package.json`, `client/package.json` ni
-  `package-lock.json`. Si una tarea parece requerirla, detente y plantea la
-  alternativa o la pregunta al negocio.
-- **No refactorices**: no renombres, muevas ni reorganices código fuente.
-- **No modifiques** `secret.js`, `truffle.js`, `truffle-config.js`,
-  `migrations/`, `build/` ni el contrato `Marketplace.sol` en esta fase.
-- **Cita evidencia** (fichero:línea) en cualquier afirmación sobre el
-  comportamiento del sistema.
-- **Registra, no corrijas**: cualquier bug o rareza que encuentres va a
-  `.specify/memory/anomalies.md` con ID secuencial, clasificación y evidencia.
-- **Tests de caracterización**: escribe en `test/` con `truffle test` y
-  `assert` nativo (como los existentes, test/TestMarketplace.js). Deben
-  reflejar el comportamiento actual, no el deseado. Los tests ya existentes
-  están comentados y se dejan tal cual (anomalía A-03).
+- **Árbitro primero**: antes de dar cualquier fase o módulo por cerrado,
+  `npm test` debe estar 235/235 en verde. Un test `CONGELA` en rojo sin
+  decisión citada en el commit ⇒ revertir, nunca ajustar el test.
+- **Comportamiento inmutable por defecto**: cambiar comportamiento observable
+  exige decisión de negocio registrada en
+  `specs/000-reconocimiento/registro-de-anomalias.md` citada en el commit.
+- **Registra, no corrijas**: bugs, riesgos y rarezas van a
+  `specs/000-reconocimiento/registro-de-anomalias.md` (ID secuencial,
+  clasificación, evidencia); corregirlos solo dentro del módulo con decisión.
+- **Dependencias**: nada de paquetes nuevos sin justificación en la spec del
+  módulo y aprobación explícita (bloque aprobado en
+  `specs/000-reconocimiento/decisiones-de-diseno-stack.md` §9). No tocar
+  `package.json` / `client/package.json` legados ni sus locks.
+- **Un módulo a la vez**: specs 001-010 delimitan los módulos; prohibido
+  reescribir más de uno simultáneamente (strangler).
+- **Ficheros intocables** sin autorización de la spec del módulo:
+  `secret.js`, `truffle.js`, `truffle-config.js`, `migrations/`, `build/`,
+  y el legado `contracts/`, `installed_contracts/`, `client/`, `server.js`.
+- **Evidencia obligatoria**: cita fichero:línea, dato real o testimonio del
+  negocio (nombre y fecha) en toda afirmación; lo no verificable es
+  SUPOSICIÓN y se convierte en pregunta.
+- **Español de España** en todo contenido nuevo (docs, comentarios, tests,
+  commits).
 - **Secretos**: nunca imprimas el contenido de `secret.js` ni lo copies en
   logs, commits o documentación.
+- **Cierre de módulo**: exige revisión de cumplimiento constitucional
+  documentada antes de darlo por cerrado (constitution.md:134-135; ejemplo:
+  specs/011-entorno-modernizacion/revision-cumplimiento-constitucional.md).
 
 ## Flujo de trabajo Spec Kit
 
@@ -106,5 +146,7 @@ Este proyecto usa Spec Kit integrado con opencode. Comandos disponibles:
 - `/speckit.analyze` y `/speckit.checklist` — verificación
 - `/speckit.git.*` — operaciones git de soporte
 
-En la fase actual (documentación y protección), los comandos de
-implementación NO deben usarse para corregir los hallazgos registrados.
+La fase de modernización avanza por módulos (specs 001-010): cada módulo
+sigue el ciclo spec → extracción → verificación de equivalencia
+(constitution.md:119-135) y cierra con revisión de cumplimiento
+constitucional documentada.

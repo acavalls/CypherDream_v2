@@ -105,3 +105,17 @@ node test/caracterizacion/contrato/master-contrato/generar.js   # SOLO con decis
 El test `master-contrato.test.js` re-ejecuta el escenario y compara byte
 a byte; si falla, el contrato cambió de comportamiento: registrar la
 divergencia, no regenerar.
+
+## Fase 0 de la modernización (2026-12-02)
+
+Con la decisión §3 de `specs/000-reconocimiento/decisiones-de-diseno-stack.md`
+(portado a Solidity 0.8), el contrato de referencia pasa a ser el
+portado (`blockchain/contracts/Marketplace.sol`, compilado en
+`blockchain/artifacts/`) y el master on-chain se REGENERÓ con esa
+autorización: desde entonces el árbitro custodia el comportamiento del
+contrato portado (235/235 en verde por defecto). El master histórico de
+2026-12-01 y el artefacto congelado (`build/contracts/Marketplace.json`)
+quedan en el historial git; el modo histórico se ejecuta con
+`ARTEFACTO_011=<raíz>/build/contracts/Marketplace.json node test/caracterizacion/run.js`
+(su comparación contra el master actual dará 1 divergencia esperada: el
+gas). Detalle completo: `blockchain/test/portado/CHECKLIST-PORTADO.md`.
