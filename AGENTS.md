@@ -48,12 +48,11 @@ ratificada 2026-11-17, modificada 2026-12-02). Principios en vigor:
    cada una debe justificarse en la spec del módulo y tener aprobación
    explícita antes de tocar los package.json y sus locks (constitution.md:61-66).
    Aprobadas en bloque en `specs/000-reconocimiento/decisiones-de-diseno-stack.md` §9.
-5. **Idiomas — español y código en inglés** (constitution.md:68-78,
-   v2.1.0, 2026-12-03): documentación, comentarios, títulos de tests y
-   commits en español de España; IDENTIFICADORES del código nuevo
-   (variables, funciones, tipos, ficheros de código) en inglés; textos
-   de interfaz para el usuario en español. El código existente (legado
-   y tests congelados) se conserva tal cual.
+5. **Idiomas — código en inglés y contenido en español** (constitution.md:68-78,
+   v2.2.0, 2026-12-03): TODO lo que sea código en inglés (identificadores
+   y textos de interfaz para el usuario); documentación y commits en
+   español de España. El código existente (legado y tests congelados)
+   se conserva tal cual.
 
 Restricciones vigentes: evidencia obligatoria (fichero:línea, dato real o
 testimonio del negocio) en toda afirmación (constitution.md:104-107); los
@@ -129,8 +128,8 @@ ipfs-config/            configuración del clúster IPFS local
 - **Evidencia obligatoria**: cita fichero:línea, dato real o testimonio del
   negocio (nombre y fecha) en toda afirmación; lo no verificable es
   SUPOSICIÓN y se convierte en pregunta.
-- **Español de España** en todo contenido nuevo (docs, comentarios, tests,
-  commits).
+- **Español de España** en todo contenido nuevo que no sea código
+  (docs, commits).
 - **Secretos**: nunca imprimas el contenido de `secret.js` ni lo copies en
   logs, commits o documentación.
 - **Cierre de módulo**: exige revisión de cumplimiento constitucional

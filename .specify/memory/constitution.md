@@ -1,14 +1,16 @@
 <!--
   SYNC IMPACT REPORT
   ==================
-  Versión: 2.0.0 → 2.1.0 (MINOR: ampliación del Principio V con la
-  convención de idioma del código a petición del negocio, 2026-12-03:
-  los identificadores del código se escriben en INGLÉS; el resto del
-  contenido producido sigue en español).
+  Versión: 2.1.0 → 2.2.0 (MINOR: ampliación del Principio V a petición
+  del negocio, 2026-12-03: los TEXTOS DE INTERFAZ que ve el usuario
+  final también van en inglés; «todo lo que sea código en inglés, el
+  resto, castellano». El legado y los tests congelados se conservan tal
+  cual).
   Principios modificados:
-    - V. "Español" → "Idiomas: español y código en inglés" (aclaración
-      sin cambio de fase; el código nuevo usa identificadores en inglés,
-      el código existente se conserva tal cual).
+    - V. "Idiomas: español y código en inglés" → "Idiomas: código en
+      inglés y contenido en español" (el código —identificadores Y
+      textos de UI— en inglés; el resto del contenido producido, en
+      español: documentación y commits).
   Secciones añadidas: ninguna.
   Secciones eliminadas: ninguna.
   TODOs/elementos diferidos: ninguno.
@@ -53,17 +55,16 @@ justificarse en la especificación del módulo correspondiente y requiere
 aprobación explícita antes de añadirse a `package.json`,
 `client/package.json` o sus ficheros de lock.
 
-### V. Idiomas: español y código en inglés
+### V. Idiomas: código en inglés y contenido en español
 
-Todo el contenido producido en el proyecto (documentación,
-especificaciones, constitución, registros, títulos y mensajes de tests,
-mensajes de commit y comentarios) DEBE estar en español. Los
-IDENTIFICADORES del código nuevo (variables, funciones, tipos,
-componentes, ficheros de código) DEBEN estar en inglés (decisión del
-negocio, 2026-12-03): es la convención de la modernización. El código
-existente (legado y tests congelados) se conserva tal cual salvo
-decisión de negocio registrada (Principio I). Los textos de interfaz
-que ve el usuario final están en español.
+Todo lo que sea CÓDIGO va en inglés (decisión del negocio, 2026-12-03):
+los IDENTIFICADORES del código nuevo (variables, funciones, tipos,
+componentes, ficheros de código) y los TEXTOS DE INTERFAZ que ve el
+usuario final (etiquetas, mensajes, avisos, placeholders). El resto del
+contenido producido en el proyecto (documentación, especificaciones,
+constitución, registros y mensajes de commit) DEBE estar en español de
+España. El código existente (legado y tests congelados) se conserva tal
+cual salvo decisión de negocio registrada (Principio I).
 
 ## Contexto y Restricciones Adicionales
 
@@ -147,4 +148,4 @@ modernización.
 - Toda revisión o PR DEBE verificar el cumplimiento de estos principios; la
   complejidad añadida debe justificarse frente a ellos.
 
-**Versión**: 2.1.0 | **Ratificado**: 2026-11-17 | **Última modificación**: 2026-12-03
+**Versión**: 2.2.0 | **Ratificado**: 2026-11-17 | **Última modificación**: 2026-12-03

@@ -68,9 +68,15 @@ por cerrado cada módulo (constitution.md:134-135).
 
 ### V. Español — CUMPLE
 
-- Spec, plan, tasks, commits y comentarios nuevos en español de España.
-- Los textos de UI del panel (AdminPanel, Profile, banner) están en
-  español; los nombres de ruta congelados se conservan (Home, Tutorial,
+- Spec, plan, tasks, commits y documentación en español de España.
+- Bajo v2.1.0 el código eran solo identificadores (en inglés) y la UI
+  quedó en español; la v2.2.0 (2026-12-03) amplió el concepto de código a
+  los textos de interfaz y la UI del panel (AdminPanel, Profile, banner,
+  páginas) quedó traducida al inglés (decisión del negocio de 2026-12-03,
+  dos iteraciones: solo identificadores → también UI). Comentarios y
+  títulos de tests del código nuevo van también en inglés (bajo
+  «código»); el legado y la batería congelada se conservan en español.
+  Los nombres de ruta congelados se conservan (Home, Tutorial,
   Marketplace, Profile).
 
 ### Restricciones adicionales — CUMPLE
