@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, expect, it, vi, beforeAll } from "vitest";
-import { SesionProvider } from "@/sesion";
+import { SessionProvider } from "@/session";
 import { useRoles } from "@/hooks/useRoles";
 
 // FR-010 (deducción de roles en una lectura, equivalente a App.js:44-49)
@@ -10,74 +10,74 @@ import { useRoles } from "@/hooks/useRoles";
 
 // Conexión simulada: sesión conectada con provider de mentira.
 vi.mock("@/lib/web3", () => ({
-  conectarCartera: vi.fn(async () => ({
-    estado: "conectada",
+  connectWallet: vi.fn(async () => ({
+    state: "connected",
     provider: {} as never,
     signer: {} as never,
-    cuenta: "0x2222222222222222222222222222222222222222",
+    account: "0x2222222222222222222222222222222222222222",
     chainId: 31337n,
   })),
-  CHAIN_ID_ESPERADO: 31337n,
-  carteraDisponible: () => true,
+  EXPECTED_CHAIN_ID: 31337n,
+  walletAvailable: () => true,
 }));
 
 // Contrato de mentira: los tres flags se fijan por test.
-const estado = { admin: false, vendedor: false, propietario: false };
-vi.mock("@/lib/contrato", () => ({
-  crearContrato: () => ({
-    checkAdminStatus: async () => estado.admin,
-    checkDataOwnerStatus: async () => estado.vendedor,
-    checkMKOwnerStatus: async () => estado.propietario,
+const flags = { admin: false, vendor: false, owner: false };
+vi.mock("@/lib/contract", () => ({
+  createContract: () => ({
+    checkAdminStatus: async () => flags.admin,
+    checkDataOwnerStatus: async () => flags.vendor,
+    checkMKOwnerStatus: async () => flags.owner,
   }),
-  DIRECCION_CONTRATO: "0x0000000000000000000000000000000000000001",
-  contratoConfigurado: () => true,
+  CONTRACT_ADDRESS: "0x0000000000000000000000000000000000000001",
+  contractConfigured: () => true,
 }));
 
-function PantallaRol() {
+function RoleScreen() {
   const roles = useRoles();
   if (roles.isLoading) return <p>leyendo…</p>;
   if (roles.isError) return <p>error</p>;
-  return <p>rol:{roles.data?.rol}</p>;
+  return <p>role:{roles.data?.role}</p>;
 }
 
-function montar() {
-  const cliente = new QueryClient({
+function mount() {
+  const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   return render(
-    <QueryClientProvider client={cliente}>
-      <SesionProvider>
-        <PantallaRol />
-      </SesionProvider>
+    <QueryClientProvider client={client}>
+      <SessionProvider>
+        <RoleScreen />
+      </SessionProvider>
     </QueryClientProvider>
   );
 }
 
 beforeAll(() => {
-  estado.admin = false;
-  estado.vendedor = false;
-  estado.propietario = false;
+  flags.admin = false;
+  flags.vendor = false;
+  flags.owner = false;
 });
 
 describe("deducción de roles en una lectura (FR-010)", () => {
   it("cuenta sin roles: comprador (negación)", async () => {
-    estado.admin = false;
-    estado.vendedor = false;
-    montar();
-    await waitFor(() => expect(screen.getByText("rol:comprador")).toBeTruthy());
+    flags.admin = false;
+    flags.vendor = false;
+    mount();
+    await waitFor(() => expect(screen.getByText("role:buyer")).toBeTruthy());
   });
 
   it("cuenta solo admin: admin", async () => {
-    estado.admin = true;
-    estado.vendedor = false;
-    montar();
-    await waitFor(() => expect(screen.getByText("rol:admin")).toBeTruthy());
+    flags.admin = true;
+    flags.vendor = false;
+    mount();
+    await waitFor(() => expect(screen.getByText("role:admin")).toBeTruthy());
   });
 
   it("cuenta solo vendedor: vendedor", async () => {
-    estado.admin = false;
-    estado.vendedor = true;
-    montar();
-    await waitFor(() => expect(screen.getByText("rol:vendedor")).toBeTruthy());
+    flags.admin = false;
+    flags.vendor = true;
+    mount();
+    await waitFor(() => expect(screen.getByText("role:vendor")).toBeTruthy());
   });
 });

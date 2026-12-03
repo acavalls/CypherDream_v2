@@ -179,7 +179,7 @@ contract Marketplace is Ownable, Destructible, Pausable {
         pendingRequest[owner] = false;
         // Remove address from requests list (swap-delete interno: el
         // índice lo calcula el contrato, nunca el navegador).
-        _quitarSolicitud(owner);
+        _removePendingRequest(owner);
         emit DataOwnerStatusAdded (owner);
     }
 
@@ -213,14 +213,14 @@ contract Marketplace is Ownable, Destructible, Pausable {
         // P13: el rechazo también es POR IDENTIDAD.
         require(pendingRequest[owner] == true);
         pendingRequest[owner] = false;
-        _quitarSolicitud(owner);
+        _removePendingRequest(owner);
         emit DataOwnerStatusRequestRemoved(owner);
     }
 
     // Quita la única entrada de `owner` en la lista de pendientes
     // (swap-delete: mueve la última al hueco). El caller garantiza que
     // la entrada existe (pendingRequest == true).
-    function _quitarSolicitud (address owner)
+    function _removePendingRequest (address owner)
     private {
         uint256 length = requestedDataOwnerStatus.length;
         for (uint256 i = 0; i < length; i++) {

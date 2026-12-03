@@ -1,43 +1,48 @@
 import { useQuery } from "@tanstack/react-query";
 import { BrowserProvider, Contract } from "ethers";
-import { useSesion } from "@/sesion";
-import { crearContrato } from "@/lib/contrato";
+import { useSession } from "@/session";
+import { createContract } from "@/lib/contract";
 
 // Deducción de roles en UNA sola lectura por carga (FR-010, equivalente
 // a App.js:44-49 del legado): admin y vendedor se consultan y el
 // comprador se deduce por negación. Con P24 el doble rol es imposible,
 // pero la precedencia se conserva defensivamente (admin > vendedor).
 
-export type Rol = "admin" | "vendedor" | "comprador";
+export type Role = "admin" | "vendor" | "buyer";
 
-export interface RolesLeidos {
+export interface RolesSnapshot {
   admin: boolean;
-  vendedor: boolean;
-  propietario: boolean;
-  rol: Rol;
+  vendor: boolean;
+  owner: boolean;
+  role: Role;
 }
 
-async function leerRoles(contrato: Contract, cuenta: string): Promise<RolesLeidos> {
-  const [admin, vendedor, propietario] = await Promise.all([
-    contrato.checkAdminStatus(cuenta),
-    contrato.checkDataOwnerStatus(cuenta),
-    contrato.checkMKOwnerStatus(cuenta),
+async function readRoles(contract: Contract, account: string): Promise<RolesSnapshot> {
+  const [admin, vendor, owner] = await Promise.all([
+    contract.checkAdminStatus(account),
+    contract.checkDataOwnerStatus(account),
+    contract.checkMKOwnerStatus(account),
   ]);
-  const esAdmin = Boolean(admin);
-  const esVendedor = Boolean(vendedor);
-  const rol: Rol = esAdmin ? "admin" : esVendedor ? "vendedor" : "comprador";
-  return { admin: esAdmin, vendedor: esVendedor, propietario: Boolean(propietario), rol };
+  const isAdmin = Boolean(admin);
+  const isVendor = Boolean(vendor);
+  const role: Role = isAdmin ? "admin" : isVendor ? "vendor" : "buyer";
+  return {
+    admin: isAdmin,
+    vendor: isVendor,
+    owner: Boolean(owner),
+    role,
+  };
 }
 
 export function useRoles() {
-  const sesion = useSesion();
-  return useQuery<RolesLeidos>({
-    queryKey: ["roles", sesion.cuenta],
+  const session = useSession();
+  return useQuery<RolesSnapshot>({
+    queryKey: ["roles", session.account],
     queryFn: () => {
-      const contrato = crearContrato(sesion.provider as BrowserProvider);
-      return leerRoles(contrato, sesion.cuenta as string);
+      const contract = createContract(session.provider as BrowserProvider);
+      return readRoles(contract, session.account as string);
     },
-    enabled: sesion.estado === "conectada" && sesion.cuenta !== null,
+    enabled: session.state === "connected" && session.account !== null,
     staleTime: Infinity,
     retry: 1,
   });

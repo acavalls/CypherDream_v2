@@ -7,57 +7,59 @@ import {
   ReactNode,
 } from "react";
 import { BrowserProvider, JsonRpcSigner } from "ethers";
-import { conectarCartera, EstadoConexion } from "@/lib/web3";
+import { connectWallet, WalletConnectionState } from "@/lib/web3";
 
 // Sesión de cartera de la aplicación (A-18 corregido: los tres fallos
 // dan estado explícito y la aplicación queda en modo lectura; nada
 // bloquea la navegación).
 
-interface Sesion {
-  estado: EstadoConexion["estado"];
-  mensaje: string | null;
+interface Session {
+  state: WalletConnectionState["state"];
+  message: string | null;
   provider: BrowserProvider | null;
   signer: JsonRpcSigner | null;
-  cuenta: string | null;
-  puedeEscribir: boolean;
-  reintentar: () => void;
+  account: string | null;
+  canWrite: boolean;
+  retry: () => void;
 }
 
-const SesionContext = createContext<Sesion | null>(null);
+const SessionContext = createContext<Session | null>(null);
 
-export function SesionProvider({ children }: { children: ReactNode }) {
-  const [conexion, setConexion] = useState<EstadoConexion | null>(null);
-  const [intento, setIntento] = useState(0);
+export function SessionProvider({ children }: { children: ReactNode }) {
+  const [connection, setConnection] = useState<WalletConnectionState | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let vigente = true;
-    conectarCartera().then((r) => {
-      if (vigente) setConexion(r);
+    connectWallet().then((r) => {
+      if (vigente) setConnection(r);
     });
     return () => {
       vigente = false;
     };
-  }, [intento]);
+  }, [attempt]);
 
-  const reintentar = useCallback(() => setIntento((n) => n + 1), []);
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
-  const sesion: Sesion = {
-    estado: conexion ? conexion.estado : "sin-cartera",
-    mensaje: conexion && "mensaje" in conexion ? conexion.mensaje : null,
-    provider: conexion && conexion.estado === "conectada" ? conexion.provider : null,
-    signer: conexion && conexion.estado === "conectada" ? conexion.signer : null,
-    cuenta: conexion && conexion.estado === "conectada" ? conexion.cuenta : null,
-    puedeEscribir: conexion?.estado === "conectada",
-    reintentar,
+  const session: Session = {
+    state: connection ? connection.state : "no-wallet",
+    message: connection && "message" in connection ? connection.message : null,
+    provider:
+      connection && connection.state === "connected" ? connection.provider : null,
+    signer: connection && connection.state === "connected" ? connection.signer : null,
+    account:
+      connection && connection.state === "connected" ? connection.account : null,
+    canWrite: connection?.state === "connected",
+    retry,
   };
 
-  return <SesionContext.Provider value={sesion}>{children}</SesionContext.Provider>;
+  return <SessionContext.Provider value={session}>{children}</SessionContext.Provider>;
 }
 
-export function useSesion(): Sesion {
-  const sesion = useContext(SesionContext);
-  if (!sesion) {
-    throw new Error("useSesion debe usarse dentro de SesionProvider");
+export function useSession(): Session {
+  const session = useContext(SessionContext);
+  if (!session) {
+    throw new Error("useSession debe usarse dentro de SessionProvider");
   }
-  return sesion;
+  return session;
 }

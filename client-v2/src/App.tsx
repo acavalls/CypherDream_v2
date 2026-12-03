@@ -5,7 +5,7 @@ import Home from "./pages/Home";
 import Tutorial from "./pages/Tutorial";
 import Marketplace from "./pages/Marketplace";
 import Profile from "./pages/Profile";
-import { SesionProvider, useSesion } from "./sesion";
+import { SessionProvider, useSession } from "./session";
 import { Button } from "./components/ui/button";
 
 // Rutas equivalentes al cliente actual (App.js:69-124): Home (/),
@@ -15,11 +15,11 @@ import { Button } from "./components/ui/button";
 
 const queryClient = new QueryClient();
 
-function BannerSesion() {
-  const sesion = useSesion();
-  const [conectando, setConectando] = useState(false);
+function SessionBanner() {
+  const session = useSession();
+  const [connecting, setConnecting] = useState(false);
 
-  if (sesion.estado === "conectada") return null;
+  if (session.state === "connected") return null;
 
   return (
     <div
@@ -27,18 +27,18 @@ function BannerSesion() {
       className="border-b bg-muted/40 px-4 py-2 text-sm text-foreground"
     >
       <div className="mx-auto flex max-w-5xl items-center gap-3">
-        <span className="flex-1">{sesion.mensaje ?? "Cartera no conectada."}</span>
+        <span className="flex-1">{session.message ?? "Cartera no conectada."}</span>
         <Button
           size="sm"
           variant="outline"
-          disabled={conectando}
+          disabled={connecting}
           onClick={() => {
-            setConectando(true);
-            sesion.reintentar();
-            setConectando(false);
+            setConnecting(true);
+            session.retry();
+            setConnecting(false);
           }}
         >
-          {sesion.estado === "sin-cartera" ? "Reintentar" : "Conectar cartera"}
+          {session.state === "no-wallet" ? "Reintentar" : "Conectar cartera"}
         </Button>
       </div>
     </div>
@@ -48,9 +48,9 @@ function BannerSesion() {
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <SesionProvider>
+      <SessionProvider>
         <div className="min-h-screen bg-background text-foreground">
-          <BannerSesion />
+          <SessionBanner />
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/tutorial" element={<Tutorial />} />
@@ -58,7 +58,7 @@ export default function App() {
             <Route path="/profile" element={<Profile />} />
           </Routes>
         </div>
-      </SesionProvider>
+      </SessionProvider>
     </QueryClientProvider>
   );
 }

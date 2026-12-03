@@ -8,7 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { useSolicitudes } from "@/hooks/useSolicitudes";
+import { usePermissions } from "@/hooks/usePermissions";
 
 // Panel de administración (equivalente al Admin legado, Admin.js:120-217,
 // con la operativa POR IDENTIDAD de la Fase 1, FR-002..FR-009):
@@ -18,83 +18,83 @@ import { useSolicitudes } from "@/hooks/useSolicitudes";
 // Sin modal de fees: el cobro de comisiones es S-04 (Fase 5).
 // Los mensajes de resultado son en línea (sin dependencias nuevas).
 
-function Aviso({ texto, tipo }: { texto: string; tipo: "error" | "info" }) {
+function Notice({ text, kind }: { text: string; kind: "error" | "info" }) {
   return (
     <p
       role="alert"
       className={
-        tipo === "error"
+        kind === "error"
           ? "mt-2 text-sm text-destructive"
           : "mt-2 text-sm text-muted-foreground"
       }
     >
-      {texto}
+      {text}
     </p>
   );
 }
 
-function CampoDireccion({
-  etiqueta,
-  boton,
-  ocupado,
-  onEnviar,
+function AddressField({
+  label,
+  actionLabel,
+  busy,
+  onSubmit,
 }: {
-  etiqueta: string;
-  boton: string;
-  ocupado: boolean;
-  onEnviar: (direccion: string) => void;
+  label: string;
+  actionLabel: string;
+  busy: boolean;
+  onSubmit: (address: string) => void;
 }) {
-  const [valor, setValor] = useState("");
+  const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  function enviar(e: FormEvent) {
+  function submit(e: FormEvent) {
     e.preventDefault();
-    const direccion = valor.trim();
-    if (!isAddress(direccion)) {
+    const address = value.trim();
+    if (!isAddress(address)) {
       setError("Introduce una dirección válida (0x…, 40 dígitos hexadecimales).");
       return;
     }
     setError(null);
-    onEnviar(direccion);
+    onSubmit(address);
   }
 
   return (
-    <form onSubmit={enviar}>
-      <p className="text-sm font-medium">{etiqueta}</p>
+    <form onSubmit={submit}>
+      <p className="text-sm font-medium">{label}</p>
       <div className="mt-2 flex gap-2">
         <input
           className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm placeholder:text-muted-foreground"
           placeholder="0x453439b…"
-          value={valor}
-          onChange={(e) => setValor(e.target.value)}
-          aria-label={etiqueta}
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          aria-label={label}
         />
-        <Button type="submit" disabled={ocupado}>
-          {boton}
+        <Button type="submit" disabled={busy}>
+          {actionLabel}
         </Button>
       </div>
-      {error ? <Aviso texto={error} tipo="error" /> : null}
+      {error ? <Notice text={error} kind="error" /> : null}
     </form>
   );
 }
 
 export default function AdminPanel() {
   const {
-    solicitudes,
-    cargando,
-    aprobarSolicitud,
-    rechazarSolicitud,
-    darAltaAdmin,
-    darBajaAdmin,
-    darBajaVendedor,
-  } = useSolicitudes();
+    pendingRequests,
+    loading,
+    approveRequest,
+    rejectRequest,
+    addAdmin,
+    removeAdmin,
+    removeVendor,
+  } = usePermissions();
 
-  const ocupado =
-    aprobarSolicitud.isPending ||
-    rechazarSolicitud.isPending ||
-    darAltaAdmin.isPending ||
-    darBajaAdmin.isPending ||
-    darBajaVendedor.isPending;
+  const busy =
+    approveRequest.isPending ||
+    rejectRequest.isPending ||
+    addAdmin.isPending ||
+    removeAdmin.isPending ||
+    removeVendor.isPending;
 
   return (
     <div className="space-y-4">
@@ -107,31 +107,31 @@ export default function AdminPanel() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {cargando ? (
+          {loading ? (
             <p className="text-sm text-muted-foreground">Cargando solicitudes…</p>
-          ) : solicitudes.length === 0 ? (
+          ) : pendingRequests.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               No hay solicitudes pendientes.
             </p>
           ) : (
             <ul className="space-y-2">
-              {solicitudes.map((direccion) => (
-                <li key={direccion} className="flex items-center gap-2">
+              {pendingRequests.map((address) => (
+                <li key={address} className="flex items-center gap-2">
                   <code className="flex-1 truncate rounded bg-muted px-2 py-1 text-xs">
-                    {direccion}
+                    {address}
                   </code>
                   <Button
                     size="sm"
-                    disabled={ocupado}
-                    onClick={() => aprobarSolicitud.mutate([direccion])}
+                    disabled={busy}
+                    onClick={() => approveRequest.mutate([address])}
                   >
                     Aprobar
                   </Button>
                   <Button
                     size="sm"
                     variant="outline"
-                    disabled={ocupado}
-                    onClick={() => rechazarSolicitud.mutate([direccion])}
+                    disabled={busy}
+                    onClick={() => rejectRequest.mutate([address])}
                   >
                     Rechazar
                   </Button>
@@ -139,16 +139,16 @@ export default function AdminPanel() {
               ))}
             </ul>
           )}
-          {aprobarSolicitud.isError ? (
-            <Aviso
-              texto={`La aprobación falló: ${String(aprobarSolicitud.error)}`}
-              tipo="error"
+          {approveRequest.isError ? (
+            <Notice
+              text={`La aprobación falló: ${String(approveRequest.error)}`}
+              kind="error"
             />
           ) : null}
-          {rechazarSolicitud.isError ? (
-            <Aviso
-              texto={`El rechazo falló: ${String(rechazarSolicitud.error)}`}
-              tipo="error"
+          {rejectRequest.isError ? (
+            <Notice
+              text={`El rechazo falló: ${String(rejectRequest.error)}`}
+              kind="error"
             />
           ) : null}
         </CardContent>
@@ -164,23 +164,23 @@ export default function AdminPanel() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <CampoDireccion
-            etiqueta="Dar de alta como administrador"
-            boton="Alta"
-            ocupado={ocupado}
-            onEnviar={(d) => darAltaAdmin.mutate([d])}
+          <AddressField
+            label="Dar de alta como administrador"
+            actionLabel="Alta"
+            busy={busy}
+            onSubmit={(d) => addAdmin.mutate([d])}
           />
-          {darAltaAdmin.isError ? (
-            <Aviso texto={`El alta falló: ${String(darAltaAdmin.error)}`} tipo="error" />
+          {addAdmin.isError ? (
+            <Notice text={`El alta falló: ${String(addAdmin.error)}`} kind="error" />
           ) : null}
-          <CampoDireccion
-            etiqueta="Dar de baja como administrador"
-            boton="Baja"
-            ocupado={ocupado}
-            onEnviar={(d) => darBajaAdmin.mutate([d])}
+          <AddressField
+            label="Dar de baja como administrador"
+            actionLabel="Baja"
+            busy={busy}
+            onSubmit={(d) => removeAdmin.mutate([d])}
           />
-          {darBajaAdmin.isError ? (
-            <Aviso texto={`La baja falló: ${String(darBajaAdmin.error)}`} tipo="error" />
+          {removeAdmin.isError ? (
+            <Notice text={`La baja falló: ${String(removeAdmin.error)}`} kind="error" />
           ) : null}
         </CardContent>
       </Card>
@@ -194,16 +194,16 @@ export default function AdminPanel() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <CampoDireccion
-            etiqueta="Dar de baja la condición de vendedor"
-            boton="Baja"
-            ocupado={ocupado}
-            onEnviar={(d) => darBajaVendedor.mutate([d])}
+          <AddressField
+            label="Dar de baja la condición de vendedor"
+            actionLabel="Baja"
+            busy={busy}
+            onSubmit={(d) => removeVendor.mutate([d])}
           />
-          {darBajaVendedor.isError ? (
-            <Aviso
-              texto={`La baja de vendedor falló: ${String(darBajaVendedor.error)}`}
-              tipo="error"
+          {removeVendor.isError ? (
+            <Notice
+              text={`La baja de vendedor falló: ${String(removeVendor.error)}`}
+              kind="error"
             />
           ) : null}
         </CardContent>

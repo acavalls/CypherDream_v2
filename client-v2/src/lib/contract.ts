@@ -2,30 +2,30 @@ import { BrowserProvider, Contract, JsonRpcSigner } from "ethers";
 import abi from "./marketplace-abi.json";
 
 // Instancia del contrato Marketplace modernizado (Fase 1, spec 012).
-// La dirección se fija por entorno (VITE_DIRECCION_CONTRATO): es la que
+// La dirección se fija por entorno (VITE_CONTRACT_ADDRESS): es la que
 // imprime `npm run deploy` en blockchain/.
 
-export const DIRECCION_CONTRATO: string =
-  import.meta.env.VITE_DIRECCION_CONTRATO ?? "";
+export const CONTRACT_ADDRESS: string =
+  import.meta.env.VITE_CONTRACT_ADDRESS ?? "";
 
-export function contratoConfigurado(): boolean {
-  return /^0x[0-9a-fA-F]{40}$/.test(DIRECCION_CONTRATO);
+export function contractConfigured(): boolean {
+  return /^0x[0-9a-fA-F]{40}$/.test(CONTRACT_ADDRESS);
 }
 
-export function crearContrato(provider: BrowserProvider): Contract {
-  if (!contratoConfigurado()) {
+export function createContract(provider: BrowserProvider): Contract {
+  if (!contractConfigured()) {
     throw new Error(
-      "Dirección del contrato no configurada (VITE_DIRECCION_CONTRATO)."
+      "Dirección del contrato no configurada (VITE_CONTRACT_ADDRESS)."
     );
   }
-  return new Contract(DIRECCION_CONTRATO, abi, provider);
+  return new Contract(CONTRACT_ADDRESS, abi, provider);
 }
 
-export function crearContratoFirmado(signer: JsonRpcSigner): Contract {
-  if (!contratoConfigurado()) {
+export function createSignedContract(signer: JsonRpcSigner): Contract {
+  if (!contractConfigured()) {
     throw new Error(
-      "Dirección del contrato no configurada (VITE_DIRECCION_CONTRATO)."
+      "Dirección del contrato no configurada (VITE_CONTRACT_ADDRESS)."
     );
   }
-  return new Contract(DIRECCION_CONTRATO, abi, signer);
+  return new Contract(CONTRACT_ADDRESS, abi, signer);
 }

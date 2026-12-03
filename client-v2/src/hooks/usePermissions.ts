@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BrowserProvider, Contract, JsonRpcSigner, isAddress } from "ethers";
-import { useSesion } from "@/sesion";
-import { crearContrato, crearContratoFirmado } from "@/lib/contrato";
+import { useSession } from "@/session";
+import { createContract, createSignedContract } from "@/lib/contract";
 
 // Operativa de personal POR IDENTIDAD (FR-005..FR-008, P13/P24): la
 // lista de pendientes se lee del contrato y cada mutación refresca
@@ -9,68 +9,68 @@ import { crearContrato, crearContratoFirmado } from "@/lib/contrato";
 // por índice: el bug A-43 del legado (Admin.js:94-99, 107-112) no tiene
 // aquí punto de anclaje.
 
-export function useSolicitudes() {
-  const sesion = useSesion();
-  const clienteConsultas = useQueryClient();
+export function usePermissions() {
+  const session = useSession();
+  const queryClient = useQueryClient();
 
-  const consulta = useQuery<string[]>({
-    queryKey: ["solicitudes", sesion.cuenta],
+  const query = useQuery<string[]>({
+    queryKey: ["pending-requests", session.account],
     queryFn: () => {
-      const contrato = crearContrato(sesion.provider as BrowserProvider);
-      return contrato
+      const contract = createContract(session.provider as BrowserProvider);
+      return contract
         .getDataOwnerRequestStatusArray()
-        .then((lista: string[]) => lista.map((d) => String(d)));
+        .then((list: string[]) => list.map((d) => String(d)));
     },
-    enabled: sesion.estado === "conectada",
+    enabled: session.state === "connected",
     staleTime: 0,
   });
 
-  function mutacion<TArgs extends string[]>(
-    clave: string,
-    enviar: (contrato: Contract, args: TArgs) => Promise<unknown>
+  function buildMutation<TArgs extends string[]>(
+    key: string,
+    send: (contract: Contract, args: TArgs) => Promise<unknown>
   ) {
     return useMutation({
       mutationFn: async (args: TArgs) => {
         for (const a of args) {
           if (!isAddress(a)) throw new Error(`Dirección inválida: ${a}`);
         }
-        const contrato = crearContratoFirmado(sesion.signer as JsonRpcSigner);
-        await enviar(contrato, args);
+        const contract = createSignedContract(session.signer as JsonRpcSigner);
+        await send(contract, args);
       },
       onSuccess: () => {
-        void clienteConsultas.invalidateQueries({ queryKey: ["solicitudes"] });
-        void clienteConsultas.invalidateQueries({ queryKey: ["roles"] });
+        void queryClient.invalidateQueries({ queryKey: ["pending-requests"] });
+        void queryClient.invalidateQueries({ queryKey: ["roles"] });
       },
-      mutationKey: [clave],
+      mutationKey: [key],
     });
   }
 
-  const aprobarSolicitud = mutacion<[string]>("aprobarSolicitud", (c, [d]) =>
+  const approveRequest = buildMutation<[string]>("approveRequest", (c, [d]) =>
     c.addDataOwnerStatus(d)
   );
-  const rechazarSolicitud = mutacion<[string]>("rechazarSolicitud", (c, [d]) =>
+  const rejectRequest = buildMutation<[string]>("rejectRequest", (c, [d]) =>
     c.removeDataOwnerStatusRequest(d)
   );
-  const darAltaAdmin = mutacion<[string]>("darAltaAdmin", (c, [d]) => c.addAdmin(d));
-  const darBajaAdmin = mutacion<[string]>("darBajaAdmin", (c, [d]) =>
+  const addAdmin = buildMutation<[string]>("addAdmin", (c, [d]) => c.addAdmin(d));
+  const removeAdmin = buildMutation<[string]>("removeAdmin", (c, [d]) =>
     c.removeAdmin(d)
   );
-  const darBajaVendedor = mutacion<[string]>("darBajaVendedor", (c, [d]) =>
+  const removeVendor = buildMutation<[string]>("removeVendor", (c, [d]) =>
     c.removeDataOwnerStatus(d)
   );
-  const solicitarVendedor = mutacion<[]>("solicitarVendedor", (c) =>
+  const requestVendorRole = buildMutation<[]>("requestVendorRole", (c) =>
     c.requestDataOwnerStatus()
   );
 
   return {
-    solicitudes: consulta.data ?? [],
-    cargando: consulta.isLoading,
-    error: consulta.error,
-    aprobarSolicitud,
-    rechazarSolicitud,
-    darAltaAdmin,
-    darBajaAdmin,
-    darBajaVendedor,
-    solicitarVendedor,
+    pendingRequests: query.data ?? [],
+    loading: query.isLoading,
+    error: query.error,
+    approveRequest,
+    rejectRequest,
+    addAdmin,
+    removeAdmin,
+    removeVendor,
+    requestVendorRole,
   };
 }
