@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Cliente nuevo de la modernización (Vite + React + TypeScript)",
+  "description": "New client of the modernization (Vite + React + TypeScript)",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

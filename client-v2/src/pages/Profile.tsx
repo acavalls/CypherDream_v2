@@ -4,9 +4,10 @@ import { usePermissions } from "@/hooks/usePermissions";
 import AdminPanel from "@/components/admin/AdminPanel";
 import { Button } from "@/components/ui/button";
 
-// Perfil con vista ÚNICA por rol (FR-011): con P24 el doble rol
-// admin+vendedor es imposible on-chain, así que la precedencia
-// accidental del legado (Profile.js:13-32, A-41) ya no puede ocurrir.
+// Profile with a SINGLE view per role (FR-011): with P24 the double
+// admin+vendor role is impossible on-chain, so the accidental
+// precedence of the legacy client (Profile.js:13-32, A-41) can no
+// longer happen.
 
 function ReadOnlyNotice({ message }: { message: string }) {
   return (
@@ -19,7 +20,7 @@ function ReadOnlyNotice({ message }: { message: string }) {
 function VendorView() {
   return (
     <p className="mt-4 text-muted-foreground">
-      Vista de vendedor: la operativa de catálogo llega en la Fase 3 (S-02).
+      Vendor view: catalog operations arrive in Phase 3 (S-02).
     </p>
   );
 }
@@ -29,7 +30,7 @@ function BuyerView() {
   return (
     <div className="mt-4 space-y-2">
       <p className="text-muted-foreground">
-        Vista de comprador: la operativa de compra llega en la Fase 4 (S-03).
+        Buyer view: purchase operations arrive in Phase 4 (S-03).
       </p>
       <Button
         size="sm"
@@ -37,16 +38,16 @@ function BuyerView() {
         disabled={requestVendorRole.isPending}
         onClick={() => requestVendorRole.mutate([])}
       >
-        Solicitar ser vendedor
+        Request vendor status
       </Button>
       {requestVendorRole.isError ? (
         <p role="alert" className="text-sm text-destructive">
-          La solicitud falló: {String(requestVendorRole.error)}
+          Request failed: {String(requestVendorRole.error)}
         </p>
       ) : null}
       {requestVendorRole.isSuccess ? (
         <p className="text-sm text-muted-foreground">
-          Solicitud enviada: queda pendiente de resolución por identidad.
+          Request sent: pending resolution by identity.
         </p>
       ) : null}
     </div>
@@ -59,26 +60,26 @@ export default function Profile() {
 
   return (
     <main className="mx-auto max-w-3xl p-8">
-      <h1 className="text-2xl font-bold tracking-tight">Perfil</h1>
+      <h1 className="text-2xl font-bold tracking-tight">Profile</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         {session.account
-          ? `Conectado como ${session.account}`
-          : "Sesión de cartera no activa (modo lectura)."}
+          ? `Connected as ${session.account}`
+          : "Wallet session not active (read-only mode)."}
       </p>
 
       {session.state === "no-wallet" ||
       session.state === "permission-rejected" ||
       session.state === "wrong-network" ? (
-        <ReadOnlyNotice message={session.message ?? "Cartera no conectada."} />
+        <ReadOnlyNotice message={session.message ?? "Wallet not connected."} />
       ) : null}
 
       {session.state === "connected" && roles.isLoading ? (
-        <p className="mt-4 text-sm text-muted-foreground">Leyendo roles…</p>
+        <p className="mt-4 text-sm text-muted-foreground">Reading roles…</p>
       ) : null}
 
       {session.state === "connected" && roles.isError ? (
         <ReadOnlyNotice
-          message={`No se pudieron leer los roles del contrato: ${String(roles.error)}`}
+          message={`Could not read roles from the contract: ${String(roles.error)}`}
         />
       ) : null}
 

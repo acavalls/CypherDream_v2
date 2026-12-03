@@ -1,12 +1,12 @@
 import { BrowserProvider, Eip1193Provider, JsonRpcSigner } from "ethers";
 
-// A-18 (spec 012, FR-012/FR-013): la conexión de cartera GESTIONA sus
-// fallos y verifica la red. Los tres fallos dan estados explícitos y
-// dejan la aplicación en modo lectura; nada queda sin capturar
-// (getWeb3.js:8-33 del legado dejaba el rechazo sin captura).
+// A-18 (spec 012, FR-012/FR-013): the wallet connection HANDLES its
+// failures and verifies the network. The three failures yield explicit
+// states and leave the application in read-only mode; nothing is left
+// uncaught (getWeb3.js:8-33 of the legacy client left rejection uncaught).
 
-// Red esperada por entorno (plan.md decisión 8): Hardhat local por
-// defecto (31337); Sepolia (11155111) cuando toque.
+// Expected network by environment (plan.md decision 8): local Hardhat
+// by default (31337); Sepolia (11155111) when applicable.
 export const EXPECTED_CHAIN_ID = BigInt(
   import.meta.env.VITE_CHAIN_ID ?? "31337"
 );
@@ -37,7 +37,7 @@ export async function connectWallet(): Promise<WalletConnectionState> {
     return {
       state: "no-wallet",
       message:
-        "No se detecta cartera en el navegador. Instala una cartera (por ejemplo, MetaMask) para operar; mientras tanto puedes navegar en modo lectura.",
+        "No wallet detected in the browser. Install a wallet (e.g. MetaMask) to operate; meanwhile you can browse in read-only mode.",
     };
   }
   const provider = new BrowserProvider(window.ethereum as Eip1193Provider);
@@ -48,7 +48,7 @@ export async function connectWallet(): Promise<WalletConnectionState> {
     if (chainId !== EXPECTED_CHAIN_ID) {
       return {
         state: "wrong-network",
-        message: `La cartera está conectada a la red ${chainId}, pero la aplicación espera la red ${EXPECTED_CHAIN_ID}. Cambia de red en tu cartera: la escritura queda bloqueada hasta entonces.`,
+        message: `Your wallet is connected to chain ${chainId}, but the application expects chain ${EXPECTED_CHAIN_ID}. Switch networks in your wallet: writing stays blocked until then.`,
         chainId,
         expected: EXPECTED_CHAIN_ID,
       };
@@ -66,14 +66,14 @@ export async function connectWallet(): Promise<WalletConnectionState> {
       return {
         state: "permission-rejected",
         message:
-          "Has rechazado la conexión con tu cartera. Puedes seguir navegando en modo lectura; pulsa «Conectar cartera» cuando quieras operar.",
+          "You rejected the wallet connection. You can keep browsing in read-only mode; click \"Connect wallet\" whenever you want to operate.",
       };
     }
     return {
       state: "permission-rejected",
-      message: `La conexión con la cartera falló: ${
+      message: `Wallet connection failed: ${
         error instanceof Error ? error.message : String(error)
-      }. Sigue navegando en modo lectura.`,
+      }. You can keep browsing in read-only mode.`,
     };
   }
 }

@@ -1,26 +1,26 @@
 import { ethers } from "hardhat";
 
-// Despliegue del Marketplace portado (Solidity 0.8) en la red local.
-// El desplegador nace admin y propietario (equivalencia RN-01, test
-// c01-roles del árbitro).
+// Deployment of the ported Marketplace (Solidity 0.8) on the local network.
+// The deployer is born admin and owner (RN-01 equivalence, referee
+// test c01-roles).
 async function main() {
   const [deployer] = await ethers.getSigners();
-  console.log("Desplegador:", deployer.address);
+  console.log("Deployer:", deployer.address);
 
   const Marketplace = await ethers.getContractFactory("Marketplace");
   const marketplace = await Marketplace.deploy();
   await marketplace.waitForDeployment();
 
   const address = await marketplace.getAddress();
-  console.log("Marketplace desplegado en:", address);
+  console.log("Marketplace deployed at:", address);
 
   const admin = await marketplace.checkAdminStatus(deployer.address);
   const owner = await marketplace.checkMKOwnerStatus(deployer.address);
-  console.log("Desplegador es admin:", admin);
-  console.log("Desplegador es propietario:", owner);
+  console.log("Deployer is admin:", admin);
+  console.log("Deployer is owner:", owner);
   if (admin !== true || owner !== true) {
     throw new Error(
-      "El desplegador no nace admin+propietario: equivale a violar RN-01"
+      "The deployer is not born admin+owner: equivalent to violating RN-01"
     );
   }
 }

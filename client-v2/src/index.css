@@ -2,8 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Tokens de la paleta base de shadcn/ui (modo claro). La configuración
-   completa del tema se fija en la tarea T016 con el sistema de diseño. */
+/* Base palette tokens of shadcn/ui (light mode). The full theme
+   configuration is set in task T016 with the design system. */
 @layer base {
   :root {
     --background: 0 0% 100%;

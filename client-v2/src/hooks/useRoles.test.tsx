@@ -4,11 +4,11 @@ import { describe, expect, it, vi, beforeAll } from "vitest";
 import { SessionProvider } from "@/session";
 import { useRoles } from "@/hooks/useRoles";
 
-// FR-010 (deducción de roles en una lectura, equivalente a App.js:44-49)
-// y FR-011 (vista única por rol, garantizada por P24): espejo del
-// comportamiento congelado en 08-roles-cliente del legado.
+// FR-010 (role deduction in one single read, equivalent to App.js:44-49)
+// and FR-011 (single view per role, guaranteed by P24): mirror of the
+// behavior frozen in 08-roles-cliente of the legacy client.
 
-// Conexión simulada: sesión conectada con provider de mentira.
+// Simulated connection: connected session with a fake provider.
 vi.mock("@/lib/web3", () => ({
   connectWallet: vi.fn(async () => ({
     state: "connected",
@@ -21,7 +21,7 @@ vi.mock("@/lib/web3", () => ({
   walletAvailable: () => true,
 }));
 
-// Contrato de mentira: los tres flags se fijan por test.
+// Fake contract: the three flags are set per test.
 const flags = { admin: false, vendor: false, owner: false };
 vi.mock("@/lib/contract", () => ({
   createContract: () => ({
@@ -35,7 +35,7 @@ vi.mock("@/lib/contract", () => ({
 
 function RoleScreen() {
   const roles = useRoles();
-  if (roles.isLoading) return <p>leyendo…</p>;
+  if (roles.isLoading) return <p>reading…</p>;
   if (roles.isError) return <p>error</p>;
   return <p>role:{roles.data?.role}</p>;
 }
@@ -59,22 +59,22 @@ beforeAll(() => {
   flags.owner = false;
 });
 
-describe("deducción de roles en una lectura (FR-010)", () => {
-  it("cuenta sin roles: comprador (negación)", async () => {
+describe("role deduction in one single read (FR-010)", () => {
+  it("account without roles: buyer (by negation)", async () => {
     flags.admin = false;
     flags.vendor = false;
     mount();
     await waitFor(() => expect(screen.getByText("role:buyer")).toBeTruthy());
   });
 
-  it("cuenta solo admin: admin", async () => {
+  it("account with only admin: admin", async () => {
     flags.admin = true;
     flags.vendor = false;
     mount();
     await waitFor(() => expect(screen.getByText("role:admin")).toBeTruthy());
   });
 
-  it("cuenta solo vendedor: vendedor", async () => {
+  it("account with only vendor: vendor", async () => {
     flags.admin = false;
     flags.vendor = true;
     mount();

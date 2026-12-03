@@ -1,16 +1,16 @@
 import { HardhatUserConfig } from "hardhat/config";
 import "@nomicfoundation/hardhat-ethers";
 
-// Red local de desarrollo (Hardhat Network) por defecto: fase (a) «sin
-// dinero real» de la estrategia A-35. La testnet pública (Sepolia) se
-// añadirá como siguiente paso del mismo stack.
+// Local development network (Hardhat Network) by default: phase (a)
+// "no real money" of strategy A-35. The public testnet (Sepolia) will
+// be added as the next step of the same stack.
 const config: HardhatUserConfig = {
   solidity: {
     version: "0.8.24",
     settings: {
-      // Constantinopla: el conjunto de opcodes que la EVM del árbitro
-      // (ethereumjs-vm 2.4.0, hardfork constantinople) puede ejecutar.
-      // Evita SELFBALANCE/CHAINID (Istanbul) en el bytecode.
+      // Constantinople: the set of opcodes the referee EVM
+      // (ethereumjs-vm 2.4.0, hardfork constantinople) can execute.
+      // Avoids SELFBALANCE/CHAINID (Istanbul) in the bytecode.
       evmVersion: "constantinople",
       optimizer: {
         enabled: true,

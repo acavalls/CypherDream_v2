@@ -8,10 +8,10 @@ import Profile from "./pages/Profile";
 import { SessionProvider, useSession } from "./session";
 import { Button } from "./components/ui/button";
 
-// Rutas equivalentes al cliente actual (App.js:69-124): Home (/),
-// Tutorial (/tutorial), Marketplace (/marketplace) y Profile (/profile).
-// Fase 1 (S-01): sesión de cartera con fallos gestionados (A-18) y
-// operativa de roles (FR-001..FR-013).
+// Routes equivalent to the current client (App.js:69-124): Home (/),
+// Tutorial (/tutorial), Marketplace (/marketplace) and Profile (/profile).
+// Phase 1 (S-01): wallet session with handled failures (A-18) and
+// role operations (FR-001..FR-013).
 
 const queryClient = new QueryClient();
 
@@ -27,7 +27,7 @@ function SessionBanner() {
       className="border-b bg-muted/40 px-4 py-2 text-sm text-foreground"
     >
       <div className="mx-auto flex max-w-5xl items-center gap-3">
-        <span className="flex-1">{session.message ?? "Cartera no conectada."}</span>
+        <span className="flex-1">{session.message ?? "Wallet not connected."}</span>
         <Button
           size="sm"
           variant="outline"
@@ -38,7 +38,7 @@ function SessionBanner() {
             setConnecting(false);
           }}
         >
-          {session.state === "no-wallet" ? "Reintentar" : "Conectar cartera"}
+          {session.state === "no-wallet" ? "Retry" : "Connect wallet"}
         </Button>
       </div>
     </div>

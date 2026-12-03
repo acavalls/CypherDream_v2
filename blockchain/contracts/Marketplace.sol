@@ -6,39 +6,38 @@ import "@openzeppelin/contracts/utils/Pausable.sol";
 import "./Destructible.sol";
 
 /*
- * Portado a Solidity 0.8 del Marketplace (contracts/Marketplace.sol,
- * Solidity ^0.4.24 + zeppelin local). Los nombres de funciones, eventos,
- * parámetros y su orden NO cambian: el ABI debe seguir siendo consumible
- * por el cliente histórico y por el árbitro de caracterización
+ * Port of the Marketplace to Solidity 0.8 (contracts/Marketplace.sol,
+ * Solidity ^0.4.24 + local zeppelin). Function names, events, parameters
+ * and their order DO NOT change: the ABI must remain consumable by the
+ * legacy client and by the characterization referee
  * (test/caracterizacion/contrato/c01-c07).
  *
- * Cambios del portado (checklist completo con evidencia en
+ * Port changes (full checklist with evidence in
  * blockchain/test/portado/CHECKLIST-PORTADO.md):
  *  - `now` -> block.timestamp (Marketplace.sol:198, 267, 290, 311, 545).
  *  - `msg.sender.transfer(x)` -> `payable(msg.sender).transfer(x)`
  *    (Marketplace.sol:227, 242, 301, 316).
- *  - `constructor() public` -> base OpenZeppelin 5 con propietario
- *    explícito (Marketplace.sol:39-42).
- *  - `constant` en getters -> `view`; `.length--` -> `.pop()`.
- *  - Destructible portado a 0.8 (NO retirado): c07-emergencia.test.js
- *    congela su comportamiento (A-34).
- *  - Pausable: pause()/unpause() propios sobre _pause()/_unpause() de
- *    OpenZeppelin 5 (los eventos Paused/Unpaused cambian de firma; ningún
- *    test congelado los decodifica).
- *  - Aritmética con chequeo de overflow nativo de 0.8 (decisión §3).
+ *  - `constructor() public` -> OpenZeppelin 5 base with explicit
+ *    owner (Marketplace.sol:39-42).
+ *  - `constant` getters -> `view`; `.length--` -> `.pop()`.
+ *  - Destructible ported to 0.8 (NOT removed): c07-emergencia.test.js
+ *    freezes its behavior (A-34).
+ *  - Pausable: pause()/unpause() wrappers over _pause()/_unpause() of
+ *    OpenZeppelin 5 (the Paused/Unpaused events change signature; no
+ *    frozen test decodes them).
+ *  - Arithmetic with native 0.8 overflow checks (decision §3).
  *
- * Cambios de la Fase 1 (spec 012, decisiones P13 y P24, acta 2026-11-18):
- *  - Concesión de vendedor POR IDENTIDAD (P13, resuelve A-11): las
- *    solicitudes ya no se apilan (sin duplicados ni zombis); la
- *    aprobación/rechazo operan sobre la DIRECCIÓN, no sobre un índice
- *    calculado en el navegador.
- *  - La concesión exige solicitud previa y la lista se purga con
- *    swap-delete interno (el índice lo calcula el contrato).
- *  - P24: un admin nunca puede ser vendedor ni ser nombrado vendedor, y
- *    un vendedor no puede ser nombrado admin (guards en ambas
- *    concesiones; resuelve A-41).
- *  - `pendingRequest` nuevo; `DataOwnerStatusRequestRemoved` pasa a
- *    llevar la dirección resuelta.
+ * Phase 1 changes (spec 012, decisions P13 and P24, act 2026-11-18):
+ *  - Vendor grant BY IDENTITY (P13, resolves A-11): requests no longer
+ *    pile up (no duplicates, no zombies); approval/rejection operate on
+ *    the ADDRESS, not on an index computed in the browser.
+ *  - The grant requires a prior request and the list is purged with
+ *    internal swap-delete (the index is computed by the contract).
+ *  - P24: an admin can never become a vendor nor be granted vendor, and
+ *    a vendor cannot be granted admin (guards on both grants; resolves
+ *    A-41).
+ *  - New `pendingRequest`; `DataOwnerStatusRequestRemoved` now carries
+ *    the resolved address.
  */
 contract Marketplace is Ownable, Destructible, Pausable {
 
@@ -150,7 +149,7 @@ contract Marketplace is Ownable, Destructible, Pausable {
     whenNotPaused
     public {
         require(administrators[admin] == false);
-        // P24 (acta 2026-11-18): un vendedor no puede ser nombrado admin.
+        // P24 (act 2026-11-18): a vendor cannot be granted admin.
         require(dataOwnerStatus[admin] == false);
         administrators[admin] = true;
         emit AdminAdded (admin);
@@ -169,16 +168,16 @@ contract Marketplace is Ownable, Destructible, Pausable {
     onlyAdmin
     whenNotPaused
     public {
-        // P13 (acta 2026-11-18): la concesión es POR IDENTIDAD y exige
-        // solicitud previa pendiente (fin de la resolución por índice).
+        // P13 (act 2026-11-18): the grant is BY IDENTITY and requires
+        // a pending prior request (end of resolution by index).
         require(pendingRequest[owner] == true);
         require(dataOwnerStatus[owner] == false);
-        // P24: un admin nunca puede ser vendedor.
+        // P24: an admin can never become a vendor.
         require(administrators[owner] == false);
         dataOwnerStatus[owner] = true;
         pendingRequest[owner] = false;
-        // Remove address from requests list (swap-delete interno: el
-        // índice lo calcula el contrato, nunca el navegador).
+        // Remove address from requests list (internal swap-delete: the
+        // index is computed by the contract, never by the browser).
         _removePendingRequest(owner);
         emit DataOwnerStatusAdded (owner);
     }
@@ -196,10 +195,10 @@ contract Marketplace is Ownable, Destructible, Pausable {
     function requestDataOwnerStatus ()
     whenNotPaused
     public {
-        // P24: un admin no puede solicitar ser vendedor.
+        // P24: an admin cannot request vendor status.
         require(administrators[msg.sender] == false);
         require(dataOwnerStatus[msg.sender] == false);
-        // P13: sin duplicados ni zombis: una solicitud pendiente única.
+        // P13: no duplicates, no zombies: a single pending request.
         require(pendingRequest[msg.sender] == false);
         pendingRequest[msg.sender] = true;
         requestedDataOwnerStatus.push(msg.sender);
@@ -210,16 +209,16 @@ contract Marketplace is Ownable, Destructible, Pausable {
     onlyAdmin
     whenNotPaused
     public {
-        // P13: el rechazo también es POR IDENTIDAD.
+        // P13: rejection is also BY IDENTITY.
         require(pendingRequest[owner] == true);
         pendingRequest[owner] = false;
         _removePendingRequest(owner);
         emit DataOwnerStatusRequestRemoved(owner);
     }
 
-    // Quita la única entrada de `owner` en la lista de pendientes
-    // (swap-delete: mueve la última al hueco). El caller garantiza que
-    // la entrada existe (pendingRequest == true).
+    // Removes the single `owner` entry from the pending list
+    // (swap-delete: moves the last one into the gap). The caller
+    // guarantees the entry exists (pendingRequest == true).
     function _removePendingRequest (address owner)
     private {
         uint256 length = requestedDataOwnerStatus.length;
@@ -690,7 +689,7 @@ contract Marketplace is Ownable, Destructible, Pausable {
         return publicKeys[buyer];
     }
 
-    // FUNCTIONS: EMERGENCIA (RN-50/RN-51).
+    // FUNCTIONS: EMERGENCY (RN-50/RN-51).
 
     function pause() public onlyOwner whenNotPaused {
         _pause();

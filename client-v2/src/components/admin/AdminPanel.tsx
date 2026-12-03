@@ -10,13 +10,13 @@ import {
 } from "@/components/ui/card";
 import { usePermissions } from "@/hooks/usePermissions";
 
-// Panel de administración (equivalente al Admin legado, Admin.js:120-217,
-// con la operativa POR IDENTIDAD de la Fase 1, FR-002..FR-009):
-//  - alta/baja de administradores (inputs con validación de dirección)
-//  - solicitudes de vendedor: aprobar/rechazar POR IDENTIDAD
-//  - baja de vendedor con inventario vacío
-// Sin modal de fees: el cobro de comisiones es S-04 (Fase 5).
-// Los mensajes de resultado son en línea (sin dependencias nuevas).
+// Administration panel (equivalent to the legacy Admin, Admin.js:120-217,
+// with the BY IDENTITY operations of Phase 1, FR-002..FR-009):
+//  - admin grant/revoke (inputs with address validation)
+//  - vendor requests: approve/reject BY IDENTITY
+//  - vendor removal with empty inventory
+// No fees modal: fee collection is S-04 (Phase 5).
+// Result messages are inline (no new dependencies).
 
 function Notice({ text, kind }: { text: string; kind: "error" | "info" }) {
   return (
@@ -51,7 +51,7 @@ function AddressField({
     e.preventDefault();
     const address = value.trim();
     if (!isAddress(address)) {
-      setError("Introduce una dirección válida (0x…, 40 dígitos hexadecimales).");
+      setError("Enter a valid address (0x…, 40 hex digits).");
       return;
     }
     setError(null);
@@ -100,18 +100,18 @@ export default function AdminPanel() {
     <div className="space-y-4">
       <Card>
         <CardHeader>
-          <CardTitle>Solicitudes de vendedor</CardTitle>
+          <CardTitle>Vendor requests</CardTitle>
           <CardDescription>
-            Aprobación y rechazo por identidad: cada cuenta pendiente aparece
-            como mucho una vez (P13, sin duplicados ni zombis).
+            Approval and rejection by identity: each pending account appears
+            at most once (P13, no duplicates, no zombies).
           </CardDescription>
         </CardHeader>
         <CardContent>
           {loading ? (
-            <p className="text-sm text-muted-foreground">Cargando solicitudes…</p>
+            <p className="text-sm text-muted-foreground">Loading requests…</p>
           ) : pendingRequests.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              No hay solicitudes pendientes.
+              No pending requests.
             </p>
           ) : (
             <ul className="space-y-2">
@@ -125,7 +125,7 @@ export default function AdminPanel() {
                     disabled={busy}
                     onClick={() => approveRequest.mutate([address])}
                   >
-                    Aprobar
+                    Approve
                   </Button>
                   <Button
                     size="sm"
@@ -133,7 +133,7 @@ export default function AdminPanel() {
                     disabled={busy}
                     onClick={() => rejectRequest.mutate([address])}
                   >
-                    Rechazar
+                    Reject
                   </Button>
                 </li>
               ))}
@@ -141,13 +141,13 @@ export default function AdminPanel() {
           )}
           {approveRequest.isError ? (
             <Notice
-              text={`La aprobación falló: ${String(approveRequest.error)}`}
+              text={`Approval failed: ${String(approveRequest.error)}`}
               kind="error"
             />
           ) : null}
           {rejectRequest.isError ? (
             <Notice
-              text={`El rechazo falló: ${String(rejectRequest.error)}`}
+              text={`Rejection failed: ${String(rejectRequest.error)}`}
               kind="error"
             />
           ) : null}
@@ -156,53 +156,52 @@ export default function AdminPanel() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Administradores</CardTitle>
+          <CardTitle>Administrators</CardTitle>
           <CardDescription>
-            El alta es potestad de cualquier administrador; la baja, solo del
-            propietario (RN-02/RN-03). Un vendedor no puede ser nombrado
-            admin (P24).
+            Any administrator can grant admin; only the owner can revoke it
+            (RN-02/RN-03). A vendor cannot be granted admin (P24).
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <AddressField
-            label="Dar de alta como administrador"
-            actionLabel="Alta"
+            label="Grant admin"
+            actionLabel="Grant"
             busy={busy}
             onSubmit={(d) => addAdmin.mutate([d])}
           />
           {addAdmin.isError ? (
-            <Notice text={`El alta falló: ${String(addAdmin.error)}`} kind="error" />
+            <Notice text={`Grant failed: ${String(addAdmin.error)}`} kind="error" />
           ) : null}
           <AddressField
-            label="Dar de baja como administrador"
-            actionLabel="Baja"
+            label="Revoke admin"
+            actionLabel="Revoke"
             busy={busy}
             onSubmit={(d) => removeAdmin.mutate([d])}
           />
           {removeAdmin.isError ? (
-            <Notice text={`La baja falló: ${String(removeAdmin.error)}`} kind="error" />
+            <Notice text={`Revoke failed: ${String(removeAdmin.error)}`} kind="error" />
           ) : null}
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle>Baja de vendedor</CardTitle>
+          <CardTitle>Remove vendor</CardTitle>
           <CardDescription>
-            Exige inventario vacío (RN-05): la operación revierte en caso
-            contrario.
+            Requires an empty inventory (RN-05): the operation reverts
+            otherwise.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <AddressField
-            label="Dar de baja la condición de vendedor"
-            actionLabel="Baja"
+            label="Revoke vendor status"
+            actionLabel="Remove"
             busy={busy}
             onSubmit={(d) => removeVendor.mutate([d])}
           />
           {removeVendor.isError ? (
             <Notice
-              text={`La baja de vendedor falló: ${String(removeVendor.error)}`}
+              text={`Vendor removal failed: ${String(removeVendor.error)}`}
               kind="error"
             />
           ) : null}

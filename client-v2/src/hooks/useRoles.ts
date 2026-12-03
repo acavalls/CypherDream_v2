@@ -3,10 +3,10 @@ import { BrowserProvider, Contract } from "ethers";
 import { useSession } from "@/session";
 import { createContract } from "@/lib/contract";
 
-// Deducción de roles en UNA sola lectura por carga (FR-010, equivalente
-// a App.js:44-49 del legado): admin y vendedor se consultan y el
-// comprador se deduce por negación. Con P24 el doble rol es imposible,
-// pero la precedencia se conserva defensivamente (admin > vendedor).
+// Role deduction in ONE single read per load (FR-010, equivalent to
+// App.js:44-49 of the legacy client): admin and vendor are queried and
+// buyer is deduced by negation. With P24 the double role is impossible,
+// but precedence is kept defensively (admin > vendor).
 
 export type Role = "admin" | "vendor" | "buyer";
 

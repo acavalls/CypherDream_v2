@@ -3,10 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 import AdminPanel from "./AdminPanel";
 import { usePermissions } from "@/hooks/usePermissions";
 
-// FR-006/FR-008 (P13): las solicitudes se resuelven POR IDENTIDAD y la
-// lista que muestra el panel nunca presenta duplicados (el contrato
-// garantiza la unicidad; el panel la refleja tal cual, sin copias
-// locales mutadas por índice: A-43 sin punto de anclaje).
+// FR-006/FR-008 (P13): requests are resolved BY IDENTITY and the list
+// shown by the panel never presents duplicates (the contract guarantees
+// uniqueness; the panel reflects it as is, without local copies mutated
+// by index: A-43 has no anchor point).
 
 vi.mock("@/hooks/usePermissions", () => ({
   usePermissions: vi.fn(),
@@ -35,27 +35,27 @@ function configure(pendingRequests: string[]) {
   } as unknown as ReturnType<typeof usePermissions>);
 }
 
-describe("panel de administración por identidad (P13)", () => {
-  it("muestra cada solicitud pendiente exactamente una vez (sin duplicados)", () => {
+describe("administration panel by identity (P13)", () => {
+  it("shows each pending request exactly once (no duplicates)", () => {
     configure([A, B]);
     render(<AdminPanel />);
     expect(screen.getAllByText(A).length).toBe(1);
     expect(screen.getAllByText(B).length).toBe(1);
   });
 
-  it("aprobar opera sobre la DIRECCIÓN de la cuenta, no sobre una posición", () => {
+  it("approve operates on the account ADDRESS, not on a position", () => {
     configure([A, B]);
     render(<AdminPanel />);
-    fireEvent.click(screen.getAllByRole("button", { name: "Aprobar" })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: "Approve" })[0]);
     expect(approveRequest.mutate).toHaveBeenCalledWith([A]);
-    fireEvent.click(screen.getAllByRole("button", { name: "Rechazar" })[1]);
+    fireEvent.click(screen.getAllByRole("button", { name: "Reject" })[1]);
     expect(rejectRequest.mutate).toHaveBeenCalledWith([B]);
   });
 
-  it("lista vacía: mensaje claro y sin filas", () => {
+  it("empty list: clear message and no rows", () => {
     configure([]);
     render(<AdminPanel />);
-    expect(screen.getByText("No hay solicitudes pendientes.")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Aprobar" })).toBeNull();
+    expect(screen.getByText("No pending requests.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
   });
 });

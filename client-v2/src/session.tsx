@@ -9,9 +9,9 @@ import {
 import { BrowserProvider, JsonRpcSigner } from "ethers";
 import { connectWallet, WalletConnectionState } from "@/lib/web3";
 
-// Sesión de cartera de la aplicación (A-18 corregido: los tres fallos
-// dan estado explícito y la aplicación queda en modo lectura; nada
-// bloquea la navegación).
+// Wallet session of the application (A-18 fixed: the three failures
+// yield explicit states and the application stays in read-only mode;
+// nothing blocks navigation).
 
 interface Session {
   state: WalletConnectionState["state"];
@@ -59,7 +59,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 export function useSession(): Session {
   const session = useContext(SessionContext);
   if (!session) {
-    throw new Error("useSession debe usarse dentro de SessionProvider");
+    throw new Error("useSession must be used within SessionProvider");
   }
   return session;
 }

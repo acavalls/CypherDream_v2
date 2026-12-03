@@ -3,8 +3,8 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, it, expect } from "vitest";
 import App from "./App";
 
-// Test de humo del shell (T017, FR-008/SC-004): las cuatro rutas
-// equivalentes (App.js:69-124) renderizan sin errores y sin negocio.
+// Shell smoke test (T017, FR-008/SC-004): the four equivalent routes
+// (App.js:69-124) render without errors and without business logic.
 function montar(ruta: string) {
   return render(
     <MemoryRouter initialEntries={[ruta]}>
@@ -13,24 +13,24 @@ function montar(ruta: string) {
   );
 }
 
-describe("shell client-v2: rutas equivalentes al cliente actual", () => {
-  it("renderiza Home en /", () => {
+describe("client-v2 shell: routes equivalent to the current client", () => {
+  it("renders Home at /", () => {
     montar("/");
     expect(screen.getByText("CypherDream")).toBeTruthy();
   });
 
-  it("renderiza Tutorial en /tutorial", () => {
+  it("renders Tutorial at /tutorial", () => {
     montar("/tutorial");
     expect(screen.getByText("Tutorial")).toBeTruthy();
   });
 
-  it("renderiza Marketplace en /marketplace", () => {
+  it("renders Marketplace at /marketplace", () => {
     montar("/marketplace");
     expect(screen.getByText("Marketplace")).toBeTruthy();
   });
 
-  it("renderiza Perfil en /profile", () => {
+  it("renders Profile at /profile", () => {
     montar("/profile");
-    expect(screen.getByText("Perfil")).toBeTruthy();
+    expect(screen.getByText("Profile")).toBeTruthy();
   });
 });

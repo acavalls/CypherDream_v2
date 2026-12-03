@@ -3,11 +3,10 @@ import { BrowserProvider, Contract, JsonRpcSigner, isAddress } from "ethers";
 import { useSession } from "@/session";
 import { createContract, createSignedContract } from "@/lib/contract";
 
-// Operativa de personal POR IDENTIDAD (FR-005..FR-008, P13/P24): la
-// lista de pendientes se lee del contrato y cada mutación refresca
-// desde el contrato tras confirmarse. Nada de copias locales mutadas
-// por índice: el bug A-43 del legado (Admin.js:94-99, 107-112) no tiene
-// aquí punto de anclaje.
+// Staff operations BY IDENTITY (FR-005..FR-008, P13/P24): the pending
+// list is read from the contract and every mutation refreshes from the
+// contract after confirmation. No local copies mutated by index: the
+// legacy bug A-43 (Admin.js:94-99, 107-112) has no anchor point here.
 
 export function usePermissions() {
   const session = useSession();
@@ -32,7 +31,7 @@ export function usePermissions() {
     return useMutation({
       mutationFn: async (args: TArgs) => {
         for (const a of args) {
-          if (!isAddress(a)) throw new Error(`Dirección inválida: ${a}`);
+          if (!isAddress(a)) throw new Error(`Invalid address: ${a}`);
         }
         const contract = createSignedContract(session.signer as JsonRpcSigner);
         await send(contract, args);
