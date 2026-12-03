@@ -15,7 +15,7 @@
       "paso": "despliegue del contrato (lo paga el owner)",
       "de": "owner",
       "ok": true,
-      "gasUsed": "3513736",
+      "gasUsed": "3513672",
       "timestamp": 1000
     },
     {
@@ -147,7 +147,7 @@
   ],
   "estadoFinal": {
     "saldos": {
-      "owner": "0x36372cf33e3bf38aec",
+      "owner": "0x36372cf33e3bf38b2c",
       "admin": "0x056bc75e2d63100000",
       "vendedorA": "0x058625861c544289ec",
       "vendedorB": "0x056bc75e2d63100000",
