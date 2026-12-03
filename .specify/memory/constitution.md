@@ -1,30 +1,18 @@
 <!--
   SYNC IMPACT REPORT
   ==================
-  Versión: 1.0.0 → 2.0.0 (MAJOR: redefinición de principios y cambio de
-  fase; la fase de documentación y protección queda cerrada y comienza la
-  fase de MODERNIZACIÓN).
+  Versión: 2.0.0 → 2.1.0 (MINOR: ampliación del Principio V con la
+  convención de idioma del código a petición del negocio, 2026-12-03:
+  los identificadores del código se escriben en INGLÉS; el resto del
+  contenido producido sigue en español).
   Principios modificados:
-    - I. "El comportamiento actual es sagrado" → "El comportamiento actual
-      es sagrado por defecto" (redefinición: ahora puede cambiar con
-      decisión de negocio registrada).
-    - II. "Evidencia obligatoria" → conservado como parte del marco,
-      reubicado en restricciones (ya no es principio numerado).
-    - III. "Los hallazgos no se corrigen, se registran" → sustituido por
-      "Los tests de caracterización son el árbitro".
-    - IV. "Cero dependencias nuevas y cero refactors" → sustituido por
-      "Estrangulamiento antes que reescritura".
-    - Añadido principio "Dependencias nuevas con justificación y
-      aprobación".
-  Secciones añadidas:
-    - Flujo de Trabajo de Modernización (ciclo de módulo: spec,
-      extracción, verificación de equivalencia).
-  Secciones eliminadas:
-    - "Flujo de Trabajo de Documentación y Protección" (fase cerrada).
-    - Reglas absolutas contra dependencias y refactors (sustituidas por
-      los principios 3 y 4 de la nueva fase).
+    - V. "Español" → "Idiomas: español y código en inglés" (aclaración
+      sin cambio de fase; el código nuevo usa identificadores en inglés,
+      el código existente se conserva tal cual).
+  Secciones añadidas: ninguna.
+  Secciones eliminadas: ninguna.
   TODOs/elementos diferidos: ninguno.
-  Próxima revisión de cumplimiento: al cierre del primer módulo de
+  Próxima revisión de cumplimiento: al cierre de cada módulo de
   modernización.
 -->
 
@@ -65,12 +53,17 @@ justificarse en la especificación del módulo correspondiente y requiere
 aprobación explícita antes de añadirse a `package.json`,
 `client/package.json` o sus ficheros de lock.
 
-### V. Español
+### V. Idiomas: español y código en inglés
 
-Todo el contenido producido en el proyecto (documentación, especificaciones,
-constitución, registros, tests, mensajes de commit y comentarios) DEBE estar
-en español. Los comentarios ya existentes en el código fuente se conservan
-tal cual salvo decisión de negocio registrada (Principio I).
+Todo el contenido producido en el proyecto (documentación,
+especificaciones, constitución, registros, títulos y mensajes de tests,
+mensajes de commit y comentarios) DEBE estar en español. Los
+IDENTIFICADORES del código nuevo (variables, funciones, tipos,
+componentes, ficheros de código) DEBEN estar en inglés (decisión del
+negocio, 2026-12-03): es la convención de la modernización. El código
+existente (legado y tests congelados) se conserva tal cual salvo
+decisión de negocio registrada (Principio I). Los textos de interfaz
+que ve el usuario final están en español.
 
 ## Contexto y Restricciones Adicionales
 
@@ -154,4 +147,4 @@ modernización.
 - Toda revisión o PR DEBE verificar el cumplimiento de estos principios; la
   complejidad añadida debe justificarse frente a ellos.
 
-**Versión**: 2.0.0 | **Ratificado**: 2026-11-17 | **Última modificación**: 2026-12-02
+**Versión**: 2.1.0 | **Ratificado**: 2026-11-17 | **Última modificación**: 2026-12-03

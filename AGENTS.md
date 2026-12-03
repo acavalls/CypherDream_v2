@@ -48,8 +48,12 @@ ratificada 2026-11-17, modificada 2026-12-02). Principios en vigor:
    cada una debe justificarse en la spec del módulo y tener aprobación
    explícita antes de tocar los package.json y sus locks (constitution.md:61-66).
    Aprobadas en bloque en `specs/000-reconocimiento/decisiones-de-diseno-stack.md` §9.
-5. **Español de España**: todo contenido nuevo (docs, comentarios, tests,
-   mensajes de commit) en español de España (constitution.md:68-73).
+5. **Idiomas — español y código en inglés** (constitution.md:68-78,
+   v2.1.0, 2026-12-03): documentación, comentarios, títulos de tests y
+   commits en español de España; IDENTIFICADORES del código nuevo
+   (variables, funciones, tipos, ficheros de código) en inglés; textos
+   de interfaz para el usuario en español. El código existente (legado
+   y tests congelados) se conserva tal cual.
 
 Restricciones vigentes: evidencia obligatoria (fichero:línea, dato real o
 testimonio del negocio) en toda afirmación (constitution.md:104-107); los
