@@ -32,8 +32,8 @@ description: "Lista de tareas de implementación de la feature"
 
 ### Implementation for User Story 1
 
-- [ ] T002 [US1] Reescribir el dominio de permisos en `blockchain/contracts/Marketplace.sol` (Marketplace.sol:33-35, 111-191, 423-463): mapping `pendingRequest` nuevo; `requestDataOwnerStatus()` con guards (ya vendedora → revert, ya pendiente → revert, admin → revert P24); `addDataOwnerStatus(address)` SIN índice (busca la dirección internamente, swap-delete; exige pendiente → revert si no; admin destino → revert P24); `removeDataOwnerStatusRequest(address)` por identidad (exige pendiente); `addAdmin(address)` con guard P24 (vendedor destino → revert); evento `DataOwnerStatusRequestRemoved(address)`; comentarios del portado actualizados; ABI del dominio de permisos nueva
-- [ ] T003 [US1] `npm run compile` en `blockchain/` sin errores y `npm run deploy` en Hardhat Network: desplegador = owner+admin (RN-01, SC-003)
+- [X] T002 [US1] Reescribir el dominio de permisos en `blockchain/contracts/Marketplace.sol` (Marketplace.sol:33-35, 111-191, 423-463): mapping `pendingRequest` nuevo; `requestDataOwnerStatus()` con guards (ya vendedora → revert, ya pendiente → revert, admin → revert P24); `addDataOwnerStatus(address)` SIN índice (busca la dirección internamente, swap-delete; exige pendiente → revert si no; admin destino → revert P24); `removeDataOwnerStatusRequest(address)` por identidad (exige pendiente); `addAdmin(address)` con guard P24 (vendedor destino → revert); evento `DataOwnerStatusRequestRemoved(address)`; comentarios del portado actualizados; ABI del dominio de permisos nueva
+- [X] T003 [US1] `npm run compile` en `blockchain/` sin errores y `npm run deploy` en Hardhat Network: desplegador = owner+admin (RN-01, SC-003)
 
 **Checkpoint**: contrato compilable, desplegable y con la semántica destino; el árbol del legado intacto
 
@@ -47,10 +47,10 @@ description: "Lista de tareas de implementación de la feature"
 
 ### Implementation for User Story 2
 
-- [ ] T004 [US2] Actualizar `test/caracterizacion/contrato/harness.js` (tooling): helpers de setup usan la API nueva (solicitud + aprobación por identidad); sin tocar ningún `*.test.js`
-- [ ] T005 [US2] Reescribir los tests de solicitudes de `test/caracterizacion/contrato/c02-catalogo.test.js` con el prefijo «CONGELA comportamiento DESTINO»: RN-04 → solicitud duplicada revierte; aprobación por identidad vacía la entrada; sin zombis; RN-13 → la lista no admite admins (P24) y la resolución es por identidad; RN-05 completada con la API nueva. TODOS en el mismo commit citando P13/P24
-- [ ] T006 [US2] Regenerar el master on-chain `test/caracterizacion/contrato/master-contrato/` (generar.js) con la autorización P13/P24 citada en el commit; verificar que c01 (12), 07 (7), 08 (8) quedan intactos y en verde
-- [ ] T007 [US2] Ejecutar la batería completa: 235/235 en verde (SC-001)
+- [X] T004 [US2] Actualizar `test/caracterizacion/contrato/harness.js` (tooling): helpers de setup usan la API nueva (solicitud + aprobación por identidad); sin tocar ningún `*.test.js`
+- [X] T005 [US2] Reescribir los tests de solicitudes de `test/caracterizacion/contrato/c02-catalogo.test.js` con el prefijo «CONGELA comportamiento DESTINO»: RN-04 → solicitud duplicada revierte; aprobación por identidad vacía la entrada; sin zombis; RN-13 → la lista no admite admins (P24) y la resolución es por identidad; RN-05 completada con la API nueva. TODOS en el mismo commit citando P13/P24
+- [X] T006 [US2] Regenerar el master on-chain `test/caracterizacion/contrato/master-contrato/` (generar.js) con la autorización P13/P24 citada en el commit; verificar que c01 (12), 07 (7), 08 (8) quedan intactos y en verde
+- [X] T007 [US2] Ejecutar la batería completa: 235/235 en verde (SC-001)
 
 **Checkpoint**: árbitro en verde contra el contrato destino, citaciones en el commit
 
@@ -64,10 +64,10 @@ description: "Lista de tareas de implementación de la feature"
 
 ### Implementation for User Story 3
 
-- [ ] T008 [US3] Crear `client-v2/src/lib/marketplace-abi.json` (ABI del artefacto nuevo, dominio completo) y `client-v2/src/lib/contrato.ts` (instancia ethers v6 `Contract` con BrowserProvider/signer, dirección configurable por entorno)
-- [ ] T009 [US3] Crear `client-v2/src/lib/web3.ts`: conexión de cartera con los tres fallos gestionados (sin cartera → instrucción; permiso rechazado → mensaje y modo lectura; red incorrecta → aviso y bloqueo de escritura) y el chainId objetivo por entorno (`VITE_CHAIN_ID`, 31337 por defecto)
-- [ ] T010 [P] [US3] Crear `client-v2/src/hooks/useRoles.ts` (React Query): lectura única de checkAdminStatus/checkDataOwnerStatus/checkMKOwnerStatus y clasificación comprador por negación (equivalente App.js:44-49)
-- [ ] T011 [US3] Actualizar `client-v2/src/App.tsx` y `client-v2/src/pages/Profile.tsx`: sesión de cartera, aviso de red, modo lectura, y vista única por rol (Admin / shell DataOwner / shell Buyer; P24 garantiza la unicidad)
+- [X] T008 [US3] Crear `client-v2/src/lib/marketplace-abi.json` (ABI del artefacto nuevo, dominio completo) y `client-v2/src/lib/contrato.ts` (instancia ethers v6 `Contract` con BrowserProvider/signer, dirección configurable por entorno)
+- [X] T009 [US3] Crear `client-v2/src/lib/web3.ts`: conexión de cartera con los tres fallos gestionados (sin cartera → instrucción; permiso rechazado → mensaje y modo lectura; red incorrecta → aviso y bloqueo de escritura) y el chainId objetivo por entorno (`VITE_CHAIN_ID`, 31337 por defecto)
+- [X] T010 [P] [US3] Crear `client-v2/src/hooks/useRoles.ts` (React Query): lectura única de checkAdminStatus/checkDataOwnerStatus/checkMKOwnerStatus y clasificación comprador por negación (equivalente App.js:44-49)
+- [X] T011 [US3] Actualizar `client-v2/src/App.tsx` y `client-v2/src/pages/Profile.tsx`: sesión de cartera, aviso de red, modo lectura, y vista única por rol (Admin / shell DataOwner / shell Buyer; P24 garantiza la unicidad)
 
 **Checkpoint**: cartera operativa con fallos gestionados y rol deducido (SC-005)
 
@@ -81,9 +81,9 @@ description: "Lista de tareas de implementación de la feature"
 
 ### Implementation for User Story 4
 
-- [ ] T012 [US4] Crear `client-v2/src/hooks/useSolicitudes.ts` (React Query): consulta de `getDataOwnerRequestStatusArray` + mutaciones por identidad (aprobación, rechazo, alta/baja de admin, baja de vendedor) con refetch del contrato tras cada mutación
-- [ ] T013 [US4] Crear `client-v2/src/components/admin/`: formulario alta de admin con validación de dirección (ethers `isAddress`), baja de admin, lista de solicitudes con aprobar/rechazar POR IDENTIDAD, baja de vendedor; shadcn/ui (button, card, input, table) y toasts con mensajes claros (A-18); sin modal de fees (fuera de alcance, S-04)
-- [ ] T014 [P] [US4] Tests Vitest en `client-v2/src/`: deducción de roles (espejo de 08-roles-cliente: sin roles → comprador, admin → Admin, vendedor → DataOwner), los tres fallos de cartera (mensaje + modo lectura / bloqueo de escritura) y la lista de solicitudes sin duplicados (mocks de ethers)
+- [X] T012 [US4] Crear `client-v2/src/hooks/useSolicitudes.ts` (React Query): consulta de `getDataOwnerRequestStatusArray` + mutaciones por identidad (aprobación, rechazo, alta/baja de admin, baja de vendedor) con refetch del contrato tras cada mutación
+- [X] T013 [US4] Crear `client-v2/src/components/admin/`: formulario alta de admin con validación de dirección (ethers `isAddress`), baja de admin, lista de solicitudes con aprobar/rechazar POR IDENTIDAD, baja de vendedor; shadcn/ui (button, card, input, table) y toasts con mensajes claros (A-18); sin modal de fees (fuera de alcance, S-04)
+- [X] T014 [P] [US4] Tests Vitest en `client-v2/src/`: deducción de roles (espejo de 08-roles-cliente: sin roles → comprador, admin → Admin, vendedor → DataOwner), los tres fallos de cartera (mensaje + modo lectura / bloqueo de escritura) y la lista de solicitudes sin duplicados (mocks de ethers)
 
 **Checkpoint**: operativa de personal completa por identidad (US4) y tests del cliente nuevo en verde (SC-006)
 
@@ -91,8 +91,8 @@ description: "Lista de tareas de implementación de la feature"
 
 ## Phase 6: Polish & Cross-Cutting (verificación y cierre)
 
-- [ ] T015 Ejecutar la verificación completa: árbitro 235/235 (SC-001), `git diff --stat main...HEAD -- client/ contracts/ migrations/ server.js secret.js truffle.js installed_contracts/ build/` vacío (SC-002), Vitest client-v2 en verde (SC-006)
-- [ ] T016 Revisión de cumplimiento constitucional de la fase documentada en `specs/012-acceso-roles-personal/revision-cumplimiento-constitucional.md` (verificación de los cinco principios con evidencia y acta de cierre)
+- [X] T015 Ejecutar la verificación completa: árbitro 235/235 (SC-001), `git diff --stat main...HEAD -- client/ contracts/ migrations/ server.js secret.js truffle.js installed_contracts/ build/` vacío (SC-002), Vitest client-v2 en verde (SC-006)
+- [X] T016 Revisión de cumplimiento constitucional de la fase documentada en `specs/012-acceso-roles-personal/revision-cumplimiento-constitucional.md` (verificación de los cinco principios con evidencia y acta de cierre)
 
 ---
 
