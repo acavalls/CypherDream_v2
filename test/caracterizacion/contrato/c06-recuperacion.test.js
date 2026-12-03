@@ -32,7 +32,7 @@ const D  = '0x' + 'd6'.repeat(32); // retiro normal para congelar RN-31
 async function preparar() {
   const m = await mundo();
   await m.llamar({ de: 'vendedorA', funcion: 'requestDataOwnerStatus', tipos: [], args: [] });
-  await m.llamar({ de: 'owner', funcion: 'addDataOwnerStatus', tipos: ['address', 'uint256'], args: [DIRECCIONES.vendedorA.hex, 0] });
+  await m.llamar({ de: 'owner', funcion: 'addDataOwnerStatus', tipos: ['address'], args: [DIRECCIONES.vendedorA.hex] });
   for (const id of [R1, R2, R3, R4, R5, D]) {
     const r = await m.llamar({ de: 'vendedorA', funcion: 'registerDataset', tipos: ['bytes32', 'uint256'], args: [id, WEI.dosETH] });
     assert.strictEqual(r.ok, true, 'preparación: registro');

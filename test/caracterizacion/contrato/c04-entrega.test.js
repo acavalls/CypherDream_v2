@@ -28,7 +28,7 @@ const Z = '0x' + 'b3'.repeat(32); // flujo con rechazo
 async function preparar() {
   const m = await mundo();
   await m.llamar({ de: 'vendedorA', funcion: 'requestDataOwnerStatus', tipos: [], args: [] });
-  await m.llamar({ de: 'owner', funcion: 'addDataOwnerStatus', tipos: ['address', 'uint256'], args: [DIRECCIONES.vendedorA.hex, 0] });
+  await m.llamar({ de: 'owner', funcion: 'addDataOwnerStatus', tipos: ['address'], args: [DIRECCIONES.vendedorA.hex] });
   for (const id of [X, Y, Z]) {
     const r = await m.llamar({ de: 'vendedorA', funcion: 'registerDataset', tipos: ['bytes32', 'uint256'], args: [id, WEI.dosETH] });
     assert.strictEqual(r.ok, true, 'preparación: registro');

@@ -26,12 +26,26 @@ import "./Destructible.sol";
  *    OpenZeppelin 5 (los eventos Paused/Unpaused cambian de firma; ningún
  *    test congelado los decodifica).
  *  - Aritmética con chequeo de overflow nativo de 0.8 (decisión §3).
+ *
+ * Cambios de la Fase 1 (spec 012, decisiones P13 y P24, acta 2026-11-18):
+ *  - Concesión de vendedor POR IDENTIDAD (P13, resuelve A-11): las
+ *    solicitudes ya no se apilan (sin duplicados ni zombis); la
+ *    aprobación/rechazo operan sobre la DIRECCIÓN, no sobre un índice
+ *    calculado en el navegador.
+ *  - La concesión exige solicitud previa y la lista se purga con
+ *    swap-delete interno (el índice lo calcula el contrato).
+ *  - P24: un admin nunca puede ser vendedor ni ser nombrado vendedor, y
+ *    un vendedor no puede ser nombrado admin (guards en ambas
+ *    concesiones; resuelve A-41).
+ *  - `pendingRequest` nuevo; `DataOwnerStatusRequestRemoved` pasa a
+ *    llevar la dirección resuelta.
  */
 contract Marketplace is Ownable, Destructible, Pausable {
 
     // Maps and arrays definition: Permissions.
     mapping (address => bool) private administrators;
     mapping (address => bool) private dataOwnerStatus;
+    mapping (address => bool) private pendingRequest;
     address[] private requestedDataOwnerStatus;
 
     // Maps and arrays definition: Marketplace.
@@ -113,7 +127,7 @@ contract Marketplace is Ownable, Destructible, Pausable {
     event DataOwnerStatusAdded (address DataOwnerStatusAddedAddress);
     event DataOwnerStatusRemoved (address DataOwnerStatusRemovedAddress);
     event DataOwnerStatusRequest (address DataOwnerStatusRequestAddress);
-    event DataOwnerStatusRequestRemoved (uint256 DataOwnerStatusRequestsLength);
+    event DataOwnerStatusRequestRemoved (address DataOwnerStatusRequestRemovedAddress);
 
     // EVENTS: MARKETPLACE.
 
@@ -136,6 +150,8 @@ contract Marketplace is Ownable, Destructible, Pausable {
     whenNotPaused
     public {
         require(administrators[admin] == false);
+        // P24 (acta 2026-11-18): un vendedor no puede ser nombrado admin.
+        require(dataOwnerStatus[admin] == false);
         administrators[admin] = true;
         emit AdminAdded (admin);
     }
@@ -149,16 +165,21 @@ contract Marketplace is Ownable, Destructible, Pausable {
         emit AdminRemoved (admin);
     }
 
-    function addDataOwnerStatus (address owner, uint256 index)
+    function addDataOwnerStatus (address owner)
     onlyAdmin
     whenNotPaused
     public {
+        // P13 (acta 2026-11-18): la concesión es POR IDENTIDAD y exige
+        // solicitud previa pendiente (fin de la resolución por índice).
+        require(pendingRequest[owner] == true);
         require(dataOwnerStatus[owner] == false);
+        // P24: un admin nunca puede ser vendedor.
+        require(administrators[owner] == false);
         dataOwnerStatus[owner] = true;
-        // Remove address from requests list
-        uint256 length = requestedDataOwnerStatus.length;
-        requestedDataOwnerStatus[index] = requestedDataOwnerStatus[length-1];
-        requestedDataOwnerStatus.pop();
+        pendingRequest[owner] = false;
+        // Remove address from requests list (swap-delete interno: el
+        // índice lo calcula el contrato, nunca el navegador).
+        _quitarSolicitud(owner);
         emit DataOwnerStatusAdded (owner);
     }
 
@@ -175,19 +196,40 @@ contract Marketplace is Ownable, Destructible, Pausable {
     function requestDataOwnerStatus ()
     whenNotPaused
     public {
+        // P24: un admin no puede solicitar ser vendedor.
+        require(administrators[msg.sender] == false);
         require(dataOwnerStatus[msg.sender] == false);
+        // P13: sin duplicados ni zombis: una solicitud pendiente única.
+        require(pendingRequest[msg.sender] == false);
+        pendingRequest[msg.sender] = true;
         requestedDataOwnerStatus.push(msg.sender);
         emit DataOwnerStatusRequest(msg.sender);
     }
 
-    function removeDataOwnerStatusRequest (uint256 index)
+    function removeDataOwnerStatusRequest (address owner)
     onlyAdmin
     whenNotPaused
     public {
+        // P13: el rechazo también es POR IDENTIDAD.
+        require(pendingRequest[owner] == true);
+        pendingRequest[owner] = false;
+        _quitarSolicitud(owner);
+        emit DataOwnerStatusRequestRemoved(owner);
+    }
+
+    // Quita la única entrada de `owner` en la lista de pendientes
+    // (swap-delete: mueve la última al hueco). El caller garantiza que
+    // la entrada existe (pendingRequest == true).
+    function _quitarSolicitud (address owner)
+    private {
         uint256 length = requestedDataOwnerStatus.length;
-        requestedDataOwnerStatus[index] = requestedDataOwnerStatus[length-1];
-        requestedDataOwnerStatus.pop();
-        emit DataOwnerStatusRequestRemoved(index);
+        for (uint256 i = 0; i < length; i++) {
+            if (requestedDataOwnerStatus[i] == owner) {
+                requestedDataOwnerStatus[i] = requestedDataOwnerStatus[length-1];
+                requestedDataOwnerStatus.pop();
+                return;
+            }
+        }
     }
 
     // FUNCTIONS: MARKETPLACE.

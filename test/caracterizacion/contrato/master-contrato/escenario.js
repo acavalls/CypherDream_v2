@@ -12,7 +12,9 @@
  *    -> entregar -> autorizar -> retirar (95/5) -> cobro de fees.
  *  - Recuperación: comprar y recuperar el 100 % tras los 5 minutos.
  *  - Deal fantasma (RN-12/A-03): dataset retirado, comprado «gratis».
- *  - Solicitudes zombis (RN-04): la misma cuenta apilada tres veces.
+ *  - Solicitud duplicada (P13, Fase 1 spec 012): la repetición REVIERE;
+ *    no hay zombis ni apilado (comportamiento DESTINO autorizado por
+ *    P13/P24, acta 2026-11-18).
  */
 
 'use strict';
@@ -54,21 +56,21 @@ async function ejecutarEscenario() {
   await paso('vendedorA solicita condición de vendedor', {
     de: 'vendedorA', funcion: 'requestDataOwnerStatus', tipos: [], args: [], timestamp: 9000,
   });
-  await paso('owner aprueba a vendedorA (índice 0)', {
-    de: 'owner', funcion: 'addDataOwnerStatus', tipos: ['address', 'uint256'],
-    args: [DIRECCIONES.vendedorA.hex, 0], timestamp: 9001,
+  await paso('owner aprueba a vendedorA (por identidad, P13)', {
+    de: 'owner', funcion: 'addDataOwnerStatus', tipos: ['address'],
+    args: [DIRECCIONES.vendedorA.hex], timestamp: 9001,
   });
   await paso('vendedorA publica X a 2 ETH', {
     de: 'vendedorA', funcion: 'registerDataset', tipos: ['bytes32', 'uint256'],
     args: [X, WEI.dosETH], timestamp: 9010,
   });
-  await paso('tercero pide ser vendedor (1 de 3, RN-04)', {
+  await paso('tercero pide ser vendedor (única, P13)', {
     de: 'tercero', funcion: 'requestDataOwnerStatus', tipos: [], args: [], timestamp: 9020,
   });
-  await paso('tercero pide ser vendedor (2 de 3, RN-04)', {
+  await paso('tercero pide ser vendedor OTRA VEZ (revierte: P13 sin duplicados)', {
     de: 'tercero', funcion: 'requestDataOwnerStatus', tipos: [], args: [], timestamp: 9021,
   });
-  await paso('tercero pide ser vendedor (3 de 3, RN-04)', {
+  await paso('tercero pide ser vendedor UNA VEZ MÁS (revierte: P13 sin duplicados)', {
     de: 'tercero', funcion: 'requestDataOwnerStatus', tipos: [], args: [], timestamp: 9022,
   });
   await paso('comprador compra X pagando 2.05 (el cliente flota: RN-23)', {
@@ -151,7 +153,7 @@ async function ejecutarEscenario() {
       // Roles
       vendedorAesVendedor: await leerUint('vendedorAesVendedor', { de: 'owner', funcion: 'checkDataOwnerStatus', tipos: ['address'], args: [DIRECCIONES.vendedorA.hex] }),
       terceroEsVendedor: await leerUint('terceroEsVendedor', { de: 'owner', funcion: 'checkDataOwnerStatus', tipos: ['address'], args: [DIRECCIONES.tercero.hex] }),
-      solicitudesPendientes: await leerUint('solicitudesPendientes (zombis RN-04)', { de: 'owner', funcion: 'getDataOwnerRequestStatusLength', tipos: [], args: [] }),
+      solicitudesPendientes: await leerUint('solicitudesPendientes (P13: única, sin zombis)', { de: 'owner', funcion: 'getDataOwnerRequestStatusLength', tipos: [], args: [] }),
       // Deal feliz (X)
       esCompradorX: await leerUint('esCompradorX', { de: 'owner', funcion: 'isDataBuyer', tipos: ['address', 'bytes32'], args: [DIRECCIONES.comprador.hex, X] }),
       passwordEnviadaX: await leerUint('passwordEnviadaX', { de: 'owner', funcion: 'getPasswordUploadStatus', tipos: ['address', 'bytes32'], args: [DIRECCIONES.comprador.hex, X] }),
@@ -191,7 +193,7 @@ async function ejecutarEscenario() {
 
   return {
     descripcion: 'Golden master ON-CHAIN del contrato Marketplace.sol (bytecode real en EVM in-process)',
-    fechaCongelacion: '2026-12-01',
+    fechaCongelacion: '2026-12-03',
     cuentas: {
       owner: DIRECCIONES.owner.hex,
       admin: DIRECCIONES.admin.hex,

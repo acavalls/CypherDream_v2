@@ -37,7 +37,7 @@ const W = '0x' + 'c8'.repeat(32); // RN-10: custodia congelada al precio de comp
 async function preparar() {
   const m = await mundo();
   await m.llamar({ de: 'vendedorA', funcion: 'requestDataOwnerStatus', tipos: [], args: [] });
-  await m.llamar({ de: 'owner', funcion: 'addDataOwnerStatus', tipos: ['address', 'uint256'], args: [DIRECCIONES.vendedorA.hex, 0] });
+  await m.llamar({ de: 'owner', funcion: 'addDataOwnerStatus', tipos: ['address'], args: [DIRECCIONES.vendedorA.hex] });
 
   const precios = [
     [X, WEI.dosETH], [Y, WEI.dosETH], [Z, WEI.dosETH],
