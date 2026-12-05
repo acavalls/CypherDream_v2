@@ -29,7 +29,7 @@ const X = '0x' + 'e1'.repeat(32);
 async function preparar() {
   const m = await mundo();
   await m.llamar({ de: 'vendedorA', funcion: 'requestDataOwnerStatus', tipos: [], args: [] });
-  await m.llamar({ de: 'owner', funcion: 'addDataOwnerStatus', tipos: ['address', 'uint256'], args: [DIRECCIONES.vendedorA.hex, 0] });
+  await m.llamar({ de: 'owner', funcion: 'addDataOwnerStatus', tipos: ['address'], args: [DIRECCIONES.vendedorA.hex] });
   const r = await m.llamar({ de: 'vendedorA', funcion: 'registerDataset', tipos: ['bytes32', 'uint256'], args: [X, WEI.dosETH] });
   assert.strictEqual(r.ok, true);
   const r2 = await m.llamar({

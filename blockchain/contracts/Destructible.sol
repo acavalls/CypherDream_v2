@@ -4,18 +4,18 @@ pragma solidity ^0.8.24;
 import "@openzeppelin/contracts/access/Ownable.sol";
 
 /*
- * Portado de installed_contracts/zeppelin/contracts/lifecycle/Destructible.sol
- * (Solidity 0.4) a Solidity 0.8 con OpenZeppelin 5.
+ * Port of installed_contracts/zeppelin/contracts/lifecycle/Destructible.sol
+ * (Solidity 0.4) to Solidity 0.8 with OpenZeppelin 5.
  *
- * IMPORTANTE (Fase 0): el comportamiento del «freezer de capacidad»
- * (A-34) está CONGELADO por el árbitro c07-emergencia.test.js
- * (RN-51/A-34: «HOY existe y se congela»). Su retiro solo puede hacerse
- * con una decisión de negocio registrada; no se retira en este portado.
+ * IMPORTANT (Phase 0): the behavior of the "capacity freezer" (A-34) is
+ * FROZEN by the referee c07-emergencia.test.js (RN-51/A-34: "it exists
+ * TODAY and is frozen"). Its removal can only be done with a registered
+ * business decision; it is not removed in this port.
  *
- * selfdestruct está marcado como deprecado por el compilador 0.8.24 y,
- * desde Cancún (EIP-6780), solo destruye el código si ocurre en la misma
- * transacción de creación. En la EVM del árbitro (ethereumjs-vm 2.4.0)
- * conserva la semántica histórica. La diferencia se documenta en
+ * selfdestruct is marked as deprecated by the 0.8.24 compiler and, since
+ * Cancun (EIP-6780), it only destroys the code if it happens in the same
+ * transaction that created it. In the referee EVM (ethereumjs-vm 2.4.0)
+ * it keeps the historical semantics. The difference is documented in
  * blockchain/test/portado/CHECKLIST-PORTADO.md.
  */
 contract Destructible is Ownable {

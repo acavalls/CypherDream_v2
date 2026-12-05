@@ -1,0 +1,30 @@
+# validacion_manual — historial de validaciones de la modernización
+
+> Registro operativo de las validaciones manuales y semiautomáticas que
+> acompañan a la modernización, una subcarpeta por spec de dominio. Las
+> demos de cierre de fase conservan su acta en `specs/0XX-…/`; esta
+> carpeta guarda los instrumentos reutilizables (guiones, pruebas de UI
+> con direcciones) y deja constancia de cada ejecución.
+
+## Convención
+
+- `NNN-nombre-spec/` — una carpeta por spec de dominio (specs 001-010),
+  con el nombre de la spec inversa.
+  - `onchain-validation.cjs` (si aplica): guion de humo on-chain.
+    Despliegue fresco o contrato indicado por argumento; nunca toca el
+    contrato de la demo.
+  - `pruebas-ui.md`: documento de pruebas manuales en la UI, con
+    entorno, cuentas (direcciones y claves de prueba públicas), casos y
+    **registro de ejecuciones** (su §7).
+- Cada ejecución se anota en el §7 de su `pruebas-ui.md` y en el índice
+  de abajo, con fecha, quién, alcance y resultado.
+- La batería de caracterización (árbitro, `npm test`, 235 tests) es
+  automática y no se registra aquí; se exige en verde antes de dar
+  cualquier fase o módulo por cerrado.
+
+## Índice de validaciones
+
+| Fecha | Spec | Validación | Resultado |
+|---|---|---|---|
+| 2026-12-03 | 001-acceso-roles-personal | Humo on-chain (9 chequeos, despliegue fresco) | 9/9 ok |
+| 2026-12-03 | 001-acceso-roles-personal | UI manual MetaMask: conexión con #1 y flujo comprador→vendedor (T5 parcial) | ok |

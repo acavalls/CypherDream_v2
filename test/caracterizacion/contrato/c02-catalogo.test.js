@@ -11,6 +11,11 @@
  * Método: ejecución del bytecode real en la EVM ya instalada con
  * timestamps controlados. Los valores esperados son los que la ejecución
  * REAL produce (2026-12-01), no los teóricos.
+ *
+ * FASE 1 (spec 012): los tests de solicitudes congelan el comportamiento
+ * DESTINO autorizado por P13 (aprobación/rechazo POR IDENTIDAD, sin
+ * duplicados ni zombis) y P24 (un admin nunca puede ser vendedor), acta
+ * 2026-11-18. El resto de la batería congela el comportamiento tal cual.
  */
 
 'use strict';
@@ -29,8 +34,8 @@ async function aprobarVendedor(m, nombre) {
   return m.llamar({
     de: 'owner',
     funcion: 'addDataOwnerStatus',
-    tipos: ['address', 'uint256'],
-    args: [DIRECCIONES[nombre].hex, 0],
+    tipos: ['address'],
+    args: [DIRECCIONES[nombre].hex],
   });
 }
 
@@ -173,72 +178,81 @@ describe('c02-catalogo: RN-10 — el precio se puede cambiar con compras en cust
   });
 });
 
-describe('c02-catalogo: RN-04/RN-06 — solicitudes duplicadas zombis y operación por índice', function () {
-  it('CONGELA comportamiento actual (RN-04): la misma cuenta puede apilarse TRES veces en la lista de solicitudes', async function () {
+describe('c02-catalogo: RN-04/RN-06 (DESTINO, P13) — solicitudes únicas y resolución por identidad', function () {
+  it('CONGELA comportamiento DESTINO (P13): la solicitud repetida REVIERTE y la lista mantiene una única entrada', async function () {
     const m = await mundo();
     await m.llamar({ de: 'tercero', funcion: 'requestDataOwnerStatus', tipos: [], args: [] });
-    await m.llamar({ de: 'tercero', funcion: 'requestDataOwnerStatus', tipos: [], args: [] });
-    await m.llamar({ de: 'tercero', funcion: 'requestDataOwnerStatus', tipos: [], args: [] });
+    const r2 = await m.llamar({ de: 'tercero', funcion: 'requestDataOwnerStatus', tipos: [], args: [] });
+    assert.strictEqual(r2.ok, false);
     const r = await m.leer({ de: 'owner', funcion: 'getDataOwnerRequestStatusArray', tipos: [], args: [] });
     const lista = listaDirecciones(r);
-    assert.strictEqual(lista.length, 3);
-    assert.deepStrictEqual(lista, [DIRECCIONES.tercero.hex, DIRECCIONES.tercero.hex, DIRECCIONES.tercero.hex]);
+    assert.deepStrictEqual(lista, [DIRECCIONES.tercero.hex]);
   });
 
-  it('CONGELA comportamiento actual (RN-04): aprobar el índice 0 hace vendedor a la cuenta y deja 2 zombis que ya no pueden aprobarse', async function () {
+  it('CONGELA comportamiento DESTINO (P13): aprobar POR IDENTIDAD hace vendedor a la cuenta y vacía su entrada (sin zombis)', async function () {
     const m = await mundo();
-    const r1 = await m.llamar({ de: 'owner', funcion: 'addDataOwnerStatus', tipos: ['address', 'uint256'], args: [DIRECCIONES.tercero.hex, 0] });
+    const r1 = await m.llamar({ de: 'owner', funcion: 'addDataOwnerStatus', tipos: ['address'], args: [DIRECCIONES.tercero.hex] });
     assert.strictEqual(r1.ok, true);
     const r2 = await m.leer({ de: 'owner', funcion: 'checkDataOwnerStatus', tipos: ['address'], args: [DIRECCIONES.tercero.hex] });
     assert.strictEqual(m.uint(r2), '1');
     const r3 = await m.leer({ de: 'owner', funcion: 'getDataOwnerRequestStatusLength', tipos: [], args: [] });
-    assert.strictEqual(m.uint(r3), '2');
-    // Las 2 zombis restantes: aprobar de nuevo a tercero revierte.
-    const r4 = await m.llamar({ de: 'owner', funcion: 'addDataOwnerStatus', tipos: ['address', 'uint256'], args: [DIRECCIONES.tercero.hex, 0] });
+    assert.strictEqual(m.uint(r3), '0');
+    // Aprobar de nuevo revierte: ya es vendedor y no está pendiente.
+    const r4 = await m.llamar({ de: 'owner', funcion: 'addDataOwnerStatus', tipos: ['address'], args: [DIRECCIONES.tercero.hex] });
     assert.strictEqual(r4.ok, false);
   });
 
-  it('CONGELA comportamiento actual (RN-04): las zombis solo pueden rechazarse una a una por índice', async function () {
+  it('CONGELA comportamiento DESTINO (P13): el rechazo es POR IDENTIDAD y sin solicitud pendiente revierte', async function () {
     const m = await mundo();
-    const r1 = await m.llamar({ de: 'owner', funcion: 'removeDataOwnerStatusRequest', tipos: ['uint256'], args: [0] });
+    await m.llamar({ de: 'comprador', funcion: 'requestDataOwnerStatus', tipos: [], args: [] });
+    // vendedorA ya es vendedor (no pendiente): rechazarlo revierte.
+    const r0 = await m.llamar({ de: 'owner', funcion: 'removeDataOwnerStatusRequest', tipos: ['address'], args: [DIRECCIONES.vendedorA.hex] });
+    assert.strictEqual(r0.ok, false);
+    const r1 = await m.llamar({ de: 'owner', funcion: 'removeDataOwnerStatusRequest', tipos: ['address'], args: [DIRECCIONES.comprador.hex] });
     assert.strictEqual(r1.ok, true);
-    const r2 = await m.llamar({ de: 'owner', funcion: 'removeDataOwnerStatusRequest', tipos: ['uint256'], args: [0] });
-    assert.strictEqual(r2.ok, true);
     const r3 = await m.leer({ de: 'owner', funcion: 'getDataOwnerRequestStatusLength', tipos: [], args: [] });
     assert.strictEqual(m.uint(r3), '0');
+    // Rechazar de nuevo revierte: la solicitud ya no está pendiente.
+    const r4 = await m.llamar({ de: 'owner', funcion: 'removeDataOwnerStatusRequest', tipos: ['address'], args: [DIRECCIONES.comprador.hex] });
+    assert.strictEqual(r4.ok, false);
   });
 });
 
-describe('c02-catalogo: RN-13 — las bajas reordenan con mover-el-último-al-hueco (swap-delete)', function () {
-  it('CONGELA comportamiento actual (RN-13): rechazar el índice 0 de [admin, comprador, owner] deja [owner, comprador] on-chain', async function () {
+describe('c02-catalogo: RN-13 (DESTINO, P13/P24) — la lista no admite admins y la concesión exige solicitud', function () {
+  it('CONGELA comportamiento DESTINO (P24): una cuenta admin NO puede solicitar ser vendedor (owner incluido, RN-01)', async function () {
     const m = await mundo();
-    // Solicitantes SIN condición de vendedor (RN-04: quien ya lo es
-    // revierte al pedir). admin, comprador y owner cumplen.
-    await m.llamar({ de: 'admin', funcion: 'requestDataOwnerStatus', tipos: [], args: [] });
-    await m.llamar({ de: 'comprador', funcion: 'requestDataOwnerStatus', tipos: [], args: [] });
-    await m.llamar({ de: 'owner', funcion: 'requestDataOwnerStatus', tipos: [], args: [] });
-    // Lista on-chain: [admin, comprador, owner].
-    let r = await m.leer({ de: 'owner', funcion: 'getDataOwnerRequestStatusArray', tipos: [], args: [] });
-    assert.deepStrictEqual(listaDirecciones(r), [
-      DIRECCIONES.admin.hex,
-      DIRECCIONES.comprador.hex,
-      DIRECCIONES.owner.hex,
-    ]);
-    // Rechazo del índice 0 (admin): entra owner (el último) en el hueco.
-    const r2 = await m.llamar({ de: 'owner', funcion: 'removeDataOwnerStatusRequest', tipos: ['uint256'], args: [0] });
-    assert.strictEqual(r2.ok, true);
-    r = await m.leer({ de: 'owner', funcion: 'getDataOwnerRequestStatusArray', tipos: [], args: [] });
-    assert.deepStrictEqual(listaDirecciones(r), [DIRECCIONES.owner.hex, DIRECCIONES.comprador.hex]);
+    // En este mundo la cuenta 'admin' no lo es hasta que el owner la
+    // nombra: así se ejercita el guard real de P24.
+    const r0 = await m.llamar({ de: 'owner', funcion: 'addAdmin', tipos: ['address'], args: [DIRECCIONES.admin.hex] });
+    assert.strictEqual(r0.ok, true);
+    const r1 = await m.llamar({ de: 'admin', funcion: 'requestDataOwnerStatus', tipos: [], args: [] });
+    assert.strictEqual(r1.ok, false);
+    // El owner también es admin desde el despliegue (RN-01).
+    const r2 = await m.llamar({ de: 'owner', funcion: 'requestDataOwnerStatus', tipos: [], args: [] });
+    assert.strictEqual(r2.ok, false);
+    // La lista queda sin entradas: los admins jamás figuran en ella.
+    const r = await m.leer({ de: 'owner', funcion: 'getDataOwnerRequestStatusLength', tipos: [], args: [] });
+    assert.strictEqual(m.uint(r), '0');
   });
 
-  it('CONGELA comportamiento actual (RN-13): aprobar el índice 0 de [owner, comprador] deja [comprador] y hace vendedor a owner', async function () {
+  it('CONGELA comportamiento DESTINO (P13/P24): aprobar a un admin pendiente REVIERTE y solo cabe rechazarlo por identidad', async function () {
     const m = await mundo();
-    const r = await m.llamar({ de: 'owner', funcion: 'addDataOwnerStatus', tipos: ['address', 'uint256'], args: [DIRECCIONES.owner.hex, 0] });
-    assert.strictEqual(r.ok, true);
-    const r2 = await m.leer({ de: 'owner', funcion: 'getDataOwnerRequestStatusArray', tipos: [], args: [] });
-    assert.deepStrictEqual(listaDirecciones(r2), [DIRECCIONES.comprador.hex]);
-    const r3 = await m.leer({ de: 'owner', funcion: 'checkDataOwnerStatus', tipos: ['address'], args: [DIRECCIONES.owner.hex] });
-    assert.strictEqual(m.uint(r3), '1');
+    // comprador pide (queda pendiente) y DESPUÉS es nombrado admin:
+    // addAdmin solo bloquea a vendedores, no a solicitantes pendientes.
+    await m.llamar({ de: 'comprador', funcion: 'requestDataOwnerStatus', tipos: [], args: [] });
+    const r0 = await m.llamar({ de: 'owner', funcion: 'addAdmin', tipos: ['address'], args: [DIRECCIONES.comprador.hex] });
+    assert.strictEqual(r0.ok, true);
+    // La solicitud antigua sigue pendiente, pero P24 impide aprobarla.
+    const r1 = await m.llamar({ de: 'owner', funcion: 'addDataOwnerStatus', tipos: ['address'], args: [DIRECCIONES.comprador.hex] });
+    assert.strictEqual(r1.ok, false);
+    // El rechazo por identidad la resuelve: sin zombis permanentes.
+    const r2 = await m.llamar({ de: 'owner', funcion: 'removeDataOwnerStatusRequest', tipos: ['address'], args: [DIRECCIONES.comprador.hex] });
+    assert.strictEqual(r2.ok, true);
+    const r3 = await m.leer({ de: 'owner', funcion: 'getDataOwnerRequestStatusLength', tipos: [], args: [] });
+    assert.strictEqual(m.uint(r3), '0');
+    // Aprobar a un admin sin solicitud pendiente también revierte (owner).
+    const r4 = await m.llamar({ de: 'owner', funcion: 'addDataOwnerStatus', tipos: ['address'], args: [DIRECCIONES.owner.hex] });
+    assert.strictEqual(r4.ok, false);
   });
 });
 

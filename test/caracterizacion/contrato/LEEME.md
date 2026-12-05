@@ -119,3 +119,17 @@ quedan en el historial git; el modo histórico se ejecuta con
 `ARTEFACTO_011=<raíz>/build/contracts/Marketplace.json node test/caracterizacion/run.js`
 (su comparación contra el master actual dará 1 divergencia esperada: el
 gas). Detalle completo: `blockchain/test/portado/CHECKLIST-PORTADO.md`.
+
+## Regeneración del 2026-12-03 (refresco de bytecode, sin cambio de conducta)
+
+La conversión a inglés del código nuevo (decisión del negocio del
+2026-12-03, constitución v2.2.0) tocó literales y comentarios de
+`blockchain/contracts/Marketplace.sol` y el `compile` de ese mismo día
+regeneró el bytecode portado (fuente 17:47, artefacto 17:48). El master
+congelado a las 13:50 quedó obsoleto: al re-ejecutar el escenario solo
+divergen el gas del despliegue (3513736 → 3513672, −64) y el saldo
+final del owner (+64 wei, que paga ese gas); ningún paso, estado ni
+saldo del resto cambia (2 divergencias mecánicas sobre 18 pasos). Con
+autorización del titular (2026-12-03) el master se REGENERÓ con el
+guion de siempre para alinearlo con el bytecode resultante de la
+decisión; fecha de congelación sin cambio (2026-12-03).

@@ -989,6 +989,42 @@ resultado; no disponible en todo el registro), **NEGOCIO** (quién y cuándo).
   cerró con esta entrada).
 - Congelado en: — (documento; sin comportamiento ejecutable).
 
+## A-50 — El cliente nuevo no reacciona al cambio de cuenta de la cartera
+
+- Descripción: hallazgo del 2026-12-03 durante la demo manual de la
+  Fase 1 (checklist de specs/012-acceso-roles-personal/demo-fase-1.md
+  §4). Con MetaMask conectada al sitio y la sesión iniciada con la
+  cuenta #0, al cambiar la cuenta activa a la #1 y recargar la página,
+  la app sigue mostrando «Connected as 0xf39f…» (sesión del admin): la
+  sesión se ancla a accounts[0] de eth_requestAccounts y no escucha el
+  evento accountsChanged; cuenta y roles solo se leen al cargar la
+  página. Además, MetaMask concede el permiso por sitio+cuenta: si la
+  primera conexión fue con #0, recargar no vuelve a preguntar y la app
+  recibe #0 aunque la cuenta activa sea otra. Superable sin tocar
+  código: en MetaMask, sitios conectados → localhost:5173 → desconectar
+  el sitio (o dejar marcada solo la cuenta deseada) y recargar. Con ese
+  ajuste se completó la verificación del flujo comprador→vendedor.
+- Testigos: CÓDIGO — client-v2/src/lib/web3.ts:45 (eth_requestAccounts),
+  web3.ts:60 (account: accounts[0]); client-v2/src/session.tsx:32-40
+  (conexión única al montar, sin listener), session.tsx:44-54 (sesión
+  construida una vez). REPRODUCCIÓN — 2026-12-03: cuenta activa de
+  MetaMask #1 (0x70997970…79C8) tras recargar, la página sigue en
+  «Connected as 0xf39f…92266». DATOS: no disponible. NEGOCIO: titular,
+  2026-12-03 (reprodujo el caso, aplicó el ajuste de permisos y
+  confirmó el flujo).
+- Clasificación: **BUG A SECAS** (descuido de UX del cliente nuevo; el
+  cambio de cuenta en caliente no estaba definido en la spec de destino
+  specs/012-acceso-roles-personal).
+- Depende de: —
+- Tratamiento: corrección en modernización (listener accountsChanged y
+  gestión de permisos por cuenta). La Fase 1 está cerrada y la
+  corrección no estaba en su spec: exige decisión de alcance en el
+  módulo de cliente que corresponda. No bloquea la demo (superable
+  ajustando permisos).
+- Decisión pendiente: — (corrección técnica clara; alcance por decidir).
+- Congelado en: — (comportamiento del cliente nuevo; el árbitro de
+  caracterización no cubre client-v2).
+
 ---
 
 ## Tabla resumen

@@ -1,6 +1,6 @@
 {
   "descripcion": "Golden master ON-CHAIN del contrato Marketplace.sol (bytecode real en EVM in-process)",
-  "fechaCongelacion": "2026-12-01",
+  "fechaCongelacion": "2026-12-03",
   "cuentas": {
     "owner": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
     "admin": "0x1563915e194d8cfba1943570603f7606a3115508",
@@ -15,49 +15,49 @@
       "paso": "despliegue del contrato (lo paga el owner)",
       "de": "owner",
       "ok": true,
-      "gasUsed": "3453768",
+      "gasUsed": "3513672",
       "timestamp": 1000
     },
     {
       "paso": "vendedorA solicita condición de vendedor",
       "de": "vendedorA",
       "ok": true,
-      "gasUsed": "63582",
+      "gasUsed": "84469",
       "timestamp": 9000
     },
     {
-      "paso": "owner aprueba a vendedorA (índice 0)",
+      "paso": "owner aprueba a vendedorA (por identidad, P13)",
       "de": "owner",
       "ok": true,
-      "gasUsed": "32453",
+      "gasUsed": "34405",
       "timestamp": 9001
     },
     {
       "paso": "vendedorA publica X a 2 ETH",
       "de": "vendedorA",
       "ok": true,
-      "gasUsed": "167372",
+      "gasUsed": "167306",
       "timestamp": 9010
     },
     {
-      "paso": "tercero pide ser vendedor (1 de 3, RN-04)",
+      "paso": "tercero pide ser vendedor (única, P13)",
       "de": "tercero",
       "ok": true,
-      "gasUsed": "63582",
+      "gasUsed": "84469",
       "timestamp": 9020
     },
     {
-      "paso": "tercero pide ser vendedor (2 de 3, RN-04)",
+      "paso": "tercero pide ser vendedor OTRA VEZ (revierte: P13 sin duplicados)",
       "de": "tercero",
-      "ok": true,
-      "gasUsed": "48582",
+      "ok": false,
+      "gasUsed": "22628",
       "timestamp": 9021
     },
     {
-      "paso": "tercero pide ser vendedor (3 de 3, RN-04)",
+      "paso": "tercero pide ser vendedor UNA VEZ MÁS (revierte: P13 sin duplicados)",
       "de": "tercero",
-      "ok": true,
-      "gasUsed": "48582",
+      "ok": false,
+      "gasUsed": "22628",
       "timestamp": 9022
     },
     {
@@ -71,21 +71,21 @@
       "paso": "comprador registra su clave pública",
       "de": "comprador",
       "ok": true,
-      "gasUsed": "70743",
+      "gasUsed": "70742",
       "timestamp": 9040
     },
     {
       "paso": "vendedorA entrega IV y clave cifradas",
       "de": "vendedorA",
       "ok": true,
-      "gasUsed": "112400",
+      "gasUsed": "112420",
       "timestamp": 9050
     },
     {
       "paso": "comprador autoriza el retiro (puerta 1)",
       "de": "comprador",
       "ok": true,
-      "gasUsed": "46504",
+      "gasUsed": "46526",
       "timestamp": 9060
     },
     {
@@ -106,7 +106,7 @@
       "paso": "vendedorA publica Y a 1 ETH",
       "de": "vendedorA",
       "ok": true,
-      "gasUsed": "137372",
+      "gasUsed": "137306",
       "timestamp": 9100
     },
     {
@@ -127,7 +127,7 @@
       "paso": "vendedorA publica Z a 1 ETH",
       "de": "vendedorA",
       "ok": true,
-      "gasUsed": "137372",
+      "gasUsed": "137306",
       "timestamp": 9500
     },
     {
@@ -147,12 +147,12 @@
   ],
   "estadoFinal": {
     "saldos": {
-      "owner": "0x36372cf33e3bf47ccc",
+      "owner": "0x36372cf33e3bf38b2c",
       "admin": "0x056bc75e2d63100000",
-      "vendedorA": "0x058625861c5442dad1",
+      "vendedorA": "0x058625861c544289ec",
       "vendedorB": "0x056bc75e2d63100000",
-      "comprador": "0x055005f0c61438a611",
-      "tercero": "0x056bc75e2d630d8c16",
+      "comprador": "0x055005f0c61438a5fc",
+      "tercero": "0x056bc75e2d630e0543",
       "contrato": "0x"
     },
     "estados": {
@@ -162,7 +162,7 @@
       "totalDatasets": "2",
       "vendedorAesVendedor": "1",
       "terceroEsVendedor": "0",
-      "solicitudesPendientes": "3",
+      "solicitudesPendientes": "1",
       "esCompradorX": "1",
       "passwordEnviadaX": "1",
       "retiroAutorizadoX": "1",

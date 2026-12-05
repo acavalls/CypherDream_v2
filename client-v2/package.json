@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Cliente nuevo de la modernización (Vite + React + TypeScript)",
+  "description": "New client of the modernization (Vite + React + TypeScript)",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -14,6 +14,7 @@
     "@tanstack/react-query": "^5.51.0",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",
+    "ethers": "^6.17.0",
     "lucide-react": "^0.427.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

@@ -22,7 +22,9 @@ const MASTER = JSON.parse(
 describe('c08-master-contrato: congelación byte a byte del flujo completo on-chain', function () {
   it('el master on-chain existe y declara su fecha de congelación', function () {
     assert.strictEqual(MASTER.descripcion.includes('Marketplace.sol'), true);
-    assert.strictEqual(MASTER.fechaCongelacion, '2026-12-01');
+    // Regenerado el 2026-12-03 con la autorización de P13/P24 (acta
+    // 2026-11-18, RG): Fase 1 spec 012, concesión por identidad.
+    assert.strictEqual(MASTER.fechaCongelacion, '2026-12-03');
   });
 
   it('CONGELA comportamiento actual: el flujo completo re-ejecutado coincide byte a byte con el master', async function () {
