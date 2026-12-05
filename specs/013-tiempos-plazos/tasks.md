@@ -165,14 +165,14 @@ dev` con cartera muestra la tarjeta de 5 días en `Profile`.
 
 ## Phase 6: Polish & Cross-Cutting (verificación y cierre)
 
-- [ ] T022 Ejecutar la verificación completa: `npm test` 235/235 (SC-001),
+- [X] T022 Ejecutar la verificación completa: `npm test` 235/235 (SC-001),
   `git diff --stat main...HEAD -- client/ contracts/ migrations/ server.js
   secret.js truffle.js installed_contracts/ build/` vacío (SC-002), Vitest
   y `tsc -b` del cliente en verde (SC-005)
-- [ ] T023 Actualizar la demo de la fase en
+- [X] T023 Actualizar la demo de la fase en
   `specs/013-tiempos-plazos/quickstart.md` si la ejecución real descubre
   ajustes (fronteras, comandos) y registrar la validación
-- [ ] T024 Revisión de cumplimiento constitucional de la fase documentada en
+- [X] T024 Revisión de cumplimiento constitucional de la fase documentada en
   `specs/013-tiempos-plazos/revision-cumplimiento-constitucional.md`
   (cinco principios con evidencia y acta de cierre)
 

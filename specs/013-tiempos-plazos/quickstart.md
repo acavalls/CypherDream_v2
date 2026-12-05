@@ -83,3 +83,21 @@ Puerta 1: `allowWithdrawal` permite retirar sin esperar (RN-29, sin cambio).
 - Despliegue local con periodo 432 000 (SC-003).
 - Cuenta atrás viva y estado vacío en `client-v2/` (SC-004/SC-005).
 - Acta de revisión de cumplimiento constitucional documentada.
+
+## 7. Registro de validación (2026-12-05)
+
+| Comprobación | Resultado | Evidencia |
+|---|---|---|
+| Árbitro de caracterización | **235/235**, 0 fallos | `node test/caracterizacion/run.js` |
+| Contrato compila | ok (Solidity 0.8.24, constantinople) | `npm run compile` en `blockchain/` |
+| Despliegue local | ok; desplegador admin+owner | `npm run deploy` (0x5FbDB2…0aa3) |
+| Periodo on-chain | 432 000 s (5 días) | `c01-roles` «CONGELA comportamiento DESTINO (P1/P1b)» |
+| Frontera inclusiva | exacto prospera; −1 s revierte | `c05-retiro` / `c06-recuperacion` |
+| Master on-chain | regenerado 2026-12-05 | `master-contrato/` |
+| Vitest client-v2 | **29/29** en verde | `npm test` en `client-v2/` |
+| Type-check client-v2 | limpio | `npx tsc -b` |
+| Legado intacto | diff vacío | `git diff --stat main...HEAD -- client/ contracts/ …` |
+
+La cuenta atrás del cliente nuevo se valida con Vitest (frontera, tick,
+estado vacío y formato); la tarjeta de `Profile` la muestra en modo lectura
+hasta que S-03/S-05 cableen los deals reales.
