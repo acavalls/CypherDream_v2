@@ -54,6 +54,14 @@ function listaDeIds(retorno) {
   return abi.rawDecode(['bytes32[]'], retorno)[0].map((a) => ethUtil.bufferToHex(a));
 }
 
+function direccionDe(retorno) {
+  const a = abi.rawDecode(['address'], retorno)[0];
+  if (typeof a === 'string') {
+    return (a.startsWith('0x') ? a : '0x' + a).toLowerCase();
+  }
+  return ethUtil.bufferToHex(a).toLowerCase();
+}
+
 // Estado compartido de la batería (los tests se ejecutan en orden).
 const S = {
   vendedorA_OK: false,
@@ -86,21 +94,20 @@ describe('c02-catalogo: RN-08/A-09 — unicidad por pareja, precio global pisado
     assert.strictEqual(r.ok, false);
   });
 
-  it('CONGELA comportamiento actual (A-09/RN-08): OTRO vendedor SÍ puede registrar el mismo id y el precio global queda pisado', async function () {
+  it('CONGELA comportamiento DESTINO (P8/RN-08): OTRO vendedor NO puede registrar el mismo id', async function () {
     const m = await mundo();
     const r1 = await aprobarVendedor(m, 'vendedorB');
     assert.strictEqual(r1.ok, true);
     S.vendedorB_OK = true;
     const r2 = await m.llamar({ de: 'vendedorB', funcion: 'registerDataset', tipos: ['bytes32', 'uint256'], args: [IDS.X, '5000000000000000000'] });
-    assert.strictEqual(r2.ok, true);
+    assert.strictEqual(r2.ok, false);
     const precio = await m.leer({ de: 'vendedorB', funcion: 'getDatasetPrice', tipos: ['bytes32'], args: [IDS.X] });
-    // El precio de X ya no es 2 ETH: lo pisó el registro de vendedorB.
-    assert.strictEqual(m.uint(precio), '5000000000000000000');
+    assert.strictEqual(m.uint(precio), WEI.dosETH);
+    const owner = await m.leer({ de: 'vendedorB', funcion: 'getDatasetOwner', tipos: ['bytes32'], args: [IDS.X] });
+    assert.strictEqual(direccionDe(owner), DIRECCIONES.vendedorA.hex.toLowerCase());
   });
 
-  it('CONGELA comportamiento actual (RN-08): la compra del id pisado exige el precio NUEVO para cualquiera', async function () {
-    // El comprador intenta comprar el X de vendedorA pagando el precio
-    // ANTIGUO (2 ETH): revierte, porque el precio global es 5 ETH.
+  it('CONGELA comportamiento DESTINO (P8/RN-08): el precio del primer registrante no se pisa y su compra al precio original prospera', async function () {
     const m = await mundo();
     const r = await m.llamar({
       de: 'comprador',
@@ -110,7 +117,9 @@ describe('c02-catalogo: RN-08/A-09 — unicidad por pareja, precio global pisado
       valorWei: WEI.dosETH,
       timestamp: 2000,
     });
-    assert.strictEqual(r.ok, false);
+    assert.strictEqual(r.ok, true);
+    const precio = await m.leer({ de: 'comprador', funcion: 'getDatasetPrice', tipos: ['bytes32'], args: [IDS.X] });
+    assert.strictEqual(m.uint(precio), WEI.dosETH);
   });
 });
 
@@ -149,32 +158,19 @@ describe('c02-catalogo: RN-09 — el precio no tiene validación: 0 es un produc
 });
 
 describe('c02-catalogo: RN-10 — el precio se puede cambiar con compras en custodia sin afectarlas', function () {
-  it('CONGELA comportamiento actual (RN-10): cambiar el precio es posible y la custodia de la compra previa conserva su importe', async function () {
+  it('CONGELA comportamiento DESTINO (RN-10): cambiar el precio es posible y la custodia de la compra previa conserva su importe', async function () {
     const m = await mundo();
-    // El comprador compra el X de vendedorB (precio global 5 ETH) pagando
-    // exactamente el precio actual.
-    const r = await m.llamar({
-      de: 'comprador',
-      funcion: 'purchaseDataset',
-      tipos: ['bytes32', 'address'],
-      args: [IDS.X, DIRECCIONES.vendedorB.hex],
-      valorWei: '5000000000000000000',
-      timestamp: 2200,
-    });
-    assert.strictEqual(r.ok, true);
-    // vendedorB cambia el precio a 1 ETH: permitido con compra en custodia.
-    const r2 = await m.llamar({ de: 'vendedorB', funcion: 'updateDatasetPrice', tipos: ['bytes32', 'uint256'], args: [IDS.X, WEI.unETH] });
+    const r2 = await m.llamar({ de: 'vendedorA', funcion: 'updateDatasetPrice', tipos: ['bytes32', 'uint256'], args: [IDS.X, WEI.unETH] });
     assert.strictEqual(r2.ok, true);
-    const precio = await m.leer({ de: 'vendedorB', funcion: 'getDatasetPrice', tipos: ['bytes32'], args: [IDS.X] });
+    const precio = await m.leer({ de: 'vendedorA', funcion: 'getDatasetPrice', tipos: ['bytes32'], args: [IDS.X] });
     assert.strictEqual(m.uint(precio), WEI.unETH);
-    // La custodia de la compra sigue siendo 5 ETH (lo que se pagó).
     const bal = await m.leer({
       de: 'comprador',
       funcion: 'getTransactionBalance',
       tipos: ['bytes32', 'address', 'address'],
-      args: [IDS.X, DIRECCIONES.comprador.hex, DIRECCIONES.vendedorB.hex],
+      args: [IDS.X, DIRECCIONES.comprador.hex, DIRECCIONES.vendedorA.hex],
     });
-    assert.strictEqual(m.uint(bal), '5000000000000000000');
+    assert.strictEqual(m.uint(bal), WEI.dosETH);
   });
 });
 
@@ -264,11 +260,13 @@ describe('c02-catalogo: RN-05 — no se puede degradar a un vendedor con inventa
   });
 });
 
-describe('c02-catalogo: RN-11 — solo se puede retirar del catálogo un dataset sin historial', function () {
-  it('CONGELA comportamiento actual (RN-11): removeDataset del X de vendedorB (con compra en historial) revierte', async function () {
+describe('c02-catalogo: RN-11/P10 — solo se puede retirar del catálogo un dataset sin compras en curso', function () {
+  it('CONGELA comportamiento DESTINO (P10/RN-11): removeDataset de X con una compra en curso revierte', async function () {
     const m = await mundo();
-    const r = await m.llamar({ de: 'vendedorB', funcion: 'removeDataset', tipos: ['bytes32'], args: [IDS.X] });
+    const r = await m.llamar({ de: 'vendedorA', funcion: 'removeDataset', tipos: ['bytes32'], args: [IDS.X] });
     assert.strictEqual(r.ok, false);
+    const abiertas = await m.leer({ de: 'vendedorA', funcion: 'getDatasetOpenPurchases', tipos: ['bytes32'], args: [IDS.X] });
+    assert.strictEqual(m.uint(abiertas), '1');
   });
 });
 
@@ -294,7 +292,7 @@ describe('c02-catalogo: RN-13 en el catálogo — baja de dataset con swap-delet
   });
 });
 
-describe('c02-catalogo: RN-12/A-03 — tras la baja, el dataset sigue comprable «gratis» y sin entregable', function () {
+describe('c02-catalogo: P6/RN-12/A-03 — tras la baja, el dataset NO es comprable y no hay deal fantasma', function () {
   it('CONGELA comportamiento actual (RN-11/RN-12): un dataset sin historial SÍ puede retirarse; el struct borrado deja el precio en 0', async function () {
     const m = await mundo();
     // Z: registrado por vendedorA, nunca comprado -> baja posible.
@@ -306,7 +304,7 @@ describe('c02-catalogo: RN-12/A-03 — tras la baja, el dataset sigue comprable 
     assert.strictEqual(m.uint(precio), '0');
   });
 
-  it('CONGELA comportamiento actual (RN-12/A-03): el dataset retirado sigue comprable: paga 2 ETH según el índice y recupera los 2 ETH íntegros en la misma TX', async function () {
+  it('CONGELA comportamiento DESTINO (P6/A-03): el dataset retirado NO es comprable: la compra revierte sin mover el pago ni crear deal', async function () {
     const m = await mundo();
     const antes = await m.saldo('comprador');
     const r = await m.llamar({
@@ -317,19 +315,16 @@ describe('c02-catalogo: RN-12/A-03 — tras la baja, el dataset sigue comprable 
       valorWei: WEI.dosETH,
       timestamp: 2300,
     });
-    assert.strictEqual(r.ok, true);
+    assert.strictEqual(r.ok, false);
     const despues = await m.saldo('comprador');
-    // El refund devuelve el ETH; solo se pierde el gas de la TX.
-    assert.strictEqual(BigInt(despues) > BigInt(antes) - BigInt(WEI.dosETH), true);
-    // ...pero queda registrado como comprador de algo que nadie puede
-    // entregarle: dataBuyer = true con el vendedor ya no propietario.
+    assert.strictEqual(BigInt(despues) > BigInt(antes), false);
     const esComprador = await m.leer({
       de: 'comprador',
       funcion: 'isDataBuyer',
       tipos: ['address', 'bytes32'],
       args: [DIRECCIONES.comprador.hex, IDS.Z],
     });
-    assert.strictEqual(m.uint(esComprador), '1');
+    assert.strictEqual(m.uint(esComprador), '0');
     const yaNoOwner = await m.leer({
       de: 'owner',
       funcion: 'isDatasetOwner',
@@ -337,9 +332,11 @@ describe('c02-catalogo: RN-12/A-03 — tras la baja, el dataset sigue comprable 
       args: [DIRECCIONES.vendedorA.hex, IDS.Z],
     });
     assert.strictEqual(m.uint(yaNoOwner), '0');
+    const owner = await m.leer({ de: 'owner', funcion: 'getDatasetOwner', tipos: ['bytes32'], args: [IDS.Z] });
+    assert.strictEqual(direccionDe(owner), DIRECCIONES.vendedorA.hex.toLowerCase());
   });
 
-  it('CONGELA comportamiento actual (RN-12): el deal fantasma no tiene entrega posible: passwordUpload del vendedor ya no propietario revierte', async function () {
+  it('CONGELA comportamiento DESTINO (P6/A-03): sin compra no hay entrega; passwordUpload sobre el retirado revierte', async function () {
     const m = await mundo();
     const r = await m.llamar({
       de: 'vendedorA',
@@ -354,20 +351,15 @@ describe('c02-catalogo: RN-12/A-03 — tras la baja, el dataset sigue comprable 
 describe('c02-catalogo: RN-05 completada — baja del vendedor sin inventario', function () {
   it('CONGELA comportamiento actual (RN-05): retirado el dataset, la baja del vendedor prospera (y viceversa: se re-aprueba)', async function () {
     const m = await mundo();
-    // vendedorA ya no tiene datasets propios con historial pendiente:
-    // los datasets que conserva (Y gratis, W1/W3) no bloquean la baja
-    // si... comprobar el estado REAL: la baja exige datasetsByOwner vacío.
-    // W1 y W3 siguen registrados por vendedorA -> la baja aún revierte.
+    // vendedorA conserva X e Y activos (ambos con compras en curso) y
+    // W1/W3 sin compras. removeDataOwnerStatus exige datasetsByOwner vacío.
     const r1 = await m.llamar({ de: 'owner', funcion: 'removeDataOwnerStatus', tipos: ['address'], args: [DIRECCIONES.vendedorA.hex] });
     assert.strictEqual(r1.ok, false);
-    // Retirar W1 y W3 (sin historial de compras).
+    // Retirar W1 y W3 (sin compras en curso); X e Y siguen activos.
     await m.llamar({ de: 'vendedorA', funcion: 'removeDataset', tipos: ['bytes32'], args: ['0x' + 'aa'.repeat(32)] });
     await m.llamar({ de: 'vendedorA', funcion: 'removeDataset', tipos: ['bytes32'], args: ['0x' + 'cc'.repeat(32)] });
-    // Y (gratis) tiene compra en historial -> habría que vaciarla antes.
-    // Se congela la regla con el dataset sin compras que queda: retiramos
-    // también el estado del comprador para dejar el inventario vacío.
     const r2 = await m.leer({ de: 'owner', funcion: 'getOwnerDatasetsCount', tipos: ['address'], args: [DIRECCIONES.vendedorA.hex] });
-    // Queda Y (con historial) -> la baja sigue revirtiendo (regla RN-11).
+    // Quedan X e Y activos -> la baja sigue revirtiendo (RN-05).
     const r3 = await m.llamar({ de: 'owner', funcion: 'removeDataOwnerStatus', tipos: ['address'], args: [DIRECCIONES.vendedorA.hex] });
     assert.strictEqual(r3.ok, false);
   });

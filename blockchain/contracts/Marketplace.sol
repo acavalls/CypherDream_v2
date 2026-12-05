@@ -65,6 +65,11 @@ contract Marketplace is Ownable, Destructible, Pausable {
     mapping (address => mapping (bytes32 => mapping (address => speedBump))) private withdrawalCustodyOwner;
     mapping (address => mapping (bytes32 => mapping (address => speedBump))) private withdrawalCustodyBuyer;
     mapping (bytes32 => Dataset) private datasetById;
+    mapping (bytes32 => address) private datasetOwner;
+    mapping (bytes32 => bool) private datasetActive;
+    mapping (bytes32 => uint256) private datasetOpenPurchases;
+    mapping (address => bytes32[]) private datasetsByOwnerHistory;
+    mapping (address => mapping (bytes32 => bool)) private datasetKnownByOwner;
     mapping (address => mapping (bytes32 => bool)) private dataBuyer;
     mapping (address => string) private publicKeys;
     mapping (address => bool) private publicKeyStatus;
@@ -238,7 +243,19 @@ contract Marketplace is Ownable, Destructible, Pausable {
     whenNotPaused
     public {
         require(dataOwner[msg.sender][id] != true);
+        address currentOwner = datasetOwner[id];
+        require(currentOwner == address(0) || currentOwner == msg.sender);
+        require(datasetActive[id] == false);
 
+        if (currentOwner == address(0)) {
+            datasetOwner[id] = msg.sender;
+        }
+        if (datasetKnownByOwner[msg.sender][id] == false) {
+            datasetKnownByOwner[msg.sender][id] = true;
+            datasetsByOwnerHistory[msg.sender].push(id);
+        }
+
+        datasetActive[id] = true;
         datasetsByOwner[msg.sender].push(id);
         registeredDatasetsId.push(id);
         dataOwner[msg.sender][id] = true;
@@ -295,6 +312,7 @@ contract Marketplace is Ownable, Destructible, Pausable {
     whenNotPaused
     payable
     public {
+        require(datasetActive[id] == true);
         require(msg.value >= datasetById[id].price);
         require(transactionStatus[owner][id][msg.sender].purchased != true);
 
@@ -331,6 +349,8 @@ contract Marketplace is Ownable, Destructible, Pausable {
         // Rejection status.
         rejected[msg.sender][id] = false;
 
+        datasetOpenPurchases[id] += 1;
+
         emit PurchasedDataset (msg.sender, id);
     }
 
@@ -338,6 +358,7 @@ contract Marketplace is Ownable, Destructible, Pausable {
     onlyDataOwner(id)
     whenNotPaused
     public {
+        require(datasetActive[id] == true);
         uint256 oldPrice = datasetById[id].price;
         datasetById[id].price = newPrice;
         emit PriceUpdated(id, oldPrice, newPrice);
@@ -354,6 +375,9 @@ contract Marketplace is Ownable, Destructible, Pausable {
                  rejected[buyer][id] == false );
 
         uint256 balances = transactionStatus[msg.sender][id][buyer].balance;
+        if (balances > 0) {
+            datasetOpenPurchases[id] -= 1;
+        }
         uint256 rest = balances * 95 / 100;
         uint256 feeValue = balances * 5 / 100; // 5% txFee
         fees += feeValue;
@@ -374,6 +398,9 @@ contract Marketplace is Ownable, Destructible, Pausable {
 
         // 1. MAKING THE RECOVERY TX:
         uint256 balances = transactionStatus[owner][id][msg.sender].balance;
+        if (balances > 0) {
+            datasetOpenPurchases[id] -= 1;
+        }
         transactionStatus[owner][id][msg.sender].balance = 0;
         payable(msg.sender).transfer(balances);
 
@@ -418,7 +445,7 @@ contract Marketplace is Ownable, Destructible, Pausable {
     whenNotPaused
     public {
         require(dataOwner[msg.sender][id] == true);
-        require(transactionsHistory[msg.sender][id].length == 0);
+        require(datasetOpenPurchases[id] == 0);
 
         // A. Remove dataset from registeredDatasets Array:
         bytes32[] memory dsList = registeredDatasetsId;
@@ -438,6 +465,7 @@ contract Marketplace is Ownable, Destructible, Pausable {
         }
 
         // C. Change the DataOwner Status for the selected id:
+        datasetActive[id] = false;
         dataOwner[msg.sender][id] = false;
 
         // D. Remove Dataset info from datasetById STRUCT:
@@ -524,6 +552,41 @@ contract Marketplace is Ownable, Destructible, Pausable {
     public
     returns (bool) {
         return dataOwner[owner][id];
+    }
+
+    function getDatasetOwner (bytes32 id)
+    view
+    public
+    returns (address) {
+        return datasetOwner[id];
+    }
+
+    function isDatasetActive (bytes32 id)
+    view
+    public
+    returns (bool) {
+        return datasetActive[id];
+    }
+
+    function getDatasetOpenPurchases (bytes32 id)
+    view
+    public
+    returns (uint256) {
+        return datasetOpenPurchases[id];
+    }
+
+    function getOwnerDatasetsHistory (address owner)
+    view
+    public
+    returns (bytes32[] memory) {
+        return datasetsByOwnerHistory[owner];
+    }
+
+    function getOwnerDatasetsHistoryCount (address owner)
+    view
+    public
+    returns (uint256) {
+        return datasetsByOwnerHistory[owner].length;
     }
 
     function getOwnerDatasetsList (address owner)

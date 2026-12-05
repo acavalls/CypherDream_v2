@@ -22,9 +22,9 @@ const MASTER = JSON.parse(
 describe('c08-master-contrato: congelación byte a byte del flujo completo on-chain', function () {
   it('el master on-chain existe y declara su fecha de congelación', function () {
     assert.strictEqual(MASTER.descripcion.includes('Marketplace.sol'), true);
-    // Regenerado el 2026-12-05 con la autorización de P1/P11 (acta
-    // 2026-11-18, RG): Fase 2 spec 013, plazo de 5 días y frontera
-    // inclusiva, sobre el escenario que ya congelaba P13/P24 (Fase 1).
+    // Regenerado el 2026-12-05 con P1/P11 (Fase 2) y P6/P8/P10 (Fase 3,
+    // S-02): baja efectiva y compra retirada bloqueada, sobre el escenario
+    // que ya congelaba P13/P24 (Fase 1).
     assert.strictEqual(MASTER.fechaCongelacion, '2026-12-05');
   });
 
@@ -52,8 +52,8 @@ describe('c08-master-contrato: congelación byte a byte del flujo completo on-ch
       BigInt('100000000000000000') -
       gasDe('owner');
     assert.strictEqual(BigInt(saldos.owner), esperadoOwner);
-    // El comprador: 100 ETH - 2 ETH (X) - 0 fees de Y (recuperada) + refund
-    // de la deal fantasma (1 ETH devuelto) - gas de sus pasos.
+    // El comprador: 100 ETH - 2 ETH (X) - 0 fees de Y (recuperada)
+    // - gas de sus pasos (la compra de Z revierte y no mueve ETH).
     const esperadoComprador =
       BigInt('100000000000000000000') -
       BigInt('2000000000000000000') -
@@ -64,16 +64,23 @@ describe('c08-master-contrato: congelación byte a byte del flujo completo on-ch
     assert.strictEqual(BigInt(saldos.contrato === '0x' ? '0' : saldos.contrato), 0n);
   });
 
-  it('CONGELA comportamiento actual (RN-36): al final del flujo Y ya no está en la lista del comprador (recuperada) y X y Z sí', function () {
+  it('CONGELA comportamiento DESTINO (RN-36/P6): al final Y no está (recuperada) y Z tampoco (compra bloqueada)', function () {
     const lista = MASTER.estadoFinal.estados.listaComprador;
     assert.strictEqual(lista.includes('0x' + 'f1'.repeat(32)), true);
     assert.strictEqual(lista.includes('0x' + 'f2'.repeat(32)), false);
-    assert.strictEqual(lista.includes('0x' + 'f3'.repeat(32)), true);
+    assert.strictEqual(lista.includes('0x' + 'f3'.repeat(32)), false);
   });
 
-  it('CONGELA comportamiento actual (RN-12/A-03): al final del flujo la deal fantasma Z sigue marcada como comprada', function () {
-    assert.strictEqual(MASTER.estadoFinal.estados.esCompradorZ, '1');
+  it('CONGELA comportamiento DESTINO (P6/A-03): la compra de Z retirado revierte y no hay deal fantasma', function () {
+    const pasoZ = MASTER.pasos.find((p) => p.paso.includes('Z retirado'));
+    assert.strictEqual(pasoZ.ok, false);
+    assert.strictEqual(MASTER.estadoFinal.estados.esCompradorZ, '0');
     assert.strictEqual(MASTER.estadoFinal.estados.vendedorAesOwnerZ, '0');
     assert.strictEqual(MASTER.estadoFinal.estados.precioZ, '0');
+    assert.strictEqual(MASTER.estadoFinal.estados.activoZ, '0');
+    assert.strictEqual(
+      MASTER.estadoFinal.estados.vendedorAesDatasetOwnerZ,
+      MASTER.cuentas.vendedorA.toLowerCase()
+    );
   });
 });

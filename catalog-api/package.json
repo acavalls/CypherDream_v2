@@ -1,0 +1,16 @@
+{
+  "name": "cypherdream-catalog-api",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Índice derivado del catálogo (S-02) sobre PostgreSQL",
+  "scripts": {
+    "start": "node src/server.js",
+    "migrate": "node src/migrate.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "ethers": "^6.17.0",
+    "pg": "^8.13.1"
+  }
+}

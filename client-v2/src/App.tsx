@@ -5,6 +5,8 @@ import Home from "./pages/Home";
 import Tutorial from "./pages/Tutorial";
 import Marketplace from "./pages/Marketplace";
 import Profile from "./pages/Profile";
+import PublishDataset from "./pages/PublishDataset";
+import MyDatasets from "./pages/MyDatasets";
 import { SessionProvider, useSession } from "./session";
 import { Button } from "./components/ui/button";
 
@@ -56,6 +58,8 @@ export default function App() {
             <Route path="/tutorial" element={<Tutorial />} />
             <Route path="/marketplace" element={<Marketplace />} />
             <Route path="/profile" element={<Profile />} />
+            <Route path="/vendor/publish" element={<PublishDataset />} />
+            <Route path="/vendor/datasets" element={<MyDatasets />} />
           </Routes>
         </div>
       </SessionProvider>

@@ -12,6 +12,9 @@ export default defineConfig({
     headers: {
       "Cache-Control": "no-store",
     },
+    proxy: {
+      "/catalog-api": "http://127.0.0.1:3002",
+    },
   },
   resolve: {
     alias: {

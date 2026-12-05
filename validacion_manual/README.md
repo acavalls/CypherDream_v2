@@ -29,3 +29,5 @@
 | 2026-12-03 | 001-acceso-roles-personal | Humo on-chain (9 chequeos, despliegue fresco) | 9/9 ok |
 | 2026-12-03 | 001-acceso-roles-personal | UI manual MetaMask: conexión con #1 y flujo comprador→vendedor (T5 parcial) | ok |
 | 2026-12-05 | 008-tiempos-plazos (013) | On-chain 8/8 + UI manual T1-T4/T6 (T4 con centinela) | ok |
+| 2026-12-05 | 014-catalogo-publicacion-precio | On-chain 14/14 (Hardhat 8547) + API 10/10 (PostgreSQL 16) | on-chain/API ok |
+| 2026-12-05 | 014-catalogo-publicacion-precio | UI manual T1-T9 (MetaMask, nodo 8546 y API 3002) | ok; A-51 (badge `Failed` del outbox) |

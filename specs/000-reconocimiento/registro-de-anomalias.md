@@ -99,6 +99,13 @@ resultado; no disponible en todo el registro), **NEGOCIO** (quién y cuándo).
   en el catálogo* (hoy el índice nunca se depura, Forms.js:185). La purga
   retroactiva queda DESCARTADA: «todos los datos se han perdido y no tenían
   valor» (P25, RI); no hay deals fantasma que cuantificar ni purgar.
+- **Actualización 2026-12-05** (spec 014, P6/P8/P10): la baja exige que no
+  haya compras en curso (`datasetOpenPurchases[id] == 0`,
+  Marketplace.sol:448) y conserva la propiedad del primer registrante y su
+  historial (Marketplace.sol:468-474); la compra de un dataset retirado
+  revierte (Marketplace.sol:315). El primer registrante puede republicarlo
+  (Marketplace.sol:246-258) y ningún otro vendedor puede reutilizar el
+  identificador (P8). Se elimina así el deal fantasma descrito en A-03.
 
 ## A-04 — El pago se decide con el índice Firebase, que no está autenticado, y a un owner sin verificar propiedad
 
@@ -221,6 +228,14 @@ resultado; no disponible en todo el registro), **NEGOCIO** (quién y cuándo).
   Marketplace.sol:178). Matiz: la seed, cumpliendo su función declarada
   (variar el identificador, P16), mitiga de facto el choque de
   identificadores entre vendedores con el mismo fichero de origen. CERRADA.
+- **Actualización 2026-12-05** (spec 014, P8): la unicidad global se
+  materializa en el contrato modernizado. El primer registrante conserva el
+  identificador de forma permanente, también tras la baja, y es el único
+  que puede republicarlo; otro vendedor revierte tanto con el dataset
+  activo como retirado (Marketplace.sol:246-248). El historial del vendedor
+  es append-only y no duplica el id (Marketplace.sol:253-256). Evidencia
+  ejecutable: `blockchain/test/catalogo.test.ts` y
+  `test/caracterizacion/contrato/c02-catalogo.test.js` (P8/P25).
 
 ## A-10 — El reparto 95/5 trunca por separado y deja wei sin atribuir
 
@@ -1021,6 +1036,43 @@ resultado; no disponible en todo el registro), **NEGOCIO** (quién y cuándo).
   corrección no estaba en su spec: exige decisión de alcance en el
   módulo de cliente que corresponda. No bloquea la demo (superable
   ajustando permisos).
+- Decisión pendiente: — (corrección técnica clara; alcance por decidir).
+- Congelado en: — (comportamiento del cliente nuevo; el árbitro de
+  caracterización no cubre client-v2).
+
+---
+
+## A-51 — El badge «Failed» del outbox persiste tras una mutación rechazada
+
+- Descripción: hallazgo del 2026-12-05 durante la validación manual de
+  S-02 (T5.2). Al intentar retirar un dataset con una compra abierta, la
+  transacción revierte (P10) y `useCatalogMutations` marca como `failed`
+  la entrada del outbox de ese dataset. `useSellerDatasets` toma la
+  entrada del outbox más reciente para pintar el badge y `useOutboxSync`
+  ignora las entradas `failed`, de modo que el dataset sigue mostrando
+  «Failed» indefinidamente aunque la cadena y el índice estén
+  sincronizados. No hay acción de descarte ni de reintento en la UI,
+  aunque `pruebas-ui.md` §5 afirma que «se puede reintentar». Se
+  reproduce con el dataset `0x1111…` de #1 tras T5.2: fila *Active* y
+  precio on-chain correctos, índice al día (4 eventos aplicados) y badge
+  `Failed`.
+- Testigos: CÓDIGO — client-v2/src/hooks/useCatalogMutations.ts:107-110
+  (`markFailure` ante cualquier error, incluido el revert de
+  `estimateGas`); client-v2/src/lib/outbox.ts:249 (estado `failed`);
+  client-v2/src/hooks/useOutboxSync.ts:142 (las entradas `failed` se
+  saltan); client-v2/src/hooks/useSellerDatasets.ts:62-92 (la entrada más
+  reciente del outbox decide el badge); pruebas-ui.md §5. REPRODUCCIÓN —
+  2026-12-05, T5.2 con #1 y compra abierta: `Remove` revierte; la fila
+  sigue *Active* y aparece `Failed` con el índice sincronizado. DATOS: no
+  disponible. NEGOCIO: no disponible (hallazgo técnico de la validación
+  manual de S-02, 2026-12-05).
+- Clasificación: **BUG A SECAS** (UX del cliente nuevo; no afecta a la
+  cadena ni al índice).
+- Depende de: —
+- Tratamiento: corregir en modernización (no adjuntar al dataset las
+  entradas de mutaciones que no llegaron a enviarse, o añadir
+  descarte/reintento explícito). Mientras tanto, se limpia borrando
+  `cypherdream.catalog.outbox.v1` en `localStorage`.
 - Decisión pendiente: — (corrección técnica clara; alcance por decidir).
 - Congelado en: — (comportamiento del cliente nuevo; el árbitro de
   caracterización no cubre client-v2).
