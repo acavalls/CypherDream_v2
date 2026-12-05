@@ -28,3 +28,4 @@
 |---|---|---|---|
 | 2026-12-03 | 001-acceso-roles-personal | Humo on-chain (9 chequeos, despliegue fresco) | 9/9 ok |
 | 2026-12-03 | 001-acceso-roles-personal | UI manual MetaMask: conexión con #1 y flujo comprador→vendedor (T5 parcial) | ok |
+| 2026-12-05 | 008-tiempos-plazos (013) | On-chain 8/8 + UI manual T1-T4/T6 (T4 con centinela) | ok |
