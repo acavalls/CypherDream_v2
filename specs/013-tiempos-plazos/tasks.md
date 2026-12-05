@@ -135,28 +135,28 @@ dev` con cartera muestra la tarjeta de 5 días en `Profile`.
 
 ### Implementation for User Story 3
 
-- [ ] T014 [P] [US3] Crear `client-v2/src/lib/time.ts`:
+- [X] T014 [P] [US3] Crear `client-v2/src/lib/time.ts`:
   `remainingSeconds(checkpoint, now, period)`, `formatRemaining(seconds)`
   (días/horas/minutos) y `isEmptyCheckpoint(checkpoint)` (`0` → vacío)
-- [ ] T015 [P] [US3] Crear `client-v2/src/lib/time.test.ts` (Vitest):
+- [X] T015 [P] [US3] Crear `client-v2/src/lib/time.test.ts` (Vitest):
   frontera inclusiva (`now = checkpoint + period` → expirado), un segundo
   antes, formato y `checkpoint = 0` (A-16)
-- [ ] T016 [US3] Crear `client-v2/src/hooks/useWithdrawalCountdown.ts`:
+- [X] T016 [US3] Crear `client-v2/src/hooks/useWithdrawalCountdown.ts`:
   lectura única de `getWithdrawalPeriod` y `getTime` (TanStack Query),
   anclaje a la hora de cadena y tick local de 1 s; estados
   `loading/empty/remaining/expired/error`
-- [ ] T017 [US3] Crear `client-v2/src/hooks/useWithdrawalCountdown.test.tsx`
+- [X] T017 [US3] Crear `client-v2/src/hooks/useWithdrawalCountdown.test.tsx`
   con temporizadores falsos: el número decrece, cruza a `expired` en la
   frontera inclusiva y `checkpoint = 0` da `empty` (sin negativo)
-- [ ] T018 [P] [US3] Crear `client-v2/src/components/timing/WithdrawalCountdown.tsx`
+- [X] T018 [P] [US3] Crear `client-v2/src/components/timing/WithdrawalCountdown.tsx`
   (textos de UI en inglés) que renderice la cuenta atrás o el aviso «No
   custody»
-- [ ] T019 [US3] Crear `client-v2/src/components/timing/WithdrawalCountdown.test.tsx`
+- [X] T019 [US3] Crear `client-v2/src/components/timing/WithdrawalCountdown.test.tsx`
   (Testing Library): render de `remaining`, `expired` y `empty`
-- [ ] T020 [US3] Añadir la tarjeta de demostración de la cuenta atrás en
+- [X] T020 [US3] Añadir la tarjeta de demostración de la cuenta atrás en
   `client-v2/src/pages/Profile.tsx` (modo lectura; el cableado a deals
   reales llega en S-03/S-05)
-- [ ] T021 [US3] Verificar `npm test` (Vitest) y `npx tsc -b` en
+- [X] T021 [US3] Verificar `npm test` (Vitest) y `npx tsc -b` en
   `client-v2/` en verde; commit citando A-16 + P1/P1b
 
 **Checkpoint**: cuenta atrás viva y estado vacío en el cliente nuevo

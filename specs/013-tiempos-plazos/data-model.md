@@ -30,7 +30,7 @@ Estados posibles de `useWithdrawalCountdown`:
 |---|---|---|
 | `loading` | lectura de `getTime`/`getWithdrawalPeriod` en curso | «Loading…» |
 | `empty` | `checkpoint === 0` | «No custody» (sin negativo) |
-| `remaining` | `0 < now < checkpoint + period` | `Xd Yh Zm` |
+| `remaining` | `0 < now < checkpoint + period` | `Xd Yh Zm Ws` |
 | `expired` | `now >= checkpoint + period` | «Withdrawable» / «Recoverable» |
 | `error` | fallo de lectura del contrato | aviso en modo lectura |
 

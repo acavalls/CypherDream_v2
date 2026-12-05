@@ -62,7 +62,7 @@ npm test           # Vitest
 - `Profile` muestra la tarjeta de cuenta atrás de 5 días y el número avanza
   en vivo (A-16).
 - Los tests Vitest cubren: frontera inclusiva, tick vivo, estado vacío
-  (`checkpoint = 0`) y formato días/horas/minutos (SC-004/SC-005).
+  (`checkpoint = 0`) y formato días/horas/minutos/segundos (SC-004/SC-005).
 
 ## 5. Frontera on-chain (manual o guion)
 

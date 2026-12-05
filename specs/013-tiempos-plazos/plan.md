@@ -100,7 +100,7 @@ Sin violaciones que justificar (Complexity Tracking vacío).
    (lib + hook + componente) porque las vistas de deals llegan en S-03/S-05:
    - `client-v2/src/lib/time.ts`: funciones puras
      `remainingSeconds(checkpoint, now, period)`, `formatRemaining(...)`
-     (días/horas/minutos) y detección de custodia inexistente
+     (días/horas/minutos/segundos) y detección de custodia inexistente
      (`checkpoint === 0` → estado vacío).
    - `client-v2/src/hooks/useWithdrawalCountdown.ts`: lee
      `getWithdrawalPeriod` y `getTime` una vez (TanStack Query), ancla la
