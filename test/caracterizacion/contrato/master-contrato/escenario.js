@@ -12,7 +12,7 @@
  *    -> entregar -> autorizar -> retirar (95/5) -> cobro de fees.
  *  - Recuperación: comprar y recuperar el 100 % tras los 5 días (frontera
  *    inclusiva, P11).
- *  - Deal fantasma (RN-12/A-03): dataset retirado, comprado «gratis».
+ *  - Baja efectiva (P6/A-03): dataset retirado, compra bloqueada.
  *  - Solicitud duplicada (P13, Fase 1 spec 012): la repetición REVIERE;
  *    no hay zombis ni apilado (comportamiento DESTINO autorizado por
  *    P13/P24, acta 2026-11-18).
@@ -20,7 +20,7 @@
 
 'use strict';
 
-const { Mundo, DIRECCIONES, WEI } = require('../harness');
+const { Mundo, DIRECCIONES, WEI, abi, ethUtil } = require('../harness');
 
 const X = '0x' + 'f1'.repeat(32); // flujo feliz
 const Y = '0x' + 'f2'.repeat(32); // recuperación
@@ -112,15 +112,15 @@ async function ejecutarEscenario() {
     args: [DIRECCIONES.vendedorA.hex, Y], timestamp: 441110,
   });
 
-  // ---- Rama de deal fantasma (RN-12/A-03) --------------------------------
+  // ---- Rama de baja efectiva (P6/A-03) ----------------------------------
   await paso('vendedorA publica Z a 1 ETH', {
     de: 'vendedorA', funcion: 'registerDataset', tipos: ['bytes32', 'uint256'],
     args: [Z, WEI.unETH], timestamp: 9500,
   });
-  await paso('vendedorA retira Z del catálogo (sin historial)', {
+  await paso('vendedorA retira Z del catálogo (sin compras en curso)', {
     de: 'vendedorA', funcion: 'removeDataset', tipos: ['bytes32'], args: [Z], timestamp: 9510,
   });
-  await paso('comprador compra Z retirado «gratis» (refund íntegro)', {
+  await paso('comprador intenta comprar Z retirado (revierte, P6/A-03)', {
     de: 'comprador', funcion: 'purchaseDataset', tipos: ['bytes32', 'address'],
     args: [Z, DIRECCIONES.vendedorA.hex], valorWei: WEI.unETH, timestamp: 9520,
   });
@@ -150,6 +150,14 @@ async function ejecutarEscenario() {
       precioX: await leerUint('precioX', { de: 'owner', funcion: 'getDatasetPrice', tipos: ['bytes32'], args: [X] }),
       precioY: await leerUint('precioY', { de: 'owner', funcion: 'getDatasetPrice', tipos: ['bytes32'], args: [Y] }),
       precioZ: await leerUint('precioZ (borrado)', { de: 'owner', funcion: 'getDatasetPrice', tipos: ['bytes32'], args: [Z] }),
+      activoZ: await leerUint('activoZ (retirado)', { de: 'owner', funcion: 'isDatasetActive', tipos: ['bytes32'], args: [Z] }),
+      vendedorAesDatasetOwnerZ: await m
+        .leer({ de: 'owner', funcion: 'getDatasetOwner', tipos: ['bytes32'], args: [Z] })
+        .then((r) => {
+          const a = abi.rawDecode(['address'], r)[0];
+          if (typeof a === 'string') return (a.startsWith('0x') ? a : '0x' + a).toLowerCase();
+          return ethUtil.bufferToHex(a).toLowerCase();
+        }),
       totalDatasets: await leerUint('totalDatasets', { de: 'owner', funcion: 'getTotalDatasetsCount', tipos: [], args: [] }),
       // Roles
       vendedorAesVendedor: await leerUint('vendedorAesVendedor', { de: 'owner', funcion: 'checkDataOwnerStatus', tipos: ['address'], args: [DIRECCIONES.vendedorA.hex] }),

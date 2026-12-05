@@ -1,0 +1,232 @@
+openapi: 3.1.0
+info:
+  title: CypherDream Catalog Index API
+  version: 1.0.0
+  description: |
+    API del índice derivado del catálogo (S-02). La cadena es la fuente de
+    verdad; la API aplica eventos verificados, idempotentes y ordenados por
+    su marca on-chain. No es la API de compra ni de búsqueda (S-03/S-06).
+servers:
+  - url: http://127.0.0.1:3002/catalog-api
+paths:
+  /health:
+    get:
+      summary: Estado del servicio
+      responses:
+        "200":
+          description: Servicio operativo
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                  ok:
+                    type: boolean
+                    const: true
+  /events:
+    post:
+      summary: Aplicar un evento de catálogo
+      description: |
+        Verifica la firma EIP-191 del propietario y el recibo on-chain antes
+        de aplicar.         Idempotente por `idempotencyKey`; ordena por
+        `(blockNumber, logIndex)`, con `logIndex` global del bloque.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignedEvent"
+      responses:
+        "200":
+          description: Evento aplicado, duplicado o ignorado por orden
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [applied, duplicate, ignored]
+                properties:
+                  applied:
+                    type: boolean
+                  duplicate:
+                    type: boolean
+                  ignored:
+                    type: boolean
+        "400":
+          description: Cuerpo o campos inválidos
+        "401":
+          description: Firma inválida o no coincide con el owner
+        "422":
+          description: El evento no se corresponde con el recibo on-chain
+        "503":
+          description: RPC no disponible; el outbox debe reintentar
+  /datasets/{id}:
+    get:
+      summary: Leer el estado indexado de un dataset
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^0x[0-9a-fA-F]{64}$"
+      responses:
+        "200":
+          description: Dataset indexado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dataset"
+        "404":
+          description: Dataset no indexado
+components:
+  schemas:
+    Code:
+      type: object
+      required: [system, code, display]
+      properties:
+        system:
+          type: string
+        code:
+          type: string
+        display:
+          type: string
+    GenomicsMetadata:
+      type: object
+      required: [schemaVersion, type, format, sex]
+      properties:
+        schemaVersion:
+          type: string
+          const: "1.0"
+        type:
+          type: string
+          const: genomics
+        format:
+          type: string
+          enum: [BAM, CRAM, VCF]
+        sex:
+          $ref: "#/components/schemas/Code"
+        age:
+          type: integer
+          minimum: 0
+        country:
+          type: string
+    ImagingMetadata:
+      type: object
+      required: [schemaVersion, type, format, modality, anatomy]
+      properties:
+        schemaVersion:
+          type: string
+          const: "1.0"
+        type:
+          type: string
+          const: imaging
+        format:
+          type: string
+          const: DICOM
+        modality:
+          $ref: "#/components/schemas/Code"
+        anatomy:
+          $ref: "#/components/schemas/Code"
+        device:
+          type: object
+          required: [manufacturer]
+          properties:
+            manufacturer:
+              type: string
+              enum: [Shimadzu, "LG Biocare"]
+            type:
+              $ref: "#/components/schemas/Code"
+        resolution:
+          type: string
+    DatasetMetadata:
+      oneOf:
+        - $ref: "#/components/schemas/GenomicsMetadata"
+        - $ref: "#/components/schemas/ImagingMetadata"
+    CatalogEvent:
+      type: object
+      required:
+        - idempotencyKey
+        - type
+        - datasetId
+        - owner
+        - priceWei
+        - active
+        - metadataHash
+        - blockNumber
+        - transactionIndex
+        - logIndex
+        - txHash
+      properties:
+        idempotencyKey:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum: [PUBLISHED, REACTIVATED, PRICE_UPDATED, REMOVED]
+        datasetId:
+          type: string
+          pattern: "^0x[0-9a-fA-F]{64}$"
+        owner:
+          type: string
+          pattern: "^0x[0-9a-fA-F]{40}$"
+        priceWei:
+          type: string
+          pattern: "^[0-9]+$"
+        active:
+          type: boolean
+        metadata:
+          oneOf:
+            - $ref: "#/components/schemas/DatasetMetadata"
+            - type: "null"
+        metadataHash:
+          type: string
+          pattern: "^$|^0x[0-9a-fA-F]{64}$"
+        blockNumber:
+          type: integer
+          minimum: 0
+        transactionIndex:
+          type: integer
+          minimum: 0
+        logIndex:
+          type: integer
+          minimum: 0
+        txHash:
+          type: string
+          pattern: "^0x[0-9a-fA-F]{64}$"
+    SignedEvent:
+      type: object
+      required: [event, signature]
+      properties:
+        event:
+          $ref: "#/components/schemas/CatalogEvent"
+        signature:
+          type: string
+    Dataset:
+      type: object
+      required:
+        - id
+        - owner
+        - priceWei
+        - active
+        - metadata
+        - stateBlock
+        - stateLogIndex
+      properties:
+        id:
+          type: string
+        owner:
+          type: string
+        priceWei:
+          type: string
+        active:
+          type: boolean
+        metadata:
+          oneOf:
+            - $ref: "#/components/schemas/DatasetMetadata"
+            - type: object
+              additionalProperties: true
+        stateBlock:
+          type: integer
+        stateLogIndex:
+          type: integer

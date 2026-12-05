@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useSession } from "@/session";
 import { useRoles } from "@/hooks/useRoles";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -21,9 +22,19 @@ function ReadOnlyNotice({ message }: { message: string }) {
 
 function VendorView() {
   return (
-    <p className="mt-4 text-muted-foreground">
-      Vendor view: catalog operations arrive in Phase 3 (S-02).
-    </p>
+    <div className="mt-4 space-y-2 text-sm">
+      <p className="text-muted-foreground">
+        Manage the datasets owned by this account.
+      </p>
+      <div className="flex gap-3">
+        <Link className="underline" to="/vendor/publish">
+          Publish dataset
+        </Link>
+        <Link className="underline" to="/vendor/datasets">
+          My datasets
+        </Link>
+      </div>
+    </div>
   );
 }
 

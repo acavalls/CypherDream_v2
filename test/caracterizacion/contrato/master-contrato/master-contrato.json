@@ -15,7 +15,7 @@
       "paso": "despliegue del contrato (lo paga el owner)",
       "de": "owner",
       "ok": true,
-      "gasUsed": "3514892",
+      "gasUsed": "3747869",
       "timestamp": 1000
     },
     {
@@ -29,14 +29,14 @@
       "paso": "owner aprueba a vendedorA (por identidad, P13)",
       "de": "owner",
       "ok": true,
-      "gasUsed": "34405",
+      "gasUsed": "34416",
       "timestamp": 9001
     },
     {
       "paso": "vendedorA publica X a 2 ETH",
       "de": "vendedorA",
       "ok": true,
-      "gasUsed": "167306",
+      "gasUsed": "269658",
       "timestamp": 9010
     },
     {
@@ -64,35 +64,35 @@
       "paso": "comprador compra X pagando 2.05 (el cliente flota: RN-23)",
       "de": "comprador",
       "ok": true,
-      "gasUsed": "294847",
+      "gasUsed": "315526",
       "timestamp": 9030
     },
     {
       "paso": "comprador registra su clave pública",
       "de": "comprador",
       "ok": true,
-      "gasUsed": "70742",
+      "gasUsed": "70764",
       "timestamp": 9040
     },
     {
       "paso": "vendedorA entrega IV y clave cifradas",
       "de": "vendedorA",
       "ok": true,
-      "gasUsed": "112420",
+      "gasUsed": "112464",
       "timestamp": 9050
     },
     {
       "paso": "comprador autoriza el retiro (puerta 1)",
       "de": "comprador",
       "ok": true,
-      "gasUsed": "46526",
+      "gasUsed": "46460",
       "timestamp": 9060
     },
     {
       "paso": "vendedorA retira su 95 %",
       "de": "vendedorA",
       "ok": true,
-      "gasUsed": "73401",
+      "gasUsed": "63725",
       "timestamp": 9070
     },
     {
@@ -106,52 +106,52 @@
       "paso": "vendedorA publica Y a 1 ETH",
       "de": "vendedorA",
       "ok": true,
-      "gasUsed": "137306",
+      "gasUsed": "224658",
       "timestamp": 9100
     },
     {
       "paso": "comprador compra Y con 1 ETH exacto",
       "de": "comprador",
       "ok": true,
-      "gasUsed": "272269",
+      "gasUsed": "292948",
       "timestamp": 9110
     },
     {
       "paso": "comprador recupera Y (9110 + 432000, inclusivo, 100 %)",
       "de": "comprador",
       "ok": true,
-      "gasUsed": "56854",
+      "gasUsed": "59670",
       "timestamp": 441110
     },
     {
       "paso": "vendedorA publica Z a 1 ETH",
       "de": "vendedorA",
       "ok": true,
-      "gasUsed": "137306",
+      "gasUsed": "224658",
       "timestamp": 9500
     },
     {
-      "paso": "vendedorA retira Z del catálogo (sin historial)",
+      "paso": "vendedorA retira Z del catálogo (sin compras en curso)",
       "de": "vendedorA",
       "ok": true,
-      "gasUsed": "38916",
+      "gasUsed": "41504",
       "timestamp": 9510
     },
     {
-      "paso": "comprador compra Z retirado «gratis» (refund íntegro)",
+      "paso": "comprador intenta comprar Z retirado (revierte, P6/A-03)",
       "de": "comprador",
-      "ok": true,
-      "gasUsed": "264847",
+      "ok": false,
+      "gasUsed": "25814",
       "timestamp": 9520
     }
   ],
   "estadoFinal": {
     "saldos": {
-      "owner": "0x36372cf33e3bf38668",
+      "owner": "0x36372cf33e3beff84c",
       "admin": "0x056bc75e2d63100000",
-      "vendedorA": "0x058625861c544289ec",
+      "vendedorA": "0x058625861c543e6b30",
       "vendedorB": "0x056bc75e2d63100000",
-      "comprador": "0x055005f0c61438a5fb",
+      "comprador": "0x055005f0c6143b9f52",
       "tercero": "0x056bc75e2d630e0543",
       "contrato": "0x"
     },
@@ -159,6 +159,8 @@
       "precioX": "2000000000000000000",
       "precioY": "1000000000000000000",
       "precioZ": "0",
+      "activoZ": "0",
+      "vendedorAesDatasetOwnerZ": "0x5cbdd86a2fa8dc4bddd8a8f69dba48572eec07fb",
       "totalDatasets": "2",
       "vendedorAesVendedor": "1",
       "terceroEsVendedor": "0",
@@ -173,11 +175,10 @@
       "claveX": "aKk=",
       "esCompradorY": "0",
       "custodiaY": "0",
-      "esCompradorZ": "1",
+      "esCompradorZ": "0",
       "vendedorAesOwnerZ": "0",
       "listaComprador": [
-        "0xf1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1",
-        "0xf3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3"
+        "0xf1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1"
       ]
     }
   }

@@ -23,8 +23,9 @@ almacenamiento off-chain en IPFS:
 En la fase de modernización se añadió (sin tocar lo anterior): el contrato
 portado a Solidity 0.8 en `blockchain/` (candidato a sustituir al legado,
 decisión §3), el shell del cliente nuevo `client-v2/` (Vite+React 19+TS,
-decisión §7) y el entorno de demo `docker-compose.yml` (Postgres+Kubo+
-Cluster, decisiones §4 y §6). Ver `Estructura` más abajo.
+decisión §7), el entorno de demo `docker-compose.yml` (Postgres+Kubo+
+Cluster, decisiones §4 y §6) y, con S-02, el índice derivado del catálogo
+`catalog-api/` (`node:http` + PostgreSQL; A-06). Ver `Estructura` más abajo.
 
 ## Constitución (obligatoria antes de cualquier trabajo)
 
@@ -74,6 +75,9 @@ constitución.
 | Compilar contrato nuevo | `npm run compile` en `blockchain/` (Hardhat, Solidity 0.8) | blockchain/package.json:4-9 |
 | Desplegar contrato nuevo | `npm run deploy` en `blockchain/` (Hardhat Network local) | blockchain/scripts/deploy.ts; decisión §2 |
 | Shell del cliente nuevo | `npm run dev` en `client-v2/` (Vite) | client-v2/package.json: scripts |
+| Migrar índice del catálogo (S-02) | `npm run migrate` en `catalog-api/` (PostgreSQL) | catalog-api/package.json; specs/014-catalogo-publicacion-precio/plan.md |
+| Arrancar API del catálogo (S-02) | `npm start` en `catalog-api/` (127.0.0.1:3002) | catalog-api/src/server.js; specs/014-catalogo-publicacion-precio/plan.md |
+| Tests del catálogo (S-02) | `npm test` en `catalog-api/` (`node --test`; los de PostgreSQL se saltan si no hay base) | catalog-api/package.json |
 | Servidor HTTP legado | `npm start` (ejecuta `node ./server.js`) | package.json:11 |
 | Cliente legado | `npm start` dentro de `client/` (react-app-rewired) | client/package.json: scripts |
 | Compilar/desplegar/tests legados | `truffle compile` / `truffle migrate` / `truffle test` — TRUFFLE NO ESTÁ INSTALADO y queda descartado (decisión §2) | truffle.js:6-19; AGENTS.md v1 marcaba su presencia como SUPOSICIÓN: resuelto, no existe |
@@ -92,7 +96,8 @@ migrations/             1_initial_migration.js, 2_deploy_contracts.js — legado
 build/contracts/        artefactos compilados legacy (no editar)
 blockchain/             contrato portado a Solidity 0.8 (Hardhat); artifacts/ generados
 client/                 cliente legado: React 16 + IPFS + cifrado; node_modules presente
-client-v2/              shell del cliente nuevo: Vite + React 19 + TS + Vitest
+client-v2/              cliente nuevo: Vite + React 19 + TS + Vitest; UI de S-02 en src/components/catalog
+catalog-api/            índice derivado del catálogo (S-02): node:http + pg, migraciones y tests
 server.js               Express + ipfs-cluster-api (puerto 3001 por defecto) — legado
 docker-compose.yml      entorno de demo: Postgres 16 + Kubo + IPFS Cluster
 test/                   test/TestMarketplace.js (comentado, legado) y
