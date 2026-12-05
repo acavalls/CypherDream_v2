@@ -229,7 +229,7 @@ describe('c03-compra: RN-15 — el pago se liga al owner que diga el índice, si
       funcion: 'withdrawTransactionBalance',
       tipos: ['address', 'bytes32'],
       args: [DIRECCIONES.comprador.hex, X4],
-      timestamp: 8001,
+      timestamp: 432001,
     });
     // La llamada de vendedorA (sí es data owner del id) prospera pero su
     // transactionStatus propio está vacío: transfiere 0.

@@ -128,9 +128,12 @@ Sin violaciones que justificar (Complexity Tracking vacío).
 | `c05-retiro.test.js` retiros P/Q1/Q2/Q3/W | Re-basar a entrega + 432 000 | P1 |
 | `c05-retiro.test.js` puerta 1 / rechazo | Sin cambio semántico (solo comentarios a 5 días) | — |
 | `c06-recuperacion.test.js` R1, R3, R4, D | Re-basar fronteras y recuperaciones/retiros posteriores a +432 000; el instante exacto PROSPERA | P1/P11 |
-| `master-contrato/` | Escenario y master REGENERADOS (recuperación a +432 000); gas puede cambiar | P1/P11 |
+| `c03-compra.test.js` RN-15 (X4) | Rebasar el retiro del propietario real de 8001 a 432001 (custodia vacía en 0; antes el plazo de 300 lo dejaba pasar) | P1/P1b |
+| `c07-emergencia.test.js` lectura en pausa | `getWithdrawalPeriod` 300 → 432 000 (lectura viva) | P1/P1b |
+| `c04-entrega.test.js` | Solo comentario «5 días» | — |
+| `master-contrato/` | Escenario y master REGENERADOS (recuperación a +432 000, inclusiva); gas puede cambiar | P1/P11 |
 | `04-cuenta-atras.test.js` (14) | SIN CAMBIO (cliente legado) | — |
-| `c01` `getTime`, `07`, `08`, `c02-c04`, `c07` | SIN CAMBIO en sus áreas | — |
+| `c01` `getTime`, `07`, `08`, `c02`, resto de `c03`/`c04`/`c07` | SIN CAMBIO en sus áreas | — |
 
 La batería completa debe quedar **235/235** en verde (SC-001).
 

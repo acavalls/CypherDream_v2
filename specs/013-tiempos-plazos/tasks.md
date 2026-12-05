@@ -40,7 +40,7 @@ es independiente en ficheros.
 
 **Purpose**: confirmar la línea base del árbitro antes de tocar el contrato.
 
-- [ ] T002 Ejecutar `npm test` en la raíz y confirmar 235/235 en verde con
+- [X] T002 Ejecutar `npm test` en la raíz y confirmar 235/235 en verde con
   el contrato actual (línea base de la fase)
 
 **Checkpoint**: el árbitro está verde antes del primer cambio
@@ -58,30 +58,36 @@ scripts/deploy.ts --network localhost` en `blockchain/`; `getWithdrawalPeriod`
 devuelve 432 000; retirada/recuperación un segundo antes del plazo revierten
 y un segundo después prosperan.
 
+> **Ejecución real (2026-12-05)**: US1 y US2 se ejecutaron en un ÚNICO
+> commit citando P1/P11 (comparten líneas del contrato y el master). Además
+> se re-basó `c03-compra` (retiro del propietario real X4: 8001 → 432001) y
+> `c07-emergencia` (`getWithdrawalPeriod` 300 → 432 000) como consecuencia
+> mecánica del nuevo plazo.
+
 ### Implementation for User Story 1
 
-- [ ] T003 [US1] Cambiar `withdrawalWaitPeriod` a `5 days` en
+- [X] T003 [US1] Cambiar `withdrawalWaitPeriod` a `5 days` en
   `blockchain/contracts/Marketplace.sol:71` (comentario del portado
   actualizado a 5 días; P1/P1b)
-- [ ] T004 [US1] Re-basar `getWithdrawalPeriod` de 300 a 432 000 en
+- [X] T004 [US1] Re-basar `getWithdrawalPeriod` de 300 a 432 000 en
   `test/caracterizacion/contrato/c01-roles.test.js:96-99` (texto y assert;
   prefijo «CONGELA comportamiento DESTINO (P1/P1b)»)
-- [ ] T005 [US1] Re-basar `test/caracterizacion/contrato/c05-retiro.test.js`
+- [X] T005 [US1] Re-basar `test/caracterizacion/contrato/c05-retiro.test.js`
   al plazo de 432 000 manteniendo la frontera estricta: X (entrega 5800)
   a 437 799/437 800/437 801 (antes/igual revierten, después prospera);
   retiros de P/Q1/Q2/Q3/W a entrega + 432 000; comentarios de la puerta 1 y
   del rechazo actualizados a 5 días (P1/P1b)
-- [ ] T006 [US1] Re-basar `test/caracterizacion/contrato/c06-recuperacion.test.js`
+- [X] T006 [US1] Re-basar `test/caracterizacion/contrato/c06-recuperacion.test.js`
   al plazo de 432 000 manteniendo la frontera estricta: R1 (compra 7000) a
   438 999/439 000; R3 (7200) a 439 200/439 201; R4 (7300) a 439 301; D
   (entrega 7410) a 441 411; re-ordenar `ownerWithdrawal` y recompra
   posteriores; comentarios a 5 días (P1/P1b)
-- [ ] T007 [US1] Re-basar la rama de recuperación de
+- [X] T007 [US1] Re-basar la rama de recuperación de
   `test/caracterizacion/contrato/master-contrato/escenario.js` (hoy
   `9110 + 301`) a `9110 + 432 000 + 1` y regenerar
   `master-contrato/master-contrato.json` con `generar.js`, citando P1/P1b
   en el commit
-- [ ] T008 [US1] Verificar: `npm run compile` sin errores, despliegue local
+- [X] T008 [US1] Verificar: `npm run compile` sin errores, despliegue local
   con `getWithdrawalPeriod = 432000`, y `npm test` 235/235; commit citando
   P1/P1b
 
@@ -99,19 +105,19 @@ segundo exacto ya se permite.
 
 ### Implementation for User Story 2
 
-- [ ] T009 [US2] Cambiar `>` por `>=` en `withdrawTransactionBalance`
+- [X] T009 [US2] Cambiar `>` por `>=` en `withdrawTransactionBalance`
   (`blockchain/contracts/Marketplace.sol:352`) y en
   `recoverTransactionBalance` (`:373`) (P11)
-- [ ] T010 [US2] Actualizar `test/caracterizacion/contrato/c05-retiro.test.js`:
+- [X] T010 [US2] Actualizar `test/caracterizacion/contrato/c05-retiro.test.js`:
   el instante exacto 437 800 ahora PROSPERA y 437 799 revierte; re-titular
   los tests de frontera «CONGELA comportamiento DESTINO (P11)»
-- [ ] T011 [US2] Actualizar `test/caracterizacion/contrato/c06-recuperacion.test.js`:
+- [X] T011 [US2] Actualizar `test/caracterizacion/contrato/c06-recuperacion.test.js`:
   los instantes exactos (439 000 y 439 200) ahora PROSPERAN; 438 999/439 199
   revierten; re-titular «CONGELA comportamiento DESTINO (P11)»
-- [ ] T012 [US2] Ajustar `master-contrato/escenario.js` para cruzar el
+- [X] T012 [US2] Ajustar `master-contrato/escenario.js` para cruzar el
   límite inclusivo y regenerar `master-contrato/master-contrato.json` con
   P11 citada (el gas puede cambiar por el operador)
-- [ ] T013 [US2] Verificar `npm run compile` + despliegue local (frontera
+- [X] T013 [US2] Verificar `npm run compile` + despliegue local (frontera
   inclusiva) y `npm test` 235/235; commit citando P11
 
 **Checkpoint**: contrato con 5 días inclusivos y árbitro verde

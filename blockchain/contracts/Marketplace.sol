@@ -68,7 +68,7 @@ contract Marketplace is Ownable, Destructible, Pausable {
     mapping (address => mapping (bytes32 => bool)) private dataBuyer;
     mapping (address => string) private publicKeys;
     mapping (address => bool) private publicKeyStatus;
-    uint256 constant withdrawalWaitPeriod = 5 minutes;
+    uint256 constant withdrawalWaitPeriod = 5 days;
     uint256 fees;
 
     // Constructor definition.
@@ -349,7 +349,7 @@ contract Marketplace is Ownable, Destructible, Pausable {
     public {
         require( ( (allowWithdrawalbyDataPurchaser[buyer][id] == true &&
                  transactionBalanceWithdraw[msg.sender][id][buyer] == false) ||
-                 ( (block.timestamp > withdrawalCustodyOwner[msg.sender][id][buyer].time + withdrawalWaitPeriod) &&
+                 ( (block.timestamp >= withdrawalCustodyOwner[msg.sender][id][buyer].time + withdrawalWaitPeriod) &&
                  transactionBalanceWithdraw[msg.sender][id][buyer] == false) ) &&
                  rejected[buyer][id] == false );
 
@@ -370,7 +370,7 @@ contract Marketplace is Ownable, Destructible, Pausable {
     whenNotPaused
     public {
         require( (passwordSentbyDataOwner[msg.sender][id] == false) &&
-                 (block.timestamp > withdrawalCustodyBuyer[owner][id][msg.sender].time + withdrawalWaitPeriod) );
+                 (block.timestamp >= withdrawalCustodyBuyer[owner][id][msg.sender].time + withdrawalWaitPeriod) );
 
         // 1. MAKING THE RECOVERY TX:
         uint256 balances = transactionStatus[owner][id][msg.sender].balance;

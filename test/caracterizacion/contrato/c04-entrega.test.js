@@ -221,7 +221,7 @@ describe('c04-entrega: RN-27 — la autorización del comprador es opcional pero
 
   it('CONGELA comportamiento actual (RN-27): la autorización no abre la puerta al RETIRO por sí sola... la abre (puerta 1)', async function () {
     // Nota: congelamos el comportamiento REAL observado en c05: con
-    // autorización el vendedor retira sin esperar los 5 minutos.
+    // autorización el vendedor retira sin esperar los 5 días.
     const m = await base();
     const estado = await m.leer({
       de: 'owner',

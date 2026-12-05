@@ -93,10 +93,10 @@ describe('c01-roles: RN-03 — no existen administradores duplicados', function 
 });
 
 describe('c01-roles: constantes y tiempo del contrato', function () {
-  it('CONGELA comportamiento actual (RN-29/RN-34): getWithdrawalPeriod devuelve 300 (5 minutos)', async function () {
+  it('CONGELA comportamiento DESTINO (P1/P1b): getWithdrawalPeriod devuelve 432000 (5 días)', async function () {
     const m = await mundo();
     const r = await m.leer({ de: 'owner', funcion: 'getWithdrawalPeriod', tipos: [], args: [] });
-    assert.strictEqual(m.uint(r), '300');
+    assert.strictEqual(m.uint(r), '432000');
   });
 
   it('getTime devuelve el timestamp del bloque en el que se ejecuta (RN-45)', async function () {

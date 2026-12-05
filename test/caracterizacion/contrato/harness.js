@@ -17,7 +17,7 @@
  *  - CONTROL DEL TIEMPO: cada transacción corre en un bloque con
  *    timestamp explícito, que es lo que el contrato lee como `now`
  *    (Marketplace.sol:267, 290, 311). Así se congelan las fronteras
- *    reales de los 5 minutos con precisión de segundo.
+ *    reales de los 5 días con precisión de segundo.
  *
  * Parches de infraestructura del harness (no tocan código de
  * producción): levelup 1.x enruta batch() y el vaciado de checkpoints

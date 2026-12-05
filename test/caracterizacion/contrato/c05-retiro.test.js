@@ -2,11 +2,11 @@
  * Congelación ON-CHAIN: retiro del importe en custodia.
  *
  * Reglas: RN-10, RN-29, RN-30, RN-31, RN-32, RN-33. Anomalía A-10
- * (los wei bloqueados). Evidencia: Marketplace.sol:284-304
- * (withdrawTransactionBalance: puerta 1 y puerta 2 con `>` ESTRICTO,
- * split 95/5 con división entera, guard de rechazo), 216-230
+ * (los wei bloqueados). Evidencia: blockchain/contracts/Marketplace.sol:346-366
+ * (withdrawTransactionBalance: puerta 1 y puerta 2 con `>=` INCLUSIVO,
+ * split 95/5 con división entera, guard de rechazo), 223-230
  * (ownerWithdrawal transfiere la variable `fees`, SIN getter público),
- * 296 (fees += feeValue), 227-228.
+ * 294 (fees += feeValue), 225-230.
  *
  * Método: ejecución del bytecode real en la EVM ya instalada con
  * timestamps de bloque controlados al segundo (2026-12-01). Las fees
@@ -25,7 +25,8 @@ function mundo() {
   return mundoPromesa;
 }
 
-const X = '0x' + 'c1'.repeat(32); // puerta 2: frontera real de 5 min
+const X = '0x' + 'c1'.repeat(32); // puerta 2: frontera de 5 días (inclusiva)
+const F = '0x' + 'c9'.repeat(32); // puerta 2: un segundo después del vencimiento (precio 0)
 const Y = '0x' + 'c2'.repeat(32); // puerta 1: autorización inmediata
 const Z = '0x' + 'c3'.repeat(32); // rechazo: ninguna puerta
 const P = '0x' + 'c4'.repeat(32); // 99 wei (A-10)
@@ -42,7 +43,7 @@ async function preparar() {
   const precios = [
     [X, WEI.dosETH], [Y, WEI.dosETH], [Z, WEI.dosETH],
     [P, WEI.noventaYNueve], [Q1, WEI.diecinueve], [Q2, WEI.veinte], [Q3, WEI.veintiuno],
-    [W, WEI.dosETH],
+    [W, WEI.dosETH], [F, 0],
   ];
   for (const [id, precio] of precios) {
     const r = await m.llamar({ de: 'vendedorA', funcion: 'registerDataset', tipos: ['bytes32', 'uint256'], args: [id, precio] });
@@ -58,6 +59,7 @@ async function preparar() {
     [Q2, 5500, WEI.veinte],
     [Q3, 5600, WEI.veintiuno],
     [W, 5700, WEI.dosETH],
+    [F, 5900, 0],
   ];
   for (const [id, t, valor] of compras) {
     const r = await m.llamar({
@@ -71,7 +73,7 @@ async function preparar() {
     assert.strictEqual(r.ok, true, 'preparación: compra ' + id.slice(0, 8));
   }
 
-  const entregas = [[X, 5800], [Y, 5810], [Z, 5820], [P, 5830], [Q1, 5840], [Q2, 5850], [Q3, 5860], [W, 5870]];
+  const entregas = [[X, 5800], [Y, 5810], [Z, 5820], [P, 5830], [Q1, 5840], [Q2, 5850], [Q3, 5860], [W, 5870], [F, 5910]];
   for (const [id, t] of entregas) {
     const r = await m.llamar({
       de: 'vendedorA',
@@ -110,38 +112,32 @@ async function retirar(m, id, timestamp) {
   };
 }
 
-describe('c05-retiro: RN-29 puerta 2 — la frontera REAL de los 5 minutos es estricta (>)', function () {
-  it('CONGELA comportamiento actual (RN-29/RN-47): retirar 1 segundo antes (6099 = entrega 5800 + 299) revierte', async function () {
+describe('c05-retiro: RN-29 puerta 2 — la frontera de 5 días es INCLUSIVA (>=)', function () {
+  it('CONGELA comportamiento DESTINO (P1/P11): retirar 1 segundo antes (437799 = entrega 5800 + 431999) revierte', async function () {
     const m = await base();
     const r = await m.llamar({
       de: 'vendedorA',
       funcion: 'withdrawTransactionBalance',
       tipos: ['address', 'bytes32'],
       args: [DIRECCIONES.comprador.hex, X],
-      timestamp: 6099,
+      timestamp: 437799,
     });
     assert.strictEqual(r.ok, false);
   });
 
-  it('CONGELA comportamiento actual (RN-29/RN-47): en el segundo EXACTO (6100 = 5800 + 300) AÚN revierte (comparación estricta)', async function () {
+  it('CONGELA comportamiento DESTINO (P1/P11): en el segundo EXACTO (437800 = 5800 + 432000) PROSPERA y paga el 95 % (1.9 ETH)', async function () {
     const m = await base();
-    const r = await m.llamar({
-      de: 'vendedorA',
-      funcion: 'withdrawTransactionBalance',
-      tipos: ['address', 'bytes32'],
-      args: [DIRECCIONES.comprador.hex, X],
-      timestamp: 6100,
-    });
-    assert.strictEqual(r.ok, false, 'Marketplace.sol:290 usa now > time + periodo: en el segundo exacto aún revierte');
-  });
-
-  it('CONGELA comportamiento actual (RN-29/RN-47): 1 segundo después (6101) prospera y paga el 95 % (1.9 ETH)', async function () {
-    const m = await base();
-    const { r, deltaVendedor, deltaContrato } = await retirar(m, X, 6101);
-    assert.strictEqual(r.ok, true);
+    const { r, deltaVendedor, deltaContrato } = await retirar(m, X, 437800);
+    assert.strictEqual(r.ok, true, 'Marketplace.sol:352 usa now >= time + periodo: inclusivo');
     assert.strictEqual(deltaVendedor, BigInt('1900000000000000000'));
     // El contrato saca de su balance el importe íntegro transferido:
     assert.strictEqual(deltaContrato, BigInt('1900000000000000000'));
+  });
+
+  it('CONGELA comportamiento DESTINO (P1/P11): 1 segundo después del vencimiento también prospera (F, entrega 5910 + 432001)', async function () {
+    const m = await base();
+    const { r } = await retirar(m, F, 437911);
+    assert.strictEqual(r.ok, true);
   });
 
   it('CONGELA comportamiento actual (RN-32): tras el retiro la deal queda cerrada: reintento revierte y la custodia queda a 0', async function () {
@@ -158,7 +154,7 @@ describe('c05-retiro: RN-29 puerta 2 — la frontera REAL de los 5 minutos es es
       funcion: 'withdrawTransactionBalance',
       tipos: ['address', 'bytes32'],
       args: [DIRECCIONES.comprador.hex, X],
-      timestamp: 6200,
+      timestamp: 437802,
     });
     assert.strictEqual(r.ok, false);
     const bal = await m.leer({
@@ -172,11 +168,11 @@ describe('c05-retiro: RN-29 puerta 2 — la frontera REAL de los 5 minutos es es
 });
 
 describe('c05-retiro: RN-29 puerta 1 — con autorización del comprador, sin espera', function () {
-  it('CONGELA comportamiento actual (RN-29): con la puerta 1 abierta el vendedor retira SIN esperar los 5 minutos', async function () {
+  it('CONGELA comportamiento actual (RN-29): con la puerta 1 abierta el vendedor retira SIN esperar los 5 días', async function () {
     const m = await base();
     await m.llamar({ de: 'comprador', funcion: 'allowWithdrawal', tipos: ['bytes32'], args: [Y], timestamp: 6300 });
     const { r, deltaVendedor } = await retirar(m, Y, 6301);
-    assert.strictEqual(r.ok, true, '6301 < 5810 + 300: solo la puerta 1 puede permitirlo');
+    assert.strictEqual(r.ok, true, '6301 < 5810 + 432000: solo la puerta 1 puede permitirlo');
     assert.strictEqual(deltaVendedor, BigInt('1900000000000000000'));
   });
 });
@@ -193,7 +189,7 @@ describe('c05-retiro: RN-29/RN-37 — con la deal rechazada no se retira nunca',
       funcion: 'withdrawTransactionBalance',
       tipos: ['address', 'bytes32'],
       args: [DIRECCIONES.comprador.hex, Z],
-      timestamp: 9999,
+      timestamp: 440000,
     });
     assert.strictEqual(r2.ok, false);
     const bal = await m.leer({
@@ -209,7 +205,7 @@ describe('c05-retiro: RN-29/RN-37 — con la deal rechazada no se retira nunca',
 describe('c05-retiro: RN-30/A-10 — el reparto 95/5 con división entera y los wei bloqueados', function () {
   it('CONGELA comportamiento actual (RN-30/A-10): precio 99 wei: al vendedor 94, al contrato quedan 5 (4 de fees + 1 sin dueño)', async function () {
     const m = await base();
-    const { r, deltaVendedor, deltaContrato } = await retirar(m, P, 6500);
+    const { r, deltaVendedor, deltaContrato } = await retirar(m, P, 437831);
     assert.strictEqual(r.ok, true);
     assert.strictEqual(deltaVendedor, BigInt('94'));
     // 99 - 94 = 5 wei siguen en el contrato: 4 contabilizados como fees,
@@ -219,7 +215,7 @@ describe('c05-retiro: RN-30/A-10 — el reparto 95/5 con división entera y los 
 
   it('CONGELA comportamiento actual (RN-30, justo debajo): precio 19 wei: 18 al vendedor, 0 fees, 1 wei huérfano', async function () {
     const m = await base();
-    const { r, deltaVendedor, deltaContrato } = await retirar(m, Q1, 6510);
+    const { r, deltaVendedor, deltaContrato } = await retirar(m, Q1, 437841);
     assert.strictEqual(r.ok, true);
     assert.strictEqual(deltaVendedor, BigInt('18'));
     assert.strictEqual(deltaContrato, BigInt('18'));
@@ -227,7 +223,7 @@ describe('c05-retiro: RN-30/A-10 — el reparto 95/5 con división entera y los 
 
   it('CONGELA comportamiento actual (RN-30, frontera exacta): precio 20 wei: 19 al vendedor, 1 fee, 0 huérfanos', async function () {
     const m = await base();
-    const { r, deltaVendedor, deltaContrato } = await retirar(m, Q2, 6520);
+    const { r, deltaVendedor, deltaContrato } = await retirar(m, Q2, 437851);
     assert.strictEqual(r.ok, true);
     assert.strictEqual(deltaVendedor, BigInt('19'));
     assert.strictEqual(deltaContrato, BigInt('19'));
@@ -235,7 +231,7 @@ describe('c05-retiro: RN-30/A-10 — el reparto 95/5 con división entera y los 
 
   it('CONGELA comportamiento actual (RN-30, justo encima): precio 21 wei: 19 al vendedor, 1 fee, 1 wei huérfano', async function () {
     const m = await base();
-    const { r, deltaVendedor, deltaContrato } = await retirar(m, Q3, 6530);
+    const { r, deltaVendedor, deltaContrato } = await retirar(m, Q3, 437861);
     assert.strictEqual(r.ok, true);
     assert.strictEqual(deltaVendedor, BigInt('19'));
     assert.strictEqual(deltaContrato, BigInt('19'));
@@ -247,7 +243,7 @@ describe('c05-retiro: RN-10 — el retiro paga sobre el precio de compra, no el 
     const m = await base();
     const r1 = await m.llamar({ de: 'vendedorA', funcion: 'updateDatasetPrice', tipos: ['bytes32', 'uint256'], args: [W, '5000000000000000000'] });
     assert.strictEqual(r1.ok, true);
-    const { r, deltaVendedor } = await retirar(m, W, 6600);
+    const { r, deltaVendedor } = await retirar(m, W, 437871);
     assert.strictEqual(r.ok, true);
     assert.strictEqual(deltaVendedor, BigInt('1900000000000000000'));
   });
@@ -261,7 +257,7 @@ describe('c05-retiro: RN-33 — cobro de fees por el propietario y wei huérfano
     const feesEsperadas = BigInt(3 * 100000000000000000) + 6n;
     const antesOwner = await m.saldo('owner');
     const antesContrato = await m.saldoContrato();
-    const r = await m.llamar({ de: 'owner', funcion: 'ownerWithdrawal', tipos: [], args: [], timestamp: 6700 });
+    const r = await m.llamar({ de: 'owner', funcion: 'ownerWithdrawal', tipos: [], args: [], timestamp: 438000 });
     assert.strictEqual(r.ok, true);
     const despuesOwner = await m.saldo('owner');
     const despuesContrato = await m.saldoContrato();
@@ -281,7 +277,7 @@ describe('c05-retiro: RN-33 — cobro de fees por el propietario y wei huérfano
   it('CONGELA comportamiento actual (RN-33): repetir ownerWithdrawal transfiere 0 y NO revierte', async function () {
     const m = await base();
     const antesOwner = await m.saldo('owner');
-    const r = await m.llamar({ de: 'owner', funcion: 'ownerWithdrawal', tipos: [], args: [], timestamp: 6701 });
+    const r = await m.llamar({ de: 'owner', funcion: 'ownerWithdrawal', tipos: [], args: [], timestamp: 438001 });
     assert.strictEqual(r.ok, true);
     const despuesOwner = await m.saldo('owner');
     assert.strictEqual(BigInt(despuesOwner), BigInt(antesOwner) - BigInt(r.gasUsed.toString()));
