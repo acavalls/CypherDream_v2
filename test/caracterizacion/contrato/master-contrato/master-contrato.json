@@ -1,6 +1,6 @@
 {
   "descripcion": "Golden master ON-CHAIN del contrato Marketplace.sol (bytecode real en EVM in-process)",
-  "fechaCongelacion": "2026-12-03",
+  "fechaCongelacion": "2026-12-05",
   "cuentas": {
     "owner": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
     "admin": "0x1563915e194d8cfba1943570603f7606a3115508",
@@ -15,7 +15,7 @@
       "paso": "despliegue del contrato (lo paga el owner)",
       "de": "owner",
       "ok": true,
-      "gasUsed": "3513672",
+      "gasUsed": "3514892",
       "timestamp": 1000
     },
     {
@@ -117,11 +117,11 @@
       "timestamp": 9110
     },
     {
-      "paso": "comprador recupera Y (9110 + 301, 100 %)",
+      "paso": "comprador recupera Y (9110 + 432000, inclusivo, 100 %)",
       "de": "comprador",
       "ok": true,
-      "gasUsed": "56853",
-      "timestamp": 9411
+      "gasUsed": "56854",
+      "timestamp": 441110
     },
     {
       "paso": "vendedorA publica Z a 1 ETH",
@@ -147,11 +147,11 @@
   ],
   "estadoFinal": {
     "saldos": {
-      "owner": "0x36372cf33e3bf38b2c",
+      "owner": "0x36372cf33e3bf38668",
       "admin": "0x056bc75e2d63100000",
       "vendedorA": "0x058625861c544289ec",
       "vendedorB": "0x056bc75e2d63100000",
-      "comprador": "0x055005f0c61438a5fc",
+      "comprador": "0x055005f0c61438a5fb",
       "tercero": "0x056bc75e2d630e0543",
       "contrato": "0x"
     },

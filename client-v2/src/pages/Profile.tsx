@@ -1,7 +1,9 @@
 import { useSession } from "@/session";
 import { useRoles } from "@/hooks/useRoles";
 import { usePermissions } from "@/hooks/usePermissions";
+import { useChainClock } from "@/hooks/useChainClock";
 import AdminPanel from "@/components/admin/AdminPanel";
+import WithdrawalCountdown from "@/components/timing/WithdrawalCountdown";
 import { Button } from "@/components/ui/button";
 
 // Profile with a SINGLE view per role (FR-011): with P24 the double
@@ -54,6 +56,27 @@ function BuyerView() {
   );
 }
 
+// S-08 (spec 013): preview of the 5-day custody countdown. The deal
+// views that will feed real checkpoints arrive in S-03/S-05.
+function CountdownPreview() {
+  const clock = useChainClock();
+  return (
+    <div className="mt-6 rounded-lg border p-4">
+      <h2 className="text-sm font-semibold">Custody countdown</h2>
+      <p className="mt-1 text-xs text-muted-foreground">
+        5-day period (preview; deal views arrive in S-03/S-05).
+      </p>
+      <div className="mt-3">
+        {clock.chainTime === undefined ? (
+          <p className="text-sm text-muted-foreground">Loading…</p>
+        ) : (
+          <WithdrawalCountdown checkpoint={clock.chainTime} />
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function Profile() {
   const session = useSession();
   const roles = useRoles();
@@ -94,6 +117,8 @@ export default function Profile() {
           <BuyerView />
         )
       ) : null}
+
+      {session.state === "connected" ? <CountdownPreview /> : null}
     </main>
   );
 }

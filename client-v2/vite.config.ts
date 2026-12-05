@@ -8,6 +8,11 @@ const raiz = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   plugins: [react()],
+  server: {
+    headers: {
+      "Cache-Control": "no-store",
+    },
+  },
   resolve: {
     alias: {
       "@": path.resolve(raiz, "./src"),

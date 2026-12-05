@@ -10,7 +10,8 @@
  * Ramas congeladas:
  *  - Flujo feliz completo: publicar -> comprar (2.05) -> registrar clave
  *    -> entregar -> autorizar -> retirar (95/5) -> cobro de fees.
- *  - Recuperación: comprar y recuperar el 100 % tras los 5 minutos.
+ *  - Recuperación: comprar y recuperar el 100 % tras los 5 días (frontera
+ *    inclusiva, P11).
  *  - Deal fantasma (RN-12/A-03): dataset retirado, comprado «gratis».
  *  - Solicitud duplicada (P13, Fase 1 spec 012): la repetición REVIERE;
  *    no hay zombis ni apilado (comportamiento DESTINO autorizado por
@@ -106,9 +107,9 @@ async function ejecutarEscenario() {
     de: 'comprador', funcion: 'purchaseDataset', tipos: ['bytes32', 'address'],
     args: [Y, DIRECCIONES.vendedorA.hex], valorWei: WEI.unETH, timestamp: 9110,
   });
-  await paso('comprador recupera Y (9110 + 301, 100 %)', {
+  await paso('comprador recupera Y (9110 + 432000, inclusivo, 100 %)', {
     de: 'comprador', funcion: 'recoverTransactionBalance', tipos: ['address', 'bytes32'],
-    args: [DIRECCIONES.vendedorA.hex, Y], timestamp: 9411,
+    args: [DIRECCIONES.vendedorA.hex, Y], timestamp: 441110,
   });
 
   // ---- Rama de deal fantasma (RN-12/A-03) --------------------------------
@@ -193,7 +194,7 @@ async function ejecutarEscenario() {
 
   return {
     descripcion: 'Golden master ON-CHAIN del contrato Marketplace.sol (bytecode real en EVM in-process)',
-    fechaCongelacion: '2026-12-03',
+    fechaCongelacion: '2026-12-05',
     cuentas: {
       owner: DIRECCIONES.owner.hex,
       admin: DIRECCIONES.admin.hex,

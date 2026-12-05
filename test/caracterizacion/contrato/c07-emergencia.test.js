@@ -97,7 +97,7 @@ describe('c07-emergencia: RN-50 — la pausa congela las mutaciones pero no las 
   it('CONGELA comportamiento actual (RN-50): en pausa, las LECTURAS siguen vivas', async function () {
     const m = await base();
     const r1 = await m.leer({ de: 'owner', funcion: 'getWithdrawalPeriod', tipos: [], args: [] });
-    assert.strictEqual(m.uint(r1), '300');
+    assert.strictEqual(m.uint(r1), '432000');
     const r2 = await m.leer({ de: 'owner', funcion: 'checkAdminStatus', tipos: ['address'], args: [DIRECCIONES.owner.hex] });
     assert.strictEqual(m.uint(r2), '1');
     const r3 = await m.leer({ de: 'owner', funcion: 'getDatasetPrice', tipos: ['bytes32'], args: [X] });
