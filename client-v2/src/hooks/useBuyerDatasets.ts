@@ -13,6 +13,8 @@ export interface BuyerDataset {
   priceWei: string;
   active: boolean;
   checkpoint: bigint;
+  delivered: boolean;
+  authorized: boolean;
 }
 
 export function useBuyerDatasets(account: string | null) {
@@ -30,17 +32,22 @@ export function useBuyerDatasets(account: string | null) {
       return Promise.all(
         ids.map(async (id) => {
           const owner = String(await contract.getDatasetOwner(id));
-          const [price, active, checkpoint] = await Promise.all([
-            contract.getDatasetPrice(id),
-            contract.isDatasetActive(id),
-            contract.getWithdrawalCheckpointStartBuyer(id, account, owner),
-          ]);
+          const [price, active, checkpoint, delivered, authorized] =
+            await Promise.all([
+              contract.getDatasetPrice(id),
+              contract.isDatasetActive(id),
+              contract.getWithdrawalCheckpointStartBuyer(id, account, owner),
+              contract.getPasswordUploadStatus(account, id),
+              contract.getWithdrawalStatus(account, id),
+            ]);
           return {
             id: id.toLowerCase(),
             owner,
             priceWei: String(price),
             active: Boolean(active),
             checkpoint: BigInt(checkpoint),
+            delivered: Boolean(delivered),
+            authorized: Boolean(authorized),
           } satisfies BuyerDataset;
         })
       );
