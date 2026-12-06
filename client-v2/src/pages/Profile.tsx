@@ -6,7 +6,10 @@ import { useChainClock } from "@/hooks/useChainClock";
 import AdminPanel from "@/components/admin/AdminPanel";
 import WithdrawalCountdown from "@/components/timing/WithdrawalCountdown";
 import BuyerDatasetList from "@/components/catalog/BuyerDatasetList";
+import SellerSalesList from "@/components/catalog/SellerSalesList";
+import OwnerFeesPanel from "@/components/catalog/OwnerFeesPanel";
 import { useBuyerDatasets } from "@/hooks/useBuyerDatasets";
+import { useSellerSales } from "@/hooks/useSellerSales";
 import { Button } from "@/components/ui/button";
 
 // Profile with a SINGLE view per role (FR-011): with P24 the double
@@ -23,10 +26,12 @@ function ReadOnlyNotice({ message }: { message: string }) {
 }
 
 function VendorView() {
+  const session = useSession();
+  const sales = useSellerSales(session.account);
   return (
     <div className="mt-4 space-y-2 text-sm">
       <p className="text-muted-foreground">
-        Manage the datasets owned by this account.
+        Manage the datasets owned by this account and collect its sales.
       </p>
       <div className="flex gap-3">
         <Link className="underline" to="/vendor/publish">
@@ -36,6 +41,12 @@ function VendorView() {
           My datasets
         </Link>
       </div>
+      <h2 className="pt-4 text-sm font-semibold">Sales</h2>
+      <SellerSalesList
+        sales={sales.sales}
+        loading={sales.loading}
+        error={sales.error}
+      />
     </div>
   );
 }
@@ -129,8 +140,9 @@ export default function Profile() {
 
       {session.state === "connected" && roles.data ? (
         roles.data.role === "admin" ? (
-          <div className="mt-6">
+          <div className="mt-6 space-y-6">
             <AdminPanel />
+            <OwnerFeesPanel canWithdraw={roles.data.owner} />
           </div>
         ) : roles.data.role === "vendor" ? (
           <VendorView />

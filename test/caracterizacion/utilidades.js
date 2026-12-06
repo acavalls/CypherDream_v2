@@ -260,17 +260,16 @@ function numeroDePartes(bytes) {
 
 // ---------------------------------------------------------------------
 // 6. Reparto 95/5 del retiro (RN-30, A-10)
-//    Marketplace.sol:295-296:
+//    Marketplace.sol:383-384 (DESTINO S-04, decisión A-10):
 //      uint rest = balances * 95 / 100;
-//      uint feeValue = balances * 5 / 100;
-//    Replicado con BigInt para reproducir la división entera sin signo
-//    de Solidity. El test on-chain (truffle) queda fuera de esta red:
-//    truffle no está disponible (ver run.js).
+//      uint feeValue = balances - rest;
+//    Un solo truncado: la comisión absorbe el redondeo y no quedan wei
+//    huérfanos. Replicado con BigInt (división entera sin signo).
 // ---------------------------------------------------------------------
 function reparto95y5(balanceWei) {
   const b = BigInt(balanceWei);
   const rest = (b * 95n) / 100n;
-  const fee = (b * 5n) / 100n;
+  const fee = b - rest;
   return {
     vendedor: rest.toString(),
     comision: fee.toString(),

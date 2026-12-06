@@ -75,3 +75,7 @@ continuar.
 - 2026-12-01 — Creación inicial (fase de protección, constitución v1.0.0).
   Congela el comportamiento actual tal cual, incluidas las anomalías
   A-10, A-16, A-20, A-23, A-42 y A-43.
+- 2026-12-06 — Regenerado por la decisión A-10 (S-04, módulo
+  `016-cobro-comisiones-cierre`): reparto 95/5 con un solo truncado; la
+  comisión absorbe el redondeo y `bloqueado` pasa a 0 en los 6 casos
+  afectados. Solo cambian los campos de `reparto95y5`.

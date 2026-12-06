@@ -9,6 +9,14 @@ describe("parseEthToWei", () => {
     expect(parseEthToWei("0.07")).toBe(70_000_000_000_000_000n);
   });
 
+  it("converts 8.2 ETH exactly (A-23)", () => {
+    expect(parseEthToWei("8.2")).toBe(8_200_000_000_000_000_000n);
+  });
+
+  it("converts 2.05 ETH exactly (A-23)", () => {
+    expect(parseEthToWei("2.05")).toBe(2_050_000_000_000_000_000n);
+  });
+
   it("accepts zero as a valid price (P9)", () => {
     expect(parseEthToWei("0")).toBe(0n);
     expect(parseEthToWei("0.0")).toBe(0n);
@@ -55,6 +63,9 @@ describe("formatWeiToEth", () => {
     expect(formatWeiToEth(1n)).toBe("0.000000000000000001");
     expect(formatWeiToEth(1_000_000_000_000_000_001n)).toBe(
       "1.000000000000000001"
+    );
+    expect(formatWeiToEth(2_049_999_999_999_999_700n)).toBe(
+      "2.0499999999999997"
     );
   });
 });

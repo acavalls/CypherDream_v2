@@ -1,6 +1,6 @@
 {
   "descripcion": "Golden master ON-CHAIN del contrato Marketplace.sol (bytecode real en EVM in-process)",
-  "fechaCongelacion": "2026-12-05",
+  "fechaCongelacion": "2026-12-06",
   "cuentas": {
     "owner": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
     "admin": "0x1563915e194d8cfba1943570603f7606a3115508",
@@ -15,14 +15,14 @@
       "paso": "despliegue del contrato (lo paga el owner)",
       "de": "owner",
       "ok": true,
-      "gasUsed": "3762153",
+      "gasUsed": "3758673",
       "timestamp": 1000
     },
     {
       "paso": "vendedorA solicita condición de vendedor",
       "de": "vendedorA",
       "ok": true,
-      "gasUsed": "84469",
+      "gasUsed": "84536",
       "timestamp": 9000
     },
     {
@@ -36,28 +36,28 @@
       "paso": "vendedorA publica X a 2 ETH",
       "de": "vendedorA",
       "ok": true,
-      "gasUsed": "269658",
+      "gasUsed": "269636",
       "timestamp": 9010
     },
     {
       "paso": "tercero pide ser vendedor (única, P13)",
       "de": "tercero",
       "ok": true,
-      "gasUsed": "84469",
+      "gasUsed": "84536",
       "timestamp": 9020
     },
     {
       "paso": "tercero pide ser vendedor OTRA VEZ (revierte: P13 sin duplicados)",
       "de": "tercero",
       "ok": false,
-      "gasUsed": "22628",
+      "gasUsed": "22695",
       "timestamp": 9021
     },
     {
       "paso": "tercero pide ser vendedor UNA VEZ MÁS (revierte: P13 sin duplicados)",
       "de": "tercero",
       "ok": false,
-      "gasUsed": "22628",
+      "gasUsed": "22695",
       "timestamp": 9022
     },
     {
@@ -92,7 +92,7 @@
       "paso": "vendedorA retira su 95 %",
       "de": "vendedorA",
       "ok": true,
-      "gasUsed": "63725",
+      "gasUsed": "58349",
       "timestamp": 9070
     },
     {
@@ -106,7 +106,7 @@
       "paso": "vendedorA publica Y a 1 ETH",
       "de": "vendedorA",
       "ok": true,
-      "gasUsed": "224658",
+      "gasUsed": "224636",
       "timestamp": 9100
     },
     {
@@ -120,14 +120,14 @@
       "paso": "comprador recupera Y (9110 + 432000, inclusivo, 100 %)",
       "de": "comprador",
       "ok": true,
-      "gasUsed": "59670",
+      "gasUsed": "59659",
       "timestamp": 441110
     },
     {
       "paso": "vendedorA publica Z a 1 ETH",
       "de": "vendedorA",
       "ok": true,
-      "gasUsed": "224658",
+      "gasUsed": "224636",
       "timestamp": 9500
     },
     {
@@ -147,12 +147,12 @@
   ],
   "estadoFinal": {
     "saldos": {
-      "owner": "0x36372cf33e3befc080",
+      "owner": "0x36372cf33e3befce18",
       "admin": "0x056bc75e2d63100000",
-      "vendedorA": "0x058625861c543e6b30",
+      "vendedorA": "0x058625861c543e802f",
       "vendedorB": "0x056bc75e2d63100000",
-      "comprador": "0x055005f0c6143b9c3e",
-      "tercero": "0x056bc75e2d630e0543",
+      "comprador": "0x055005f0c6143b9c49",
+      "tercero": "0x056bc75e2d630e047a",
       "contrato": "0x"
     },
     "estados": {

@@ -33,3 +33,4 @@
 | 2026-12-05 | 014-catalogo-publicacion-precio | UI manual T1-T9 (MetaMask, nodo 8546 y API 3002) | ok; A-51 (badge `Failed` del outbox) |
 | 2026-12-05 | 015-compra-custodia-pago | On-chain 13/13 (Hardhat 8547) + API 5/5 (PostgreSQL 16) | on-chain/API ok |
 | 2026-12-06 | 015-compra-custodia-pago | UI manual T1-T7 (MetaMask, nodo 8546 y API 3002) | ok (T6/T7 verificados on-chain) |
+| 2026-12-06 | 016-cobro-comisiones-cierre | On-chain 48/48 (Hardhat 8547): A-10, A-44, A-45, dos puertas, cierre, fees y recuperación | ok |
