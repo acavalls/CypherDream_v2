@@ -326,6 +326,40 @@ describe("S-04 cobro, comisiones y cierre (A-10/A-44/A-45)", function () {
     );
   });
 
+  it("T5/S-04: una deal rechazada no se puede cobrar y conserva su custodia", async function () {
+    const id = ethers.id("rejected-no-collect");
+    const price = ethers.parseEther("2");
+    const deliveredAt = await openDeal(id, price);
+
+    await (await marketplace.connect(buyer).rejectPassword(id)).wait();
+    assert.equal(
+      await marketplace.getPasswordUploadStatus(buyer.address, id),
+      false
+    );
+
+    const feesBefore = await marketplace.getFees();
+    await setNext(deliveredAt + PERIOD);
+    await expectRevert(
+      marketplace
+        .connect(vendor)
+        .withdrawTransactionBalance(buyer.address, id)
+    );
+
+    assert.equal(await marketplace.getFees(), feesBefore);
+    assert.equal(
+      await marketplace.getTransactionBalance(id, buyer.address, vendor.address),
+      price
+    );
+    assert.equal(
+      await marketplace.getTransactionWithdrawStatus(
+        id,
+        buyer.address,
+        vendor.address
+      ),
+      false
+    );
+  });
+
   it("RN-31: la recuperación del comprador devuelve el 100 % y no genera fees", async function () {
     const id = ethers.id("recover-full");
     const price = ethers.parseEther("2");

@@ -179,6 +179,8 @@ la marca del comprador; autorización idempotente preservada (A-45/A-46).
 - No se implementan entrega/rechazo/recuperación (S-05) ni búsqueda (S-06).
 - No se añaden dependencias; no se toca `client/` legado.
 - Verificación automática y on-chain completada (2026-12-06): árbitro
-  235/235, Hardhat 24/24, Vitest 168/168, `tsc -b` limpio, on-chain 48/48.
-  Queda pendiente la validación manual de UI T1-T6 por el usuario
+  235/235, Hardhat 25/25, Vitest 171/171, `tsc -b` limpio, on-chain 48/48.
+- Validación manual de UI T1-T6 ejecutada y registrada (2026-12-06, usuario);
+  cobros, comisiones, cierre, rechazo e importes exactos verificados además
+  on-chain por el agente
   (`validacion_manual/016-cobro-comisiones-cierre/pruebas-ui.md` §7).

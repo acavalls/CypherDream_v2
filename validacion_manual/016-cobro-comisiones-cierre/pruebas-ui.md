@@ -67,10 +67,14 @@ ETH, imprimiendo sus identificadores:
 - **A** entregada y autorizada por #3 → puerta 1 (T1).
 - **B** entregada y sin autorizar → puerta 2 en espera (T2).
 - **C** entregada y rechazada por #3 → no cobrable (T5).
-- **D** comprada y sin entregar → pendiente de entrega (T4).
+- **D** comprada y sin entregar → estado *Awaiting delivery*.
 
 Para la puerta 2 "disponible", ejecutar de nuevo con `--advance` (no vuelve
 a sembrar): avanza el reloj 5 días y mina un bloque; recargar la UI.
+
+Para T6, ejecutar con `--exact`: siembra dos deals entregadas y autorizadas a
+`8.2` y `2.05` ETH para comprobar la conversión/visualización exacta (A-23)
+sin depender del flujo de publicación de S-02.
 
 Identificador de prueba adicional (32 bytes, no todo ceros):
 
@@ -171,5 +175,11 @@ conserva su conversión congelada (no se toca).
 
 | Fecha | Ejecutor | Casos | Resultado |
 |---|---|---|---|
-| 2026-12-06 | agente (opencode) | T1/T2/T3/T4/T5/T6 (parte on-chain) | ok vía `onchain-validation.cjs` 48/48: A-10 fronteras, A-44 getter, A-45 flag, dos puertas, cierre, fees idempotentes, recuperación 100 % |
-| — | usuario | T1-T6 (UI MetaMask) | pendiente |
+| 2026-12-06 | agente (opencode) | T1-T6 (parte on-chain) | ok vía `onchain-validation.cjs` 48/48: A-10 fronteras, A-44 getter, A-45 flag, dos puertas, cierre, fees idempotentes, recuperación 100 % |
+| 2026-12-06 | agente (opencode) | Sembrado UI T1-T6 | ok: `seed-ui.cjs` (deals autorizada, en espera, rechazada, pendiente y `--exact` 8.2/2.05); `--advance` para la puerta 2 |
+| 2026-12-06 | usuario | T1 cobro puerta 1 | ok: `Authorized by buyer` → `Collect 0.019`; on-chain T1 `withdrawn=true`, custodia 0, fees 0.001 |
+| 2026-12-06 | usuario | T2 cobro puerta 2 | ok tras `--advance`: `Withdrawal available` → `Collect 0.019`; T2 `withdrawn=true`, fees 0.002 |
+| 2026-12-06 | usuario | T3 comisiones del owner | ok: `0.002 ETH` fees / `0.122 ETH` balance → `Withdraw` → fees 0, balance 0.12 |
+| 2026-12-06 | usuario | T4 cierre irreversible | ok: T1 y T2 en `Closed`, sin botón; reintento cubierto on-chain |
+| 2026-12-06 | usuario | T5 deal rechazada | ok: `Rejected` y `Awaiting delivery`, sin botón |
+| 2026-12-06 | usuario + agente | T6 importe exacto | ok: `8.2 ETH → 7.79 / 0.41`; `2.05 ETH → 1.9475 / 0.1025`; `price_wei` exacto verificado on-chain |

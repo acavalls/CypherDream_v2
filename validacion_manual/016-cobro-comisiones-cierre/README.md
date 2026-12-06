@@ -10,7 +10,7 @@
 | Fichero | Qué valida |
 |---|---|
 | `onchain-validation.cjs` | Contrato: A-10 (reparto 99/19/20/21/1/101 wei sin huérfanos), A-44 (`getFees` vs `getBalance`), A-45 (flag del comprador tras puerta 2), dos puertas con frontera inclusiva (S-08), cierre irreversible (RN-32), `ownerWithdrawal` idempotente (RN-33) y recuperación al 100 % sin comisión (RN-31). |
-| `seed-ui.cjs` | Siembra sobre un contrato YA desplegado las deals que la UI necesita (autorizada, en espera, rechazada y pendiente), porque la entrega/rechazo como flujo es S-05. `--advance` avanza el reloj 5 días para la puerta 2. |
+| `seed-ui.cjs` | Siembra sobre un contrato YA desplegado las deals que la UI necesita (autorizada, en espera, rechazada y pendiente), porque la entrega/rechazo como flujo es S-05. `--advance` avanza el reloj 5 días para la puerta 2; `--exact` siembra 8.2 y 2.05 ETH para T6. |
 | `pruebas-ui.md` | UI nueva: vista de vendedor (cobro por dos puertas) y panel de comisiones del propietario (T1-T6). |
 
 ## Prerrequisitos
@@ -53,7 +53,7 @@ migrada y `npm run dev`).
 | Fecha | Ejecutor | Validación | Resultado |
 |---|---|---|---|
 | 2026-12-06 | agente (opencode) | `onchain-validation.cjs` contra nodo Hardhat temporal 8547 | 48/48 ok (A-10/A-44/A-45, dos puertas, cierre, fees, recuperación) |
-| — | usuario | UI T1-T6 | pendiente |
+| 2026-12-06 | usuario + agente | UI T1-T6 (MetaMask, nodo 8545) | ok; estados, cobros, fees e importes verificados on-chain por el agente |
 
 ## Notas
 

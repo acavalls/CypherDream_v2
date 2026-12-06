@@ -8,21 +8,23 @@ constitución v2.2.0 (`.specify/memory/constitution.md`).
 por cerrado cada módulo (constitution.md:128-129).
 **Árbitro**: batería completa ejecutada DURANTE esta revisión (2026-12-06):
 **235/235 en verde, 0 fallos** (`node test/caracterizacion/run.js`).
-**Tests del módulo**: Hardhat 24/24 (7 de S-02 + 8 de S-03 + 9 de S-04);
-Vitest del cliente 168/168; `catalog-api` 6/6 con 4 saltos por PostgreSQL no
+**Tests del módulo**: Hardhat 25/25 (7 de S-02 + 8 de S-03 + 10 de S-04);
+Vitest del cliente 171/171; `catalog-api` 6/6 con 4 saltos por PostgreSQL no
 disponible; `tsc -b` limpio.
 **Validación manual**: on-chain 48/48 (2026-12-06, agente, Hardhat 8547); UI
-T1-T6 pendiente de ejecución por el usuario.
-**Estado**: rama `016-cobro-comisiones-cierre`; código y documentación listos
-para el commit de la fase.
+T1-T6 ejecutada y registrada (2026-12-06, usuario; cobros, fees y precios
+verificados además on-chain por el agente).
+**Estado**: rama `016-cobro-comisiones-cierre`; UI validada, pendiente solo el
+commit de la fase.
 
-## Veredicto: CUMPLE en código, tests y on-chain — pendiente la UI manual y el cierre formal
+## Veredicto: CUMPLE — UI T1-T6 validada; pendiente solo el commit de la fase
 
 La implementación respeta la constitución en todos los principios. Los
 cambios observables están amparados por A-10/A-23/A-44/A-45; el resto del
-comportamiento queda preservado y en verde. La única validación pendiente es
-la ejecución manual de la UI T1-T6 por el usuario (MetaMask); hasta entonces
-el módulo no se declara formalmente cerrado.
+comportamiento queda preservado y en verde. La validación manual de UI
+T1-T6 se ejecutó y registró, y sus efectos (cobros, comisiones, cierre,
+rechazo e importes exactos) se verificaron on-chain. Falta únicamente el
+commit de la fase citando A-10/A-23/A-44/A-45.
 
 ## Verificación por principio
 
@@ -65,10 +67,12 @@ el módulo no se declara formalmente cerrado.
     A-10/A-44/A-45; el `golden-master` solo cambia los campos
     `reparto95y5` (documentado en `master/LEEME.md`).
 - Cobertura nueva del módulo:
-  - `blockchain/test/cobro.test.ts` (9 tests): A-10, A-44, A-45, dos puertas,
-    cierre, `ownerWithdrawal` idempotente y recuperación.
+  - `blockchain/test/cobro.test.ts` (10 tests): A-10, A-44, A-45, dos puertas,
+    cierre, `ownerWithdrawal` idempotente, recuperación y guarda de rechazo
+    (T5: una deal rechazada no se cobra y conserva la custodia).
   - Vitest: `settlement.test.ts`, `useOwnerFees.test.tsx`,
-    `OwnerFeesPanel.test.tsx`, `SellerSalesList.test.tsx` y `price.test.ts`.
+    `OwnerFeesPanel.test.tsx`, `SellerSalesList.test.tsx`,
+    `useWithdrawSale.test.tsx` y `price.test.ts`.
 - Intactos y en verde: c01-c04, c06-c07, el resto de áreas y los tests del
   índice.
 
@@ -110,20 +114,22 @@ el módulo no se declara formalmente cerrado.
 | Validación | Comando | Resultado |
 |---|---|---|
 | Árbitro | `npm test` (raíz) | 235/235 |
-| Contrato | `npm test` en `blockchain/` | 24/24 |
-| Cliente | `npx vitest run` en `client-v2/` | 168/168 |
+| Contrato | `npm test` en `blockchain/` | 25/25 |
+| Cliente | `npx vitest run` en `client-v2/` | 171/171 |
 | Tipos | `npx tsc -b` en `client-v2/` | limpio |
 | Índice | `npm test` en `catalog-api/` | 6/6 (4 saltos sin PostgreSQL) |
 | On-chain S-04 | `onchain-validation.cjs` (Hardhat 8547) | 48/48 |
+| UI S-04 | T1-T6 en MetaMask (nodo 8545) | ok (cobros, fees, cierre e importes verificados on-chain) |
 
 ## Pendiente para el cierre
 
-1. Ejecutar y registrar la validación manual de UI T1-T6
-   (`validacion_manual/016-cobro-comisiones-cierre/pruebas-ui.md` §7 y el
-   índice de `validacion_manual/README.md`).
+1. ~~Ejecutar y registrar la validación manual de UI T1-T6~~ — hecho
+   2026-12-06 (`pruebas-ui.md` §7 y el índice de
+   `validacion_manual/README.md`).
 2. Crear el commit de la fase citando **A-10/A-23/A-44/A-45** y los tests
    congelados modificados.
-3. Re-ejecutar el árbitro tras cualquier ajuste.
+3. ~~Re-ejecutar el árbitro tras cualquier ajuste~~ — re-ejecutado
+   2026-12-06: 235/235.
 
 ## Siguiente fase
 

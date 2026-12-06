@@ -9,10 +9,15 @@
 //   C. delivered + rejected by the buyer     -> not collectable
 //   D. purchased, not delivered              -> pending delivery
 //
+// `--exact` seeds instead two delivered+authorized deals at 8.2 ETH and 2.05
+// ETH, so the seller view shows exact ETH amounts (A-23) without the S-02
+// publishing flow (which needs the index API).
+//
 // Usage:
 //   MARKETPLACE_ADDRESS=0x... node seed-ui.cjs [RPC_URL]
 //   node seed-ui.cjs http://127.0.0.1:8546 0x...
 //   node seed-ui.cjs http://127.0.0.1:8546 0x... --advance
+//   node seed-ui.cjs http://127.0.0.1:8546 0x... --exact
 //
 // `--advance` does not seed: it moves the Hardhat clock past the 5-day period
 // and mines one block, so the waiting deal (B) becomes collectable by the time
@@ -47,6 +52,7 @@ const PRICE = ethers.parseEther("0.02");
 
 const args = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const advance = process.argv.includes("--advance");
+const exact = process.argv.includes("--exact");
 const rpc = args[0] || process.env.VAL_RPC || "http://127.0.0.1:8546";
 const address =
   args[1] || process.env.MARKETPLACE_ADDRESS || process.env.VITE_CONTRACT_ADDRESS;
@@ -115,12 +121,12 @@ async function main() {
 
   async function seedDeal(
     tag,
-    { deliver = true, authorize = false, reject = false } = {}
+    { deliver = true, authorize = false, reject = false, price = PRICE } = {}
   ) {
     const id = ethers.id(`s04-${tag}-${Date.now()}-${Math.random()}`);
-    await send(cVendor, cVendor.registerDataset, [id, PRICE]);
+    await send(cVendor, cVendor.registerDataset, [id, price]);
     await send(cBuyer, cBuyer.purchaseDataset, [id, vendor.address], {
-      value: PRICE,
+      value: price,
     });
     if (deliver) {
       await send(cVendor, cVendor.passwordUpload, [
@@ -135,6 +141,29 @@ async function main() {
     return id;
   }
 
+  if (exact) {
+    const price82 = ethers.parseEther("8.2");
+    const price205 = ethers.parseEther("2.05");
+    console.log(`Seeding exact-amount deals on ${address} (rpc ${rpc})...`);
+    const deal82 = await seedDeal("exact-8.2", {
+      authorize: true,
+      price: price82,
+    });
+    const deal205 = await seedDeal("exact-2.05", {
+      authorize: true,
+      price: price205,
+    });
+    console.log("");
+    console.log("Seeded exact-amount deals (A-23):");
+    console.log(`  8.2 ETH  -> ${deal82}`);
+    console.log(`  2.05 ETH -> ${deal205}`);
+    console.log("");
+    console.log(
+      "Open the client with account #1 (vendor) -> Profile -> Vendor view."
+    );
+    return;
+  }
+
   console.log(`Seeding S-04 states on ${address} (rpc ${rpc})...`);
   const door1 = await seedDeal("door1", { authorize: true });
   const door2 = await seedDeal("door2");
@@ -146,7 +175,7 @@ async function main() {
   console.log(`  T1 door 1 (authorized):        ${door1}`);
   console.log(`  T2 door 2 (waiting period):    ${door2}`);
   console.log(`  T5 rejected (not collectable): ${rejected}`);
-  console.log(`  T4 pending delivery:           ${pending}`);
+  console.log(`  Pending delivery (state):      ${pending}`);
   console.log("");
   console.log(
     "Open the client with account #1 (vendor) -> Profile -> Vendor view."
