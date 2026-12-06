@@ -68,22 +68,35 @@ export function checkDatasetConsistency(
  * transaction. Rebuilding the transaction lets ethers compute the unsigned
  * hash, the same trick the legacy client used with web3 (RN-21).
  */
-export function publicKeyFromSignedTransaction(tx: {
-  type?: number | null;
-  nonce?: number | null;
-  gasLimit?: bigint | null;
-  gasPrice?: bigint | null;
-  maxFeePerGas?: bigint | null;
-  maxPriorityFeePerGas?: bigint | null;
-  to?: string | null;
-  value?: bigint | null;
-  data?: string | null;
-  chainId?: bigint | number | null;
-  accessList?: unknown;
-  signature: unknown;
-}): string {
+export function publicKeyFromSignedTransaction(
+  tx: {
+    type?: number | null;
+    nonce?: number | null;
+    gasLimit?: bigint | null;
+    gasPrice?: bigint | null;
+    maxFeePerGas?: bigint | null;
+    maxPriorityFeePerGas?: bigint | null;
+    to?: string | null;
+    value?: bigint | null;
+    data?: string | null;
+    chainId?: bigint | number | null;
+    accessList?: unknown;
+    signature: unknown;
+  },
+  fallbackChainId?: bigint | number | null
+): string {
   if (!tx.signature) {
     throw new Error("The purchase transaction has no signature.");
+  }
+  // A-56: the chain id must always take part in the unsigned hash. Some
+  // browser providers return `chainId: null`, and omitting it recovers a
+  // valid-looking key that is not the signer's (delivery would then
+  // encrypt to a key nobody controls). Fail loud instead of guessing.
+  const chainId = tx.chainId ?? fallbackChainId;
+  if (chainId === undefined || chainId === null) {
+    throw new Error(
+      "The purchase transaction is missing its chain id; cannot recover the buyer's public key."
+    );
   }
   const rebuilt = Transaction.from({
     type: tx.type ?? undefined,
@@ -95,7 +108,7 @@ export function publicKeyFromSignedTransaction(tx: {
     to: tx.to ?? undefined,
     value: tx.value ?? undefined,
     data: tx.data ?? undefined,
-    chainId: tx.chainId ?? undefined,
+    chainId,
     accessList: (tx.accessList ?? undefined) as never,
     signature: tx.signature as never,
   });
@@ -114,5 +127,6 @@ export async function recoverPublicKeyFromTransaction(
   if (!tx) {
     throw new Error("The purchase transaction was not found.");
   }
-  return publicKeyFromSignedTransaction(tx);
+  const network = await provider.getNetwork();
+  return publicKeyFromSignedTransaction(tx, tx.chainId ?? network.chainId);
 }

@@ -1,10 +1,105 @@
 import WithdrawalCountdown from "@/components/timing/WithdrawalCountdown";
+import BuyerDownloadDialog from "@/components/catalog/BuyerDownloadDialog";
+import { useAllowWithdrawal } from "@/hooks/useAllowWithdrawal";
+import { useRecovery } from "@/hooks/useRecovery";
+import { useWithdrawalCountdown } from "@/hooks/useWithdrawalCountdown";
 import { formatWeiToEth } from "@/lib/price";
 import type { BuyerDataset } from "@/hooks/useBuyerDatasets";
+import { Button } from "@/components/ui/button";
 
-// S-03 buyer dataset list. Shows the purchased dataset, its price and the
-// recovery countdown checkpoint set at the payment (RN-18/RN-19). Delivery,
-// rejection and recovery actions arrive in S-05.
+// S-03/S-05 buyer dataset list. Shows the purchased dataset, its price and
+// its custody countdown; once the seller delivers the keys, the buyer can
+// authorize the payment (US2) or recover the funds after the inclusive
+// deadline (US3), and download and decrypt the real dataset (US4, A-19).
+
+function BuyerDatasetRow({ dataset }: { dataset: BuyerDataset }) {
+  const authorize = useAllowWithdrawal();
+  const recovery = useRecovery();
+  const countdown = useWithdrawalCountdown(dataset.checkpoint);
+
+  return (
+    <li className="rounded-lg border p-4">
+      <p className="break-all font-mono text-xs text-muted-foreground">
+        {dataset.id}
+      </p>
+      <div className="mt-2 flex items-center justify-between text-sm">
+        <span>{formatWeiToEth(BigInt(dataset.priceWei))} ETH</span>
+        <span className="text-muted-foreground">
+          {dataset.delivered
+            ? dataset.authorized
+              ? "Authorized"
+              : "Delivered — pending authorization"
+            : "Pending delivery"}
+        </span>
+      </div>
+      {!dataset.delivered ? (
+        <div className="mt-2">
+          <WithdrawalCountdown checkpoint={dataset.checkpoint} />
+        </div>
+      ) : null}
+
+      {!dataset.delivered && countdown.state === "expired" ? (
+        <div className="mt-3">
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={recovery.isPending}
+            onClick={() =>
+              recovery.mutate({
+                id: dataset.id,
+                owner: dataset.owner,
+                checkpoint: dataset.checkpoint,
+                delivered: dataset.delivered,
+              })
+            }
+          >
+            {recovery.isPending ? "Recovering…" : "Recover funds"}
+          </Button>
+        </div>
+      ) : null}
+
+      {recovery.isError ? (
+        <p role="alert" className="mt-2 text-sm text-destructive">
+          Could not recover the funds: {String(recovery.error)}
+        </p>
+      ) : null}
+      {recovery.isSuccess ? (
+        <p className="mt-2 text-sm text-muted-foreground">
+          Funds recovered in full; the purchase was undone.
+        </p>
+      ) : null}
+
+      {dataset.delivered ? (
+        <BuyerDownloadDialog datasetId={dataset.id} />
+      ) : null}
+
+      {dataset.delivered && !dataset.authorized ? (
+        <div className="mt-3">
+          <Button
+            size="sm"
+            disabled={authorize.isPending}
+            onClick={() =>
+              authorize.mutate({ id: dataset.id, delivered: dataset.delivered })
+            }
+          >
+            {authorize.isPending ? "Authorizing…" : "Allow withdrawal"}
+          </Button>
+        </div>
+      ) : null}
+
+      {authorize.isError ? (
+        <p role="alert" className="mt-2 text-sm text-destructive">
+          Could not authorize the payment: {String(authorize.error)}
+        </p>
+      ) : null}
+      {authorize.isSuccess ? (
+        <p className="mt-2 text-sm text-muted-foreground">
+          Payment authorized. The seller can now collect the funds.
+        </p>
+      ) : null}
+    </li>
+  );
+}
 
 export interface BuyerDatasetListProps {
   datasets: BuyerDataset[];
@@ -43,20 +138,7 @@ export default function BuyerDatasetList({
   return (
     <ul className="mt-4 space-y-3">
       {datasets.map((dataset) => (
-        <li key={dataset.id} className="rounded-lg border p-4">
-          <p className="break-all font-mono text-xs text-muted-foreground">
-            {dataset.id}
-          </p>
-          <div className="mt-2 flex items-center justify-between text-sm">
-            <span>{formatWeiToEth(BigInt(dataset.priceWei))} ETH</span>
-            <span className="text-muted-foreground">
-              {dataset.active ? "Pending delivery" : "Dataset retired"}
-            </span>
-          </div>
-          <div className="mt-2">
-            <WithdrawalCountdown checkpoint={dataset.checkpoint} />
-          </div>
-        </li>
+        <BuyerDatasetRow key={dataset.id} dataset={dataset} />
       ))}
     </ul>
   );

@@ -57,6 +57,11 @@ resultado; no disponible en todo el registro), **NEGOCIO** (quién y cuándo).
   del negocio; coincide con la promesa de Tutorial.js:211-213). La
   inaccesibilidad del rechazo sigue BUG A SECAS; la decisión de política
   queda CERRADA.
+- **Actualización 2026-12-06** (decisión del negocio, titular del
+  repositorio): el sistema de validación P2/P2b y la resolución de este A-01
+  se ejecutan en la EVOLUCIÓN del proyecto, **no** en la modernización. La
+  Fase 7 (S-05) se limita al comportamiento actual (c04/c06). Ver la enmienda
+  en `plan-de-modernizacion.md` (Fase 7 y «Enmienda 2026-12-06»).
 
 ## A-02 — La compra por DICOM no registra la clave pública: deals sin entrega posible
 
@@ -1168,6 +1173,112 @@ resultado; no disponible en todo el registro), **NEGOCIO** (quién y cuándo).
 
 ---
 
+## A-55 — `passwordUpload` no liga el IV ni la clave al dataset: acepta cualquier secreto para cualquier compra
+
+- Descripción: hallazgo del 2026-12-06 durante la validación manual de
+  S-05 (T1/T4). `passwordUpload` guarda las cadenas `IV`/`key` que envía
+  el vendedor **sin comprobar que descifran el dataset** ni que
+  correspondan a esa compra: los únicos requisitos son `onlyDataOwner`,
+  que no se haya entregado ya y que no esté rechazada. Un vendedor puede
+  entregar el secreto equivocado (o el de otro dataset) y el comprador
+  paga y recibe material inservible. Además, `rejectPassword` fija
+  `rejected=true` de forma permanente y borra las cadenas almacenadas, de
+  modo que una compra rechazada no puede volver a entregarse (enlaza con
+  A-01; el cliente nuevo no expone `rejectPassword`).
+- Testigos: CÓDIGO — blockchain/contracts/Marketplace.sol:269-279
+  (`passwordUpload`: solo `onlyDataOwner`/no entregado/no rechazado; guarda
+  `IV`/`key` tal cual); blockchain/contracts/Marketplace.sol:281-290
+  (`rejectPassword` fija `rejected=true` y borra `encryptedIV`/
+  `encryptedKey`); client-v2/src/hooks/useDeliverKeys.ts:66-84 (el cliente
+  cifra lo que teclea el vendedor y lo sube sin verificar que descifra el
+  dataset); specs/018-entrega-claves-recuperacion/contracts/delivery-format.md
+  §7 (dos entregas del mismo secreto producen sobres distintos). DATOS —
+  2026-12-06, bloques 61 y 62: el bloque 61 (tx
+  `0xbbe43f…c26147e`) entregó a la compra `0x2654…eeee` las claves
+  correctas de **otro** dataset (`0xd67f…79e5`, entregada en el bloque 62,
+  tx `0x6156a2…f48629c`); el contrato aceptó ambos sobres (`encIV` 148,
+  `encKey` 168) pese a que en el bloque 61 el IV/clave no descifraban ese
+  dataset. NEGOCIO: no disponible (hallazgo técnico de la validación de
+  S-05).
+- Clasificación: **PENDIENTE** (coincide con A-14; requiere decisión de
+  negocio sobre el compromiso verificable del secreto).
+- Depende de: A-01, A-14.
+- Tratamiento: documentar (el comportamiento contractual está congelado en
+  c04-entrega/c06-recuperación). En evolución: publicar un compromiso
+  verificable del secreto en la entrega (hash del IV/clave o del
+  ciphertext) y/o exponer `rejectPassword`, validando que el secreto
+  descifra el dataset antes de darlo por entregado.
+- Decisión pendiente: ¿se exige un compromiso verificable del secreto en la
+  entrega? (negocio).
+- Congelado en: c04-entrega (RN-22/24/25/26) y c06-recuperación (RN-35) —
+  el árbitro fija que `passwordUpload` guarda el secreto sin validarlo.
+
+---
+
+## A-56 — La clave pública se registra desde un hash sin `chainId`: la entrega cifra a una clave que nadie controla
+
+- Descripción: hallazgo del 2026-12-06 durante T4 de S-05. Al comprar, el
+  cliente nuevo auto-registra la clave pública recuperándola de la firma
+  de la propia transacción de compra. En el navegador, `tx.chainId` llegó
+  nulo y la reconstrucción omitió el `chainId`, de modo que el hash sin
+  firmar (EIP-155) era distinto y se recuperó una clave pública
+  **válida pero equivocada**: la entrega (S-05) cifra el IV y la clave a
+  esa clave, que no corresponde a la cartera del comprador, y el
+  descifrado falla siempre ("wrong key or corrupted data"). Afecta a todo
+  comprador que se auto-registra desde el navegador. Como
+  `registerPublicKey` es de un solo uso, las cuentas ya registradas con la
+  clave errónea quedan inservibles en este despliegue.
+- Testigos: CÓDIGO — client-v2/src/lib/purchase.ts:88-105 (reconstrucción
+  con `chainId: tx.chainId ?? undefined`); client-v2/src/lib/purchase.test.ts:76-96
+  (el test solo cubría `Transaction.from`, que siempre trae `chainId`).
+  DATOS — 2026-12-06: #3 (compra `0x95ee95df…25ce`, bloque 59) → recuperando
+  con `chainId=31337` da `0420b871…` (la real), sin `chainId` da
+  `04a09f37…` = la registrada (bloque 60, tx `0x5798f1b0…a2f`); #4
+  (compra `0x4c88a0e6…710a`, bloque 63) → con `chainId` da `04bf6ee6…`,
+  sin `chainId` da `0460f0af…` = la registrada (bloque 64, tx
+  `0x4c7ac7e9…a5b`). NEGOCIO: no disponible (hallazgo técnico de la
+  validación de S-05).
+- Clasificación: **BUG A SECAS** (rompe por completo la entrega de claves
+  del cliente nuevo).
+- Depende de: A-02.
+- Tratamiento: **corregido 2026-12-06** (aprobado por el usuario, "esto
+  tiene que funcionar"): `publicKeyFromSignedTransaction` recibe un
+  `fallbackChainId` y falla en voz alta si no hay `chainId`; la compra
+  usa `tx.chainId ?? provider.getNetwork().chainId`. Tests de regresión
+  añadidos (client-v2/src/lib/purchase.test.ts:98-158). Suite client-v2
+  311/311; `tsc -b` limpio.
+- Decisión pendiente: — (corrección técnica clara y aprobada).
+- Congelado en: — (cliente nuevo; el árbitro no cubre client-v2).
+
+---
+
+## A-57 — «Collecting…» se marca en todas las ventas a la vez al pulsar *Collect* en una
+
+- Descripción: hallazgo del 2026-12-06 durante T2 de S-05. `SellerSalesList`
+  llamaba a `useWithdrawSale()` una sola vez y compartía su mutación entre
+  todas las filas, así que al pulsar *Collect* en una venta **todas** las
+  filas cobrables mostraban «Collecting…» (y el aviso de éxito/error salía
+  una sola vez al pie). El cobro real sólo afectaba a la fila pulsada; era
+  un fallo de estado de la UI que confundía sobre qué venta se estaba
+  cobrando.
+- Testigos: CÓDIGO — client-v2/src/components/catalog/SellerSalesList.tsx
+  (antes: `useWithdrawSale()` a nivel de lista; ahora: una mutación por
+  fila en `SellerSaleRow`, :23-24). DATOS — 2026-12-06: con dos filas de #3
+  (`0xe1a16671…` y `0xac017b27…`, ambas «Authorized by buyer», 0.02 ETH)
+  el operador pulsó *Collect* en una y ambas pasaron a «Collecting…».
+  NEGOCIO: no disponible (hallazgo técnico de la validación de S-05).
+- Clasificación: **BUG A SECAS** (estado de UI; no afecta a la cadena).
+- Depende de: —
+- Tratamiento: **corregido 2026-12-06**: cada `SellerSaleRow` crea su propia
+  mutación, de modo que «Collecting…» y los avisos quedan aislados por fila.
+  Test de regresión en client-v2/src/components/catalog/SellerSalesList.test.tsx:184
+  (dos filas, sólo una «Collecting…»). Suite client-v2 312/312; `tsc -b`
+  limpio.
+- Decisión pendiente: — (corrección técnica clara).
+- Congelado en: — (cliente nuevo; el árbitro no cubre client-v2).
+
+---
+
 ## Tabla resumen
 
 > **Nota 2026-11-18**: esta tabla refleja el estado ANTES de la entrevista
@@ -1178,7 +1289,7 @@ resultado; no disponible en todo el registro), **NEGOCIO** (quién y cuándo).
 
 | ID | Clasificación | Tratamiento | Decisión pendiente |
 |----|---------------|-------------|--------------------|
-| A-01 | BUG A SECAS | corregir en modernización (custodia/disputas) | política de disputas (negocio) |
+| A-01 | BUG A SECAS | corregir en EVOLUCIÓN (custodia/disputas); fuera de la modernización (2026-12-06) | política de disputas (negocio) |
 | A-02 | BUG A SECAS | corregir en modernización | ¿DICOM vivo o en desuso? (negocio) |
 | A-03 | BUG A SECAS | corregir + limpieza retroactiva a decidir | purga de deals fantasma (negocio) |
 | A-04 | ACCIDENTAL | documentar; verificar on-chain en modernización | ¿Firebase sigue siendo fuente de pago? (negocio) |

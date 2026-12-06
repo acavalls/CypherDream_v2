@@ -10,6 +10,13 @@ import {
   TimeoutError,
   withTimeout,
 } from "./dataset-config";
+import { READ_TIMEOUT_MS } from "./delivery-config";
+
+export interface DirectoryEntry {
+  name: string;
+  cid: string;
+  size: number;
+}
 
 export interface KuboClient {
   health(): Promise<void>;
@@ -22,6 +29,10 @@ export interface KuboClient {
   directoryCid(path: string): Promise<string>;
   blockAvailable(cid: string): Promise<boolean>;
   removeDirectory(path: string): Promise<void>;
+  // S-05 download: list a dataset directory and read one link at a time so
+  // only a single part is in flight (FR-015).
+  listDirectory(cid: string): Promise<DirectoryEntry[]>;
+  readFile(cid: string, name: string): Promise<Uint8Array>;
 }
 
 interface RpcOptions {
@@ -55,6 +66,11 @@ export interface KuboRpcLike {
   block: {
     stat(cid: string, options?: RpcOptions): Promise<unknown>;
   };
+  ls(
+    cid: string,
+    options?: RpcOptions
+  ): AsyncIterable<{ name?: string; cid: RpcCid; size?: number }>;
+  cat(path: string, options?: RpcOptions): AsyncIterable<Uint8Array>;
 }
 
 export interface KuboClientOptions {
@@ -169,6 +185,48 @@ export function createKuboClient(
         (signal) => rpc.files.rm(path, { recursive: true, signal }),
         DIRECTORY_TIMEOUT_MS,
         `Kubo rm ${path}`
+      );
+    },
+
+    async listDirectory(cid: string): Promise<DirectoryEntry[]> {
+      return withTimeout(
+        async (signal) => {
+          const entries: DirectoryEntry[] = [];
+          for await (const entry of rpc.ls(cid, { signal })) {
+            entries.push({
+              name: String(entry.name ?? ""),
+              cid: entry.cid.toString(),
+              size: Number(entry.size ?? 0),
+            });
+          }
+          return entries;
+        },
+        READ_TIMEOUT_MS,
+        `Kubo ls ${cid}`
+      );
+    },
+
+    async readFile(cid: string, name: string): Promise<Uint8Array> {
+      return withTimeout(
+        async (signal) => {
+          const chunks: Uint8Array[] = [];
+          let total = 0;
+          for await (const chunk of rpc.cat(`${cid}/${name}`, { signal })) {
+            const bytes =
+              chunk instanceof Uint8Array ? chunk : new Uint8Array(chunk);
+            chunks.push(bytes);
+            total += bytes.length;
+          }
+          const output = new Uint8Array(total);
+          let offset = 0;
+          for (const chunk of chunks) {
+            output.set(chunk, offset);
+            offset += chunk.length;
+          }
+          return output;
+        },
+        READ_TIMEOUT_MS,
+        `Kubo cat ${cid}/${name}`
       );
     },
   };

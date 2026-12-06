@@ -65,9 +65,22 @@
 | 4 | S-03 Compra, custodia y pago | A-02 (DICOM registra clave pública — PRIORIDAD), A-04 (verificación de propiedad on-chain antes de pagar) | — |
 | 5 | S-04 Cobro, comisiones y cierre | A-10 (reparto con un solo truncado), A-23 (conversión exacta por string), A-44 (getter de fees), A-45 (flag cruzado del retiro) | conversión ETH↔wei (01) |
 | 6 | S-07 Dataset físico | A-15 (seed cumple su función), A-17 (timeouts de subida), A-25 (roundtrip en un punto) | roundtrip identificador (03), receta (05) |
-| 7 | S-05 Entrega, rechazo y recuperación | A-01/P2 (sistema de validación de disputas, dinero congelado hasta veredicto — diseño nuevo), A-14 (claves solo del vendedor), A-27 (modal único), A-19 (Download real) | — |
+| 7 | S-05 Entrega, rechazo y recuperación | A-14 (claves solo del vendedor), A-27 (modal único), A-19 (Download real); entrega ECIES y recuperación del comportamiento actual (c04/c06) | — |
 | 8 | S-06 Búsqueda e índice | taxonomías → estándares (SNOMED/LOINC/DICOM, decisión 5 del stack), RN-39/40 preservadas | — |
 | 9 | S-09 Emergencia | retiro de destroy/destroyAndSend (P12), aviso UI de contrato en pausa (A-47) | — |
+
+**Enmienda 2026-12-06 — P2/P2b y A-01 salen de la modernización hacia la evolución.**
+Decisión del negocio (titular del repositorio, confirmada en conversación del
+2026-12-06). La Fase 7 (S-05) se limita al comportamiento ACTUAL del dominio
+(c04/c06): entrega ECIES de IV+clave a la clave pública del comprador,
+`allowWithdrawal`, recuperación, descarga real y las anomalías A-14/A-27/A-19.
+El sistema de validación de disputas (P2), el dinero congelado hasta el veredicto
+(P2b) y la apelación humana —junto con A-01, el rechazo inalcanzable, que RN-20
+absorbía en P2— pasan al backlog de EVOLUCIÓN del proyecto, no se implementan en
+la fase de modernización. Respaldo documental: `entrevista-negocio.md:98`
+(«diseño futuro») y `acta-cierre-pendientes.md:87-91` («no bloquea specs… el
+comportamiento actual (sin disputas) es lo que se documenta»). Esta enmienda no
+altera el comportamiento congelado ni los 235 tests del árbitro.
 
 ### Fase 10 — S-10 Gobernanza, corte y cierre
 

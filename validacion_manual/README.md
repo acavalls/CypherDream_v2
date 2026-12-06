@@ -36,3 +36,9 @@
 | 2026-12-06 | 016-cobro-comisiones-cierre | On-chain 48/48 (Hardhat 8547): A-10, A-44, A-45, dos puertas, cierre, fees y recuperación | ok |
 | 2026-12-06 | 016-cobro-comisiones-cierre | UI manual T1-T6 (MetaMask, nodo 8545) | ok (estados, cobros, fees e importes verificados on-chain) |
 | 2026-12-06 | 017-dataset-cifrado-receta | UI manual T1-T9 (Kubo+Cluster+PostgreSQL; escala con 2 GB dentro de «hasta 5 GB») | ok; A-53 y A-54 |
+| 2026-12-06 | 018-entrega-claves-recuperacion | UI manual T4-T5 (Kubo+Cluster+PostgreSQL; compra de #5, descarga de 5 MiB, cobro y descarga con venta cerrada) | ok; A-56 (pubkey sin `chainId`) corregido |
+| 2026-12-06 | 018-entrega-claves-recuperacion | UI manual T2 (autorización del cobro y puerta temprana) | ok; A-57 («Collecting…» compartido) corregido |
+| 2026-12-06 | 018-entrega-claves-recuperacion | UI manual T3 (recuperación al vencer el plazo) | ok; 100 % devuelto y compra deshecha |
+| 2026-12-06 | 018-entrega-claves-recuperacion | UI manual T7 (Service Worker registrado con scope `/`) | ok |
+| 2026-12-06 | 018-entrega-claves-recuperacion | UI manual T8 (descarga de 2 GB con memoria acotada) | ok; 72 partes, SHA-256 idéntico al original, heap acotado |
+| 2026-12-06 | 018-entrega-claves-recuperacion | Kit de validación (T1-T8; descarga de 2 GB con memoria acotada) | T1(paso 4)/T2/T3/T4/T5/T7/T8 ejecutados; T6 omitido (decisión del operador; fallback cubierto por tests); T1 paso 4 y T6 cubiertos por tests |

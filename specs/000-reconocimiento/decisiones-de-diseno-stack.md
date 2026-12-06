@@ -194,6 +194,7 @@ correspondiente las justifique:
 | PostgreSQL + cliente (docker-compose) | decisión 4 |
 | kubo-rpc-client + cliente IPFS Cluster | sustituye ipfs-http-client deprecado (decisión 6) |
 | multiformats | CID/base58/base32/varint para la identidad del dataset (ya transitiva de kubo-rpc-client; aprobada 2026-12-06) |
+| native-file-system-adapter | escritura a disco en streaming multiplataforma para la descarga de datasets (S-05); sustituye StreamSaver; aprobada 2026-12-06 |
 | Vite, React 18/19, TypeScript, Vitest, TanStack Query, Tailwind, shadcn/ui | decisiones 7 y 8 |
 | ethers o viem | sustituye web3 beta + truffle-contract (se concreta en S-01) |
 
@@ -216,3 +217,7 @@ sus dominios).
 - 2026-12-06: aprobación del negocio de `multiformats` como dependencia directa
   para S-07 (ya transitiva de `kubo-rpc-client`) para CID, base58, base32 y
   varint.
+- 2026-12-06: aprobación del negocio de `native-file-system-adapter` para S-05:
+  descarga en streaming a disco multiplataforma (API nativa en Chromium y
+  Service Worker autoalojado fuera de Chromium); sustituye `streamsaver` y evita
+  `eth-ecies`.

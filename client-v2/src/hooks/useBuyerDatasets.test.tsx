@@ -46,6 +46,8 @@ describe("useBuyerDatasets (S-03)", () => {
       getDatasetPrice: vi.fn().mockResolvedValue(2_000_000_000_000_000_000n),
       isDatasetActive: vi.fn().mockResolvedValue(true),
       getWithdrawalCheckpointStartBuyer: vi.fn().mockResolvedValue(3200n),
+      getPasswordUploadStatus: vi.fn().mockResolvedValue(false),
+      getWithdrawalStatus: vi.fn().mockResolvedValue(false),
     };
     vi.mocked(createContract).mockReturnValue(
       contract as unknown as ReturnType<typeof createContract>
@@ -62,6 +64,8 @@ describe("useBuyerDatasets (S-03)", () => {
       priceWei: "2000000000000000000",
       active: true,
       checkpoint: 3200n,
+      delivered: false,
+      authorized: false,
     });
   });
 });

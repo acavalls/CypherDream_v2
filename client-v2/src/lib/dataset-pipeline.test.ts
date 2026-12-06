@@ -52,6 +52,8 @@ function makeKubo(overrides: Partial<KuboClient> = {}): KuboClient {
     directoryCid: vi.fn(async () => DIRECTORY_CID),
     blockAvailable: vi.fn(async () => true),
     removeDirectory: vi.fn(async () => {}),
+    listDirectory: vi.fn(async () => []),
+    readFile: vi.fn(async () => new Uint8Array()),
     ...overrides,
   };
 }
