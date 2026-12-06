@@ -31,3 +31,5 @@
 | 2026-12-05 | 008-tiempos-plazos (013) | On-chain 8/8 + UI manual T1-T4/T6 (T4 con centinela) | ok |
 | 2026-12-05 | 014-catalogo-publicacion-precio | On-chain 14/14 (Hardhat 8547) + API 10/10 (PostgreSQL 16) | on-chain/API ok |
 | 2026-12-05 | 014-catalogo-publicacion-precio | UI manual T1-T9 (MetaMask, nodo 8546 y API 3002) | ok; A-51 (badge `Failed` del outbox) |
+| 2026-12-05 | 015-compra-custodia-pago | On-chain 13/13 (Hardhat 8547) + API 5/5 (PostgreSQL 16) | on-chain/API ok |
+| 2026-12-06 | 015-compra-custodia-pago | UI manual T1-T7 (MetaMask, nodo 8546 y API 3002) | ok (T6/T7 verificados on-chain) |

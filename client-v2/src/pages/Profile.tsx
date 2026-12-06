@@ -5,6 +5,8 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { useChainClock } from "@/hooks/useChainClock";
 import AdminPanel from "@/components/admin/AdminPanel";
 import WithdrawalCountdown from "@/components/timing/WithdrawalCountdown";
+import BuyerDatasetList from "@/components/catalog/BuyerDatasetList";
+import { useBuyerDatasets } from "@/hooks/useBuyerDatasets";
 import { Button } from "@/components/ui/button";
 
 // Profile with a SINGLE view per role (FR-011): with P24 the double
@@ -39,12 +41,20 @@ function VendorView() {
 }
 
 function BuyerView() {
+  const session = useSession();
   const { requestVendorRole } = usePermissions();
+  const purchases = useBuyerDatasets(session.account);
   return (
-    <div className="mt-4 space-y-2">
+    <div className="mt-4 space-y-3">
       <p className="text-muted-foreground">
-        Buyer view: purchase operations arrive in Phase 4 (S-03).
+        Datasets purchased by this account. Delivery and recovery actions
+        arrive in the next phase.
       </p>
+      <BuyerDatasetList
+        datasets={purchases.datasets}
+        loading={purchases.loading}
+        error={purchases.error}
+      />
       <Button
         size="sm"
         variant="outline"
