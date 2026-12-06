@@ -4,8 +4,9 @@
 **Resultado**: **PASS**
 
 Revisión obligatoria de cierre de módulo (`.specify/memory/constitution.md`,
-fase de modernización). No se ha creado ningún commit; este informe no
-sustituye a la decisión de commit del usuario.
+fase de modernización). Los commits se crearon con confirmación explícita del
+usuario (ver §5); este informe documenta el estado con el que el módulo se
+cerró y se mergeó.
 
 ## 1. Alcance y decisiones que amparan los cambios
 
@@ -96,16 +97,17 @@ exacto y anclaje desde el cliente.
 | Comprobación | Comando | Resultado |
 |---|---|---|
 | Árbitro de caracterización | `npm test` (raíz) | **235/235 OK, 0 fallos** |
-| Tests del cliente | `npm test` (`client-v2`) | **250 passed, 1 skipped** (39 archivos passed, 1 skipped) |
+| Tests del cliente | `npm test` (`client-v2`) | **255 passed, 0 skipped** (40 archivos passed, 0 skipped) |
 | Tipos | `npx tsc -b` (`client-v2`) | **sin errores** |
 | Whitespace | `git diff --check` | **sin errores** |
 | Legado | `git diff -- client/ contracts/ installed_contracts/ migrations/ build/ server.js secret.js` | **vacío** |
 | Sin `server.js`/`:3001` en el cliente | búsqueda en `client-v2/src` | **sin usos** |
 | Descifrador de referencia (SC-009) | `node validacion_manual/017-dataset-cifrado-receta/decrypt-reference.mjs` | **OK** (11 partes, descifrado byte a byte y manipulación detectada) |
 
-La integración con Docker (`storage.integration.test.ts`) se **salta** con
-motivo claro en esta sesión porque no hay Kubo/Cluster levantados; no se ha
-generado ni descargado ningún fichero de 5 GB.
+La integración con Docker (`storage.integration.test.ts`) se **ejecutó** en
+verde con Kubo/Cluster levantados y forma parte de los 255 tests. La prueba
+manual de escala se realizó con un fichero de 2 GB (dentro del máximo de 5 GB
+de FR-021); ver §4.
 
 ## 4. Desviaciones y observaciones
 
@@ -122,19 +124,37 @@ generado ni descargado ningún fichero de 5 GB.
 3. **`InMemoryJobStore` admite `quotaBytes` opcional** para probar que los
    errores de cuota se propagan (`job-store.ts:105-170`). No se añade
    `fake-indexeddb`: el adaptador IndexedDB se valida manualmente.
-4. **Prueba de escala de 5 GB y UI T1-T9 pendientes de ejecución manual**:
-   requieren navegador y servicios; quedan documentadas en
-   `validacion_manual/017-dataset-cifrado-receta/pruebas-ui.md` y registradas
-   como pendientes en `validacion_manual/README.md`.
+4. **Validación manual T1-T9 ejecutada**: navegador y servicios reales. T6-B
+   (reanudación tras corte con 64 partes), T7 (seed distinta ⇒ directorio
+   nuevo), T8 (cancelación) y T9 (escala con fichero de 2 GB, dentro del máximo
+   de 5 GB de FR-021) quedaron registradas en
+   `validacion_manual/017-dataset-cifrado-receta/pruebas-ui.md` con fecha y
+   ejecutor. En esta validación se detectaron los bugfixes de §4.6.
 5. `specs/000-reconocimiento/decisiones-de-diseno-stack.md` ya estaba
    modificado antes de esta sesión; S-07 no lo ha tocado.
+6. **Bugfixes surgidos de la validación manual** (amparados por A-17 y la
+   decisión de negocio 2026-12-06): `visibleErrorMessage()` nunca devuelve un
+   mensaje vacío (se deriva de `response.status`/`statusText` del `HTTPError`)
+   e `isTransientError()` reconoce `response.status`/`statusCode` anidado para
+   tratar los 5xx del proxy como transitorios. Aplicados en
+   `dataset-config.ts`, `dataset-pipeline.ts` y `useDatasetPublishJob.ts`, con
+   tests. No alteran el comportamiento congelado.
+7. **Anomalías detectadas y registradas, no corregidas** (constitución,
+   Principio I): A-53 (cancelar deja el directorio MFS huérfano en el
+   clúster) y A-54 (un corte *mid-stream* cuelga en el proxy de desarrollo de
+   Vite). Ambas quedan en `specs/000-reconocimiento/registro-de-anomalias.md`
+   para decisión futura; el flujo normal de cancelación detiene las escrituras
+   y borra el job.
 
 ## 5. Readiness para cierre
 
 - Código, tests, tipos y contrato de formato ejecutados y en verde.
 - Legado intacto, S-02 sin cambios y dependencias aprobadas.
-- Falta únicamente la validación manual (T1-T9, incluida la escala de 5 GB) y
-  la integración opcional con Docker; no bloquean la revisión constitucional
-  del código, pero sí deben registrarse antes de dar la fase por cerrada
-  operativamente.
-- No se ha creado ningún commit.
+- Validación manual T1-T9 e integración con Docker ejecutadas y registradas;
+  las anomalías A-53/A-54 quedan documentadas para decisión futura y no
+  bloquean el cierre.
+- El módulo se cerró con tres commits (docs, código, tests) confirmados por el
+  usuario y se integró en `main` mediante el PR #7.
+- Pendiente no bloqueante: evaluar la corrección de A-53 (borrado *best-effort*
+  del directorio MFS en el `catch` de cancelación) en un módulo posterior con
+  decisión registrada.
