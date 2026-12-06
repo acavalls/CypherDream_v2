@@ -1,20 +1,19 @@
 /*
  * Congelación: reparto 95 % vendedor / 5 % comisión con división entera.
  *
- * Regla: RN-30. Anomalía: A-10.
- * Evidencia: Marketplace.sol:294-297 (rest = balances*95/100;
- * feeValue = balances*5/100) y Marketplace.sol:223-230 (ownerWithdrawal
- * solo transfiere `fees`).
+ * Regla: RN-30. Decisión de destino: A-10 (reparto con un solo truncado,
+ * sin wei huérfanos; decisión 2026-12-06: la comisión absorbe el redondeo).
+ * Evidencia DESTINO: Marketplace.sol:383-384
+ *   uint rest = balances * 95 / 100;   // vendedor
+ *   uint feeValue = balances - rest;   // comisión (absorbe el redondeo)
  *
- * IMPORTANTE: el contrato no es ejecutable en esta red (truffle no está
- * disponible y no se puede instalar: constitución, cero dependencias
- * nuevas). Aquí se congela la ARITMÉTICA ENTERA SIN SIGNO de las líneas
- * 295-296 del contrato, replicada con BigInt (misma división truncada).
- * El test on-chain que ejecute el contrato real queda registrado como
- * cobertura pendiente.
+ * El reparto anterior truncaba por separado (rest = 95%, fee = 5%) y dejaba
+ * wei huérfanos; A-10 lo sustituye por un solo truncado. Aquí se congela la
+ * ARITMÉTICA ENTERA SIN SIGNO de las líneas del contrato, replicada con
+ * BigInt (misma división truncada). La cobertura on-chain del contrato real
+ * está en c05-retiro y en blockchain/test/cobro.test.ts.
  *
- * Valores transcritos ejecutando la replicación en Node v20.12.2
- * (2026-12-01). El caso 99 wei coincide con el "dato real" de RN-30/A-10.
+ * Valores transcritos ejecutando la replicación en Node v20 (2026-12-06).
  */
 
 'use strict';
@@ -23,23 +22,23 @@ const assert = require('assert');
 const u = require('./utilidades');
 
 describe('06-reparto-95-5: caso de contraste del documento (RN-30, A-10)', function () {
-  it('balance 99 wei -> vendedor 94, comisión 4, repartido 98, 1 wei bloqueado para siempre', function () {
+  it('balance 99 wei -> vendedor 94, comisión 5, repartido 99, 0 wei bloqueados', function () {
     assert.deepStrictEqual(u.reparto95y5('99'), {
       vendedor: '94',
-      comision: '4',
-      repartido: '98',
-      bloqueado: '1',
+      comision: '5',
+      repartido: '99',
+      bloqueado: '0',
     });
   });
 });
 
 describe('06-reparto-95-5: fronteras alrededor del múltiplo exacto de 20 wei', function () {
-  it('19 wei (justo debajo de 20) -> 18 + 0 = 18; 1 wei bloqueado', function () {
+  it('19 wei (justo debajo de 20) -> 18 + 1 = 19; 0 wei bloqueados', function () {
     assert.deepStrictEqual(u.reparto95y5('19'), {
       vendedor: '18',
-      comision: '0',
-      repartido: '18',
-      bloqueado: '1',
+      comision: '1',
+      repartido: '19',
+      bloqueado: '0',
     });
   });
 
@@ -52,12 +51,12 @@ describe('06-reparto-95-5: fronteras alrededor del múltiplo exacto de 20 wei', 
     });
   });
 
-  it('21 wei (justo encima de 20) -> 19 + 1 = 20; 1 wei bloqueado', function () {
+  it('21 wei (justo encima de 20) -> 19 + 2 = 21; 0 wei bloqueados', function () {
     assert.deepStrictEqual(u.reparto95y5('21'), {
       vendedor: '19',
-      comision: '1',
-      repartido: '20',
-      bloqueado: '1',
+      comision: '2',
+      repartido: '21',
+      bloqueado: '0',
     });
   });
 
@@ -70,12 +69,12 @@ describe('06-reparto-95-5: fronteras alrededor del múltiplo exacto de 20 wei', 
     });
   });
 
-  it('101 wei -> 95 + 5 = 100; 1 wei bloqueado', function () {
+  it('101 wei -> 95 + 6 = 101; 0 wei bloqueados', function () {
     assert.deepStrictEqual(u.reparto95y5('101'), {
       vendedor: '95',
-      comision: '5',
-      repartido: '100',
-      bloqueado: '1',
+      comision: '6',
+      repartido: '101',
+      bloqueado: '0',
     });
   });
 });
@@ -90,12 +89,12 @@ describe('06-reparto-95-5: casos extremos e importes reales', function () {
     });
   });
 
-  it('balance 1 wei -> 0 + 0 = 0; el wei entero bloqueado (el vendedor no recibe nada)', function () {
+  it('balance 1 wei -> 0 + 1 = 1; el vendedor no recibe nada y la comisión se queda el wei', function () {
     assert.deepStrictEqual(u.reparto95y5('1'), {
       vendedor: '0',
-      comision: '0',
-      repartido: '0',
-      bloqueado: '1',
+      comision: '1',
+      repartido: '1',
+      bloqueado: '0',
     });
   });
 

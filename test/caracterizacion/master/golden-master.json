@@ -41,9 +41,9 @@
           "sizeEnlaceDeclarado": 37
         },
         "reparto95y5": {
-          "bloqueado": "1",
-          "comision": "4",
-          "repartido": "98",
+          "bloqueado": "0",
+          "comision": "5",
+          "repartido": "99",
           "vendedor": "94"
         },
         "weiCompraDicom": "2049999999999999700",
@@ -137,9 +137,9 @@
           "sizeEnlaceDeclarado": 37
         },
         "reparto95y5": {
-          "bloqueado": "1",
-          "comision": "0",
-          "repartido": "0",
+          "bloqueado": "0",
+          "comision": "1",
+          "repartido": "1",
           "vendedor": "0"
         },
         "weiCompraDicom": "70000000000000010",
@@ -237,9 +237,9 @@
           "sizeEnlaceDeclarado": 37
         },
         "reparto95y5": {
-          "bloqueado": "1",
-          "comision": "0",
-          "repartido": "18",
+          "bloqueado": "0",
+          "comision": "1",
+          "repartido": "19",
           "vendedor": "18"
         },
         "weiCompraDicom": "0",
@@ -335,9 +335,9 @@
           "sizeEnlaceDeclarado": 37
         },
         "reparto95y5": {
-          "bloqueado": "1",
-          "comision": "1",
-          "repartido": "20",
+          "bloqueado": "0",
+          "comision": "2",
+          "repartido": "21",
           "vendedor": "19"
         },
         "weiCompraDicom": "3140000000000000000",
@@ -432,9 +432,9 @@
           "sizeEnlaceDeclarado": 37
         },
         "reparto95y5": {
-          "bloqueado": "1",
-          "comision": "5",
-          "repartido": "100",
+          "bloqueado": "0",
+          "comision": "6",
+          "repartido": "101",
           "vendedor": "95"
         },
         "weiCompraDicom": "123456789000000000000",
@@ -480,9 +480,9 @@
           "sizeEnlaceDeclarado": 37
         },
         "reparto95y5": {
-          "bloqueado": "1",
-          "comision": "0",
-          "repartido": "18",
+          "bloqueado": "0",
+          "comision": "1",
+          "repartido": "19",
           "vendedor": "18"
         },
         "weiCompraDicom": "100000000000",

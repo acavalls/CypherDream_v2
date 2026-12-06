@@ -381,9 +381,9 @@ contract Marketplace is Ownable, Destructible, Pausable {
             datasetOpenPurchases[id] -= 1;
         }
         uint256 rest = balances * 95 / 100;
-        uint256 feeValue = balances * 5 / 100; // 5% txFee
+        // A-10: la comisión absorbe el redondeo; vendedor + comisión = custodia, sin huérfanos.
+        uint256 feeValue = balances - rest;
         fees += feeValue;
-        allowWithdrawalbyDataPurchaser[buyer][id] = true;
         transactionStatus[msg.sender][id][buyer].balance = 0;
         transactionBalanceWithdraw[msg.sender][id][buyer] = true;
         payable(msg.sender).transfer(rest);
@@ -738,6 +738,14 @@ contract Marketplace is Ownable, Destructible, Pausable {
     public
     returns (uint256) {
         return address(this).balance;
+    }
+
+    // A-44: getter público del acumulador de comisiones (fees).
+    function getFees()
+    view
+    public
+    returns (uint256) {
+        return fees;
     }
 
     function getBalanceAccount(address acc)

@@ -5,13 +5,13 @@
  * (los wei bloqueados). Evidencia: blockchain/contracts/Marketplace.sol:346-366
  * (withdrawTransactionBalance: puerta 1 y puerta 2 con `>=` INCLUSIVO,
  * split 95/5 con división entera, guard de rechazo), 223-230
- * (ownerWithdrawal transfiere la variable `fees`, SIN getter público),
+ * (ownerWithdrawal transfiere la variable `fees`; getFees() lo expone (A-44)),
  * 294 (fees += feeValue), 225-230.
  *
  * Método: ejecución del bytecode real en la EVM ya instalada con
  * timestamps de bloque controlados al segundo (2026-12-01). Las fees
- * no tienen getter: se congelan por aritmética exacta de saldos del
- * contrato (los wei no rastreados quedan en address(this).balance).
+ * se comprueban con getFees() (A-44) y por aritmética exacta de saldos
+ * (A-10: sin wei huérfanos).
  */
 
 'use strict';
@@ -202,18 +202,18 @@ describe('c05-retiro: RN-29/RN-37 — con la deal rechazada no se retira nunca',
   });
 });
 
-describe('c05-retiro: RN-30/A-10 — el reparto 95/5 con división entera y los wei bloqueados', function () {
-  it('CONGELA comportamiento actual (RN-30/A-10): precio 99 wei: al vendedor 94, al contrato quedan 5 (4 de fees + 1 sin dueño)', async function () {
+describe('c05-retiro: RN-30/A-10 — el reparto 95/5 con un solo truncado y sin wei huérfanos', function () {
+  it('CONGELA comportamiento DESTINO (RN-30/A-10): precio 99 wei: al vendedor 94, 5 de fees, 0 huérfanos', async function () {
     const m = await base();
     const { r, deltaVendedor, deltaContrato } = await retirar(m, P, 437831);
     assert.strictEqual(r.ok, true);
     assert.strictEqual(deltaVendedor, BigInt('94'));
-    // 99 - 94 = 5 wei siguen en el contrato: 4 contabilizados como fees,
-    // 1 huérfano (99*95/100 = 94 y 99*5/100 = 4).
+    // 99 - 94 = 5 wei quedan como fees; 0 huérfanos
+    // (A-10: fee = balances - rest).
     assert.strictEqual(deltaContrato, BigInt('94'));
   });
 
-  it('CONGELA comportamiento actual (RN-30, justo debajo): precio 19 wei: 18 al vendedor, 0 fees, 1 wei huérfano', async function () {
+  it('CONGELA comportamiento DESTINO (RN-30/A-10, justo debajo): precio 19 wei: 18 al vendedor, 1 fee, 0 huérfanos', async function () {
     const m = await base();
     const { r, deltaVendedor, deltaContrato } = await retirar(m, Q1, 437841);
     assert.strictEqual(r.ok, true);
@@ -221,7 +221,7 @@ describe('c05-retiro: RN-30/A-10 — el reparto 95/5 con división entera y los 
     assert.strictEqual(deltaContrato, BigInt('18'));
   });
 
-  it('CONGELA comportamiento actual (RN-30, frontera exacta): precio 20 wei: 19 al vendedor, 1 fee, 0 huérfanos', async function () {
+  it('CONGELA comportamiento DESTINO (RN-30/A-10, frontera exacta): precio 20 wei: 19 al vendedor, 1 fee, 0 huérfanos', async function () {
     const m = await base();
     const { r, deltaVendedor, deltaContrato } = await retirar(m, Q2, 437851);
     assert.strictEqual(r.ok, true);
@@ -229,7 +229,7 @@ describe('c05-retiro: RN-30/A-10 — el reparto 95/5 con división entera y los 
     assert.strictEqual(deltaContrato, BigInt('19'));
   });
 
-  it('CONGELA comportamiento actual (RN-30, justo encima): precio 21 wei: 19 al vendedor, 1 fee, 1 wei huérfano', async function () {
+  it('CONGELA comportamiento DESTINO (RN-30/A-10, justo encima): precio 21 wei: 19 al vendedor, 2 fees, 0 huérfanos', async function () {
     const m = await base();
     const { r, deltaVendedor, deltaContrato } = await retirar(m, Q3, 437861);
     assert.strictEqual(r.ok, true);
@@ -250,11 +250,11 @@ describe('c05-retiro: RN-10 — el retiro paga sobre el precio de compra, no el 
 });
 
 describe('c05-retiro: RN-33 — cobro de fees por el propietario y wei huérfanos', function () {
-  it('CONGELA comportamiento actual (RN-33): ownerWithdrawal transfiere TODAS las fees acumuladas y el contrato conserva solo los wei huérfanos', async function () {
+  it('CONGELA comportamiento DESTINO (RN-33/A-10): ownerWithdrawal transfiere TODAS las fees acumuladas y el contrato conserva solo la custodia de la deal rechazada', async function () {
     const m = await base();
-    // Fees acumuladas en esta batería: X + Y + W = 3 x 0.1 ETH,
-    // P = 4, Q1 = 0, Q2 = 1, Q3 = 1.
-    const feesEsperadas = BigInt(3 * 100000000000000000) + 6n;
+    // Fees acumuladas en esta batería (A-10: fee = balances - rest):
+    // X + Y + W = 3 x 0.1 ETH, P = 5, Q1 = 1, Q2 = 1, Q3 = 2 (total +9).
+    const feesEsperadas = BigInt(3 * 100000000000000000) + 9n;
     const antesOwner = await m.saldo('owner');
     const antesContrato = await m.saldoContrato();
     const r = await m.llamar({ de: 'owner', funcion: 'ownerWithdrawal', tipos: [], args: [], timestamp: 438000 });
@@ -266,15 +266,15 @@ describe('c05-retiro: RN-33 — cobro de fees por el propietario y wei huérfano
       BigInt(antesOwner) + feesEsperadas - BigInt(r.gasUsed.toString())
     );
     assert.strictEqual(BigInt(antesContrato) - BigInt(despuesContrato), feesEsperadas);
-    // Wei huérfanos que NADIE puede reclamar (A-10): P (1) + Q1 (1) + Q3 (1).
-    // Más la custodia íntegra de la deal rechazada Z (2 ETH).
+    // A-10: sin huérfanos; el contrato conserva solo la custodia íntegra
+    // de la deal rechazada Z (2 ETH).
     assert.strictEqual(
       BigInt(despuesContrato),
-      BigInt(WEI.dosETH) + 3n
+      BigInt(WEI.dosETH)
     );
   });
 
-  it('CONGELA comportamiento actual (RN-33): repetir ownerWithdrawal transfiere 0 y NO revierte', async function () {
+  it('CONGELA comportamiento DESTINO (RN-33/A-10): repetir ownerWithdrawal transfiere 0 y NO revierte', async function () {
     const m = await base();
     const antesOwner = await m.saldo('owner');
     const r = await m.llamar({ de: 'owner', funcion: 'ownerWithdrawal', tipos: [], args: [], timestamp: 438001 });
@@ -283,11 +283,11 @@ describe('c05-retiro: RN-33 — cobro de fees por el propietario y wei huérfano
     assert.strictEqual(BigInt(despuesOwner), BigInt(antesOwner) - BigInt(r.gasUsed.toString()));
     assert.strictEqual(
       BigInt(await m.saldoContrato()),
-      BigInt(WEI.dosETH) + 3n
+      BigInt(WEI.dosETH)
     );
   });
 
-  it('CONGELA comportamiento actual (RN-31/RN-33): la custodia de la deal rechazada (Z) sigue íntegra tras cobrar fees', async function () {
+  it('CONGELA comportamiento DESTINO (RN-31/RN-33/A-10): la custodia de la deal rechazada (Z) sigue íntegra tras cobrar fees', async function () {
     const m = await base();
     const bal = await m.leer({
       de: 'comprador',
@@ -296,6 +296,6 @@ describe('c05-retiro: RN-33 — cobro de fees por el propietario y wei huérfano
       args: [Z, DIRECCIONES.comprador.hex, DIRECCIONES.vendedorA.hex],
     });
     assert.strictEqual(m.uint(bal), WEI.dosETH);
-    assert.strictEqual(BigInt(await m.saldoContrato()), BigInt(WEI.dosETH) + 3n);
+    assert.strictEqual(BigInt(await m.saldoContrato()), BigInt(WEI.dosETH));
   });
 });
