@@ -1079,6 +1079,95 @@ resultado; no disponible en todo el registro), **NEGOCIO** (quién y cuándo).
 
 ---
 
+## A-52 — El badge «Pending index» no distingue un dataset que va a sincronizarse de uno que nunca podrá
+
+- Descripción: hallazgo del 2026-12-06 durante la validación manual de
+  S-07 (T5). El catálogo de S-02 es un índice derivado que solo recibe
+  los eventos firmados que emite este cliente (outbox). Un dataset
+  registrado on-chain fuera de ese flujo (o cuyo outbox se borró) no
+  tiene entrada en el outbox y nunca se enviará al catálogo. Aun así, la
+  UI lo etiqueta igual que un pendiente real: con `entry` indefinido e
+  `indexed=false`, `resolveIndexSyncState` cae a «pending», de modo que
+  *My datasets* muestra «Pending index» indefinidamente. En la demo, la
+  cuenta vendedora 0x7099…79C8 tenía 11 datasets on-chain
+  (`getOwnerDatasetsList`) y la tabla `datasets` del catálogo solo
+  contenía 3 filas (dos IDs sintéticos de pruebas, 0x1111… y 0x3333…, y
+  la recién publicada 0x7edc…); los 10 datasets on-chain restantes
+  aparecieron como «Pending index» sin que exista ningún mecanismo que
+  vaya a indexarlos.
+- Testigos: CÓDIGO — client-v2/src/lib/outbox.ts:247-262
+  (`indexSyncState` devuelve `null` si no hay entrada;
+  `resolveIndexSyncState` cae a `"pending"` cuando no está indexado);
+  client-v2/src/hooks/useSellerDatasets.ts:88-93
+  (`indexState: resolveIndexSyncState(entry, indexed)`). DATOS —
+  2026-12-06: `getOwnerDatasetsList(0x7099…)` = 11 IDs; tabla `datasets`
+  = 3 IDs (0x1111…, 0x3333…, 0x7edc…). NEGOCIO: no disponible (hallazgo
+  técnico de la validación manual de S-07, 2026-12-06).
+- Clasificación: **BUG A SECAS** (UX del cliente nuevo; no afecta a la
+  cadena ni al índice).
+- Depende de: —
+- Tratamiento: corregir en modernización (un estado distinto para
+  datasets sin entrada en el outbox, p. ej. «Not indexed / External», o
+  un *backfill* cadena→catálogo si el negocio lo decide). Mientras
+  tanto, se documenta en la validación que esos datasets previos no
+  forman parte del flujo de catálogo.
+- Decisión pendiente: — (la corrección de la etiqueta es técnica; un
+  indexador de *backfill* sería decisión de negocio).
+- Congelado en: — (comportamiento del cliente nuevo; el árbitro de
+  caracterización no cubre client-v2).
+
+---
+
+## A-53 — Cancelar una subida deja el directorio MFS parcial en Kubo
+
+- Descripción: hallazgo del 2026-12-06 durante la validación manual de
+  S-07 (T8). Al cancelar un job en curso, el pipeline marca `cancelled`
+  y borra el registro del job en IndexedDB, pero **no** elimina el
+  directorio de trabajo MFS `/dataset-<id>`: las partes ya escritas
+  quedan huérfanas en Kubo (sin referencia y no reanudables). En la
+  finalización normal sí se limpia tras el pin.
+- Testigos: CÓDIGO — client-v2/src/lib/dataset-pipeline.ts:409-415 (el
+  catch de cancelación hace `store.delete` sin `removeDirectory`);
+  client-v2/src/lib/dataset-pipeline.ts:383-392 (limpieza solo tras el
+  pin). DATOS — 2026-12-06, T8.1: cancelado con 5 partes escritas; MFS
+  `/dataset-86c2f578…` persistió con 5 ficheros (~150 MB) y hubo 0
+  peticiones `files/rm` tras la cancelación. NEGOCIO: no disponible
+  (hallazgo técnico de la validación de S-07).
+- Clasificación: **BUG A SECAS** (fuga de almacenamiento del cliente
+  nuevo; no afecta a la cadena).
+- Depende de: —
+- Tratamiento: corregir en modernización con un `removeDirectory`
+  *best-effort* en el catch de cancelación (ignorando errores si Kubo no
+  responde).
+- Decisión pendiente: — (corrección técnica clara).
+- Congelado en: — (cliente nuevo; el árbitro no cubre client-v2).
+
+---
+
+## A-54 — Cortar Kubo a mitad de una parte cuelga la petición en el proxy de desarrollo
+
+- Descripción: hallazgo del 2026-12-06 durante T6. Si Kubo se detiene
+  mientras el proxy de Vite reenvía una parte, el navegador no recibe un
+  error rápido: la petición queda pendiente hasta
+  `PART_UPLOAD_TIMEOUT_MS` (120 s) y la UI mantiene el botón bloqueado.
+  Una petición **nueva** con Kubo ya caído sí falla rápido (el proxy
+  devuelve 500 vacío en ~9 ms). Es un artefacto del proxy de desarrollo;
+  no aplica al despliegue de producción (mismo-origen servido por el
+  frontend, sin proxy de Vite).
+- Testigos: CÓDIGO — client-v2/src/lib/dataset-config.ts:6
+  (`PART_UPLOAD_TIMEOUT_MS = 120_000`). DATOS — 2026-12-06: parada de
+  `cd2-kubo` a mitad de parte; UI bloqueada ~2 min; petición posterior
+  con Kubo caído devolvió 500 en 8,6 ms. NEGOCIO: no disponible.
+- Clasificación: **ACCIDENTAL** (entorno de desarrollo).
+- Depende de: —
+- Tratamiento: documentar; si se quiere robustez en dev, abortar la
+  petición cuando el proxy detecte `ECONNREFUSED`/`ECONNRESET` en lugar
+  de esperar al timeout.
+- Decisión pendiente: —
+- Congelado en: — (proxy de desarrollo; el árbitro no lo cubre).
+
+---
+
 ## Tabla resumen
 
 > **Nota 2026-11-18**: esta tabla refleja el estado ANTES de la entrevista
