@@ -1,9 +1,12 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useSession } from "@/session";
 import { useRoles } from "@/hooks/useRoles";
 import { useCatalogMutations } from "@/hooks/useCatalogMutations";
 import { useOutboxSync } from "@/hooks/useOutboxSync";
+import { useDatasetPublishJob } from "@/hooks/useDatasetPublishJob";
 import PublishDatasetForm from "@/components/catalog/PublishDatasetForm";
+import DatasetUploadStep from "@/components/catalog/DatasetUploadStep";
 import {
   Card,
   CardContent,
@@ -12,11 +15,17 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
+type PublishStep = "upload" | "details";
+
 export default function PublishDataset() {
   const session = useSession();
   const roles = useRoles();
   const { publish } = useCatalogMutations();
+  const job = useDatasetPublishJob();
   useOutboxSync();
+
+  const [step, setStep] = useState<PublishStep>("upload");
+  const [datasetId, setDatasetId] = useState("");
 
   const role = roles.data?.role;
 
@@ -51,27 +60,47 @@ export default function PublishDataset() {
       ) : (
         <Card className="mt-6">
           <CardHeader>
-            <CardTitle>Dataset details</CardTitle>
+            <CardTitle>
+              {step === "upload" ? "Dataset file" : "Dataset details"}
+            </CardTitle>
             <CardDescription>
-              Price is converted to wei without floating point; zero is allowed.
+              {step === "upload"
+                ? "Step 1: select the file and a non-empty seed. It is encrypted, uploaded and anchored from your browser."
+                : "Step 2: the dataset identifier comes from step 1 and is read-only. Price is converted to wei without floating point; zero is allowed."}
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <PublishDatasetForm
-              busy={publish.isPending}
-              error={publish.error ? publish.error.message : null}
-              onSubmit={(value) => publish.mutate(value)}
-            />
-            {publish.isSuccess ? (
-              <p role="status" className="mt-4 text-sm text-muted-foreground">
-                Transaction sent ({publish.data.txHash}). The index will sync
-                automatically; follow it in{" "}
-                <Link className="underline" to="/vendor/datasets">
-                  My datasets
-                </Link>
-                .
-              </p>
-            ) : null}
+            {step === "upload" ? (
+              <DatasetUploadStep
+                job={job}
+                onComplete={(result) => {
+                  setDatasetId(result.datasetId);
+                  setStep("details");
+                }}
+              />
+            ) : (
+              <>
+                <PublishDatasetForm
+                  busy={publish.isPending}
+                  error={publish.error ? publish.error.message : null}
+                  defaultDatasetId={datasetId}
+                  onSubmit={(value) => publish.mutate(value)}
+                />
+                {publish.isSuccess ? (
+                  <p
+                    role="status"
+                    className="mt-4 text-sm text-muted-foreground"
+                  >
+                    Transaction sent ({publish.data.txHash}). The index will
+                    sync automatically; follow it in{" "}
+                    <Link className="underline" to="/vendor/datasets">
+                      My datasets
+                    </Link>
+                    .
+                  </p>
+                ) : null}
+              </>
+            )}
           </CardContent>
         </Card>
       )}
