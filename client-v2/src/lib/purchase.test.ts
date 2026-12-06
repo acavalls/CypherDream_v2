@@ -95,6 +95,68 @@ describe("publicKeyFromSignedTransaction (A-02/RN-21)", () => {
     expect(publicKey.startsWith("0x")).toBe(false);
   });
 
+  it("uses the fallback chain id when the provider response omits it (A-56)", async () => {
+    const wallet = new Wallet(
+      "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d"
+    );
+    const raw = await wallet.signTransaction({
+      to: wallet.address,
+      value: 1n,
+      nonce: 3,
+      gasLimit: 21_000n,
+      maxFeePerGas: 1_000_000_000n,
+      maxPriorityFeePerGas: 1_000_000_000n,
+      chainId: 31337,
+      type: 2,
+    });
+    const signed = Transaction.from(raw);
+    // Simulates a browser provider that returns `chainId: null`.
+    const response = {
+      type: signed.type,
+      nonce: signed.nonce,
+      gasLimit: signed.gasLimit,
+      gasPrice: signed.gasPrice,
+      maxFeePerGas: signed.maxFeePerGas,
+      maxPriorityFeePerGas: signed.maxPriorityFeePerGas,
+      to: signed.to,
+      value: signed.value,
+      data: signed.data,
+      chainId: null,
+      accessList: signed.accessList,
+      signature: signed.signature,
+    };
+
+    const publicKey = publicKeyFromSignedTransaction(response, 31337);
+
+    expect(publicKey).toBe(
+      wallet.signingKey.publicKey.replace(/^0x/, "").toLowerCase()
+    );
+  });
+
+  it("refuses to recover a key without any chain id (A-56)", async () => {
+    const wallet = new Wallet(
+      "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d"
+    );
+    const raw = await wallet.signTransaction({
+      to: wallet.address,
+      value: 1n,
+      nonce: 3,
+      gasLimit: 21_000n,
+      maxFeePerGas: 1_000_000_000n,
+      maxPriorityFeePerGas: 1_000_000_000n,
+      chainId: 31337,
+      type: 2,
+    });
+    const signed = Transaction.from(raw);
+
+    expect(() =>
+      publicKeyFromSignedTransaction(
+        { chainId: null, signature: signed.signature },
+        undefined
+      )
+    ).toThrow(/chain id/i);
+  });
+
   it("throws when the transaction has no signature", () => {
     expect(() =>
       publicKeyFromSignedTransaction({ signature: null })
