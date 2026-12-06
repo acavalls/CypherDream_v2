@@ -3,11 +3,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SellerSale } from "@/hooks/useSellerSales";
 
 vi.mock("@/hooks/useWithdrawSale", () => ({ useWithdrawSale: vi.fn() }));
+vi.mock("@/hooks/useDeliverKeys", () => ({ useDeliverKeys: vi.fn() }));
 vi.mock("@/components/timing/WithdrawalCountdown", () => ({
   default: () => <div data-testid="countdown" />,
 }));
 
 import { useWithdrawSale } from "@/hooks/useWithdrawSale";
+import { useDeliverKeys } from "@/hooks/useDeliverKeys";
 import SellerSalesList from "./SellerSalesList";
 
 const ID = `0x${"11".repeat(32)}`;
@@ -60,6 +62,13 @@ function list(overrides: Partial<React.ComponentProps<typeof SellerSalesList>> =
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(useWithdrawSale).mockReturnValue(mutation());
+  vi.mocked(useDeliverKeys).mockReturnValue({
+    mutate: vi.fn(),
+    isPending: false,
+    isError: false,
+    isSuccess: false,
+    error: null,
+  } as unknown as ReturnType<typeof useDeliverKeys>);
 });
 
 describe("SellerSalesList (S-04)", () => {
@@ -70,6 +79,25 @@ describe("SellerSalesList (S-04)", () => {
     expect(screen.getByText(/authorized by buyer/i)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /collect 1.9 eth/i }));
     expect(mutate).toHaveBeenCalledWith({ id: ID, buyer: BUYER });
+  });
+
+  it("offers the key delivery on a paid, undelivered sale (S-05)", () => {
+    render(
+      list({
+        sales: [
+          sale({
+            delivered: false,
+            authorized: false,
+            state: "pending",
+            collectable: false,
+            door: null,
+          }),
+        ],
+      })
+    );
+    expect(
+      screen.getByRole("button", { name: "Deliver keys" })
+    ).toBeTruthy();
   });
 
   it("previews the exact 95/5 split (A-10)", () => {
@@ -151,5 +179,22 @@ describe("SellerSalesList (S-04)", () => {
     );
     render(list());
     expect(screen.getByText(/sale collected/i)).toBeTruthy();
+  });
+
+  it("keeps the pending state on the clicked row only (A-57)", () => {
+    const mutate = vi.fn();
+    let call = 0;
+    vi.mocked(useWithdrawSale).mockImplementation(() => {
+      call += 1;
+      return call === 1 ? mutation({ mutate, isPending: true }) : mutation({ mutate });
+    });
+    const second = sale({ id: `0x${"22".repeat(32)}` });
+
+    render(list({ sales: [sale(), second] }));
+
+    expect(screen.getAllByRole("button", { name: /collecting…/i })).toHaveLength(1);
+    expect(
+      screen.getAllByRole("button", { name: /collect 1.9 eth/i })
+    ).toHaveLength(1);
   });
 });
