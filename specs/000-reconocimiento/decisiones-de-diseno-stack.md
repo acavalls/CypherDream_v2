@@ -184,7 +184,8 @@
 
 Principio IV de la constitución v2.0.0: las dependencias nuevas requieren
 justificación y aprobación explícita. Quedan APROBADAS por esta decisión
-(2026-12-02), en cuanto la spec correspondiente las justifique:
+(2026-12-02; `multiformats` se añade el 2026-12-06), en cuanto la spec
+correspondiente las justifique:
 
 | Dependencia | Justificación |
 |---|---|
@@ -192,6 +193,7 @@ justificación y aprobación explícita. Quedan APROBADAS por esta decisión
 | Solidity 0.8.x + OpenZeppelin moderno | decisión 3 |
 | PostgreSQL + cliente (docker-compose) | decisión 4 |
 | kubo-rpc-client + cliente IPFS Cluster | sustituye ipfs-http-client deprecado (decisión 6) |
+| multiformats | CID/base58/base32/varint para la identidad del dataset (ya transitiva de kubo-rpc-client; aprobada 2026-12-06) |
 | Vite, React 18/19, TypeScript, Vitest, TanStack Query, Tailwind, shadcn/ui | decisiones 7 y 8 |
 | ethers o viem | sustituye web3 beta + truffle-contract (se concreta en S-01) |
 
@@ -211,3 +213,6 @@ sus dominios).
 - 2026-12-02: aprobación del negocio (titular del repositorio) de las
   nueve decisiones en conversación directa; verificación SNOMED España y
   portabilidad Solidity ejecutadas el mismo día.
+- 2026-12-06: aprobación del negocio de `multiformats` como dependencia directa
+  para S-07 (ya transitiva de `kubo-rpc-client`) para CID, base58, base32 y
+  varint.

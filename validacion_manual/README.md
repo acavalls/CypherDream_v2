@@ -35,3 +35,4 @@
 | 2026-12-06 | 015-compra-custodia-pago | UI manual T1-T7 (MetaMask, nodo 8546 y API 3002) | ok (T6/T7 verificados on-chain) |
 | 2026-12-06 | 016-cobro-comisiones-cierre | On-chain 48/48 (Hardhat 8547): A-10, A-44, A-45, dos puertas, cierre, fees y recuperación | ok |
 | 2026-12-06 | 016-cobro-comisiones-cierre | UI manual T1-T6 (MetaMask, nodo 8545) | ok (estados, cobros, fees e importes verificados on-chain) |
+| 2026-12-06 | 017-dataset-cifrado-receta | UI manual T1-T9 (Kubo+Cluster+PostgreSQL; escala con 2 GB dentro de «hasta 5 GB») | ok; A-53 y A-54 |

@@ -101,3 +101,49 @@ riesgos priorizados, índice comentado, estado de la red de seguridad,
 glosario). Fuentes fundacionales: `specs/000-reconocimiento/whitepaper.md`
 y `estado-y-limitaciones.md` (transcripciones verbatim de los PDF de
 `.opencode/resources/`).
+
+## 6. Ampliaciones futuras (fuera de la modernización)
+
+Ideas de evolución de producto detectadas durante la modernización que
+**no** forman parte de su alcance: se anotan aquí para no perderlas y se
+reconsiderarán al evolucionar el producto. No implican ningún cambio de
+comportamiento actual.
+
+### 6.1. Subida de datasets en segundo plano (Service/Shared Worker)
+
+- **Motivación**: hoy la subida se cancela al cambiar de página dentro de
+  la app. El job vive en la página: `client-v2/src/pages/PublishDataset.tsx:24`
+  instancia `useDatasetPublishJob`, y su cleanup aborta y termina el Web
+  Worker al desmontar (`client-v2/src/hooks/useDatasetPublishJob.ts:231-238`;
+  worker creado en `:28`). La reanudación existe, pero exige volver y
+  reseleccionar el mismo fichero y seed (`client-v2/src/lib/dataset-pipeline.ts:132-169`).
+  El fundador ya anotó la necesidad de no reiniciar subidas interrumpidas
+  (`specs/000-reconocimiento/estado-y-limitaciones.md`, limitación 8,
+  «Tracking the state of uploads/downloads»). Testimonio del titular,
+  2026-12-06: ya lo pensó hace años con Service/Shared Worker.
+- **Objetivos a distinguir**:
+  1. Seguir subiendo mientras se navega por la app (pestaña abierta).
+  2. Seguir aun cerrando la pestaña (segundo plano real).
+- **Opciones**:
+  - **A. Provider raíz (recomendada para el objetivo 1)**: elevar el job
+    y su worker a un provider montado en `App` por encima de `<Routes>`,
+    que no se desmonta al cambiar de ruta. Complejidad baja-media; sin
+    dependencias nuevas; no sobrevive a cerrar/recargar (se mantiene la
+    reanudación por huella+seed). Requiere decidir UX: indicador global
+    de progreso y política de un solo job.
+  - **B. Shared Worker**: sobrevive a cambios de ruta y se comparte entre
+    pestañas; dispone de Web Crypto, IndexedDB y fetch. Complejidad
+    media; **sin soporte en Safari** y muere al cerrar la última pestaña.
+  - **C. Service Worker (+ Background Sync/Fetch)**: único que puede
+    seguir tras cerrar la pestaña. Complejidad alta; ciclo de vida
+    event-driven (el navegador puede terminarlo) y Background Fetch solo
+    en Chromium, pensado para una única Request con body, que encaja mal
+    con el cifrado AES-GCM por parte y la escritura MFS multiparte; no
+    recomendable a corto plazo.
+- **Recomendación**: A cuando se aborde; B solo si aparece un requisito
+  real de multi-pestaña; C como ampliación futura condicionada al
+  navegador.
+- **Estado**: fuera de alcance de la modernización. Cambiar «cancela al
+  navegar» por «continúa al navegar» es un cambio de comportamiento
+  observable y exige decisión de negocio registrada antes de
+  implementarse (constitución, principio 1).
