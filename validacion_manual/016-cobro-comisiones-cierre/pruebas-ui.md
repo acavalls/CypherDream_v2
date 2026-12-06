@@ -24,8 +24,12 @@ RPC_URL=http://127.0.0.1:8546 \
 MARKETPLACE_ADDRESS=0x<DIRECCIÓN_DEL_PASO_3> \
 npm start
 
-# 5) Cliente nuevo
-cd ../client-v2
+# 5) Sembrar las deals de S-04 (contrato ya desplegado)
+cd .. && node validacion_manual/016-cobro-comisiones-cierre/seed-ui.cjs \
+  http://127.0.0.1:8546 0x<DIRECCIÓN_DEL_PASO_3>
+
+# 6) Cliente nuevo
+cd client-v2
 cat > .env.local <<EOF
 VITE_CONTRACT_ADDRESS=0x<DIRECCIÓN_DEL_PASO_3>
 VITE_CHAIN_ID=31337
@@ -56,12 +60,17 @@ nunca con fondos reales.**
 
 ## 3. Preparación
 
-1. Conectar con #0 y abrir **Profile**; otorgar estado de vendedor a #1.
-2. Conectar #1 y publicar un dataset a `0.02` ETH (S-02); anotar su id.
-3. Conectar #3 y comprar el dataset (S-03).
-4. Entregar la clave como #1 (por contrato en S-04): `passwordUpload(#3, id,
-   "IV=", "key=")`; esto fija el checkpoint del plazo.
-5. Para probar la puerta 1, como #3 llamar `allowWithdrawal(id)`.
+Ejecutar `seed-ui.cjs` (§1 paso 5) con las cuentas del mnemónico público.
+Otorga el rol de vendedor a #1 si hace falta y siembra cuatro deals a `0.02`
+ETH, imprimiendo sus identificadores:
+
+- **A** entregada y autorizada por #3 → puerta 1 (T1).
+- **B** entregada y sin autorizar → puerta 2 en espera (T2).
+- **C** entregada y rechazada por #3 → no cobrable (T5).
+- **D** comprada y sin entregar → pendiente de entrega (T4).
+
+Para la puerta 2 "disponible", ejecutar de nuevo con `--advance` (no vuelve
+a sembrar): avanza el reloj 5 días y mina un bloque; recargar la UI.
 
 Identificador de prueba adicional (32 bytes, no todo ceros):
 
@@ -73,10 +82,10 @@ Identificador de prueba adicional (32 bytes, no todo ceros):
 
 ### T1 — Cobro por la puerta 1 (autorización del comprador, RN-29)
 
-1. Con la deal entregada y autorizada por #3, conectar #1 y abrir
-   **Profile → Vendor view**.
-2. Comprobar en **Sales**: estado *Authorized by buyer*, importe `0.02 ETH`,
-   «You receive 0.019 ETH · commission 0.001 ETH» (A-10).
+1. Conectar #1 y abrir **Profile → Vendor view**.
+2. Localizar la deal **A** sembrada (autorizada) en **Sales**: estado
+   *Authorized by buyer*, importe `0.02 ETH`, «You receive 0.019 ETH ·
+   commission 0.001 ETH» (A-10).
 3. Pulsar *Collect 0.019 ETH* y confirmar en la cartera.
 
 Esperado: la venta pasa a *Closed*; no queda botón; el saldo del vendedor

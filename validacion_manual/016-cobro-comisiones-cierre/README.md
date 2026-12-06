@@ -10,6 +10,7 @@
 | Fichero | Qué valida |
 |---|---|
 | `onchain-validation.cjs` | Contrato: A-10 (reparto 99/19/20/21/1/101 wei sin huérfanos), A-44 (`getFees` vs `getBalance`), A-45 (flag del comprador tras puerta 2), dos puertas con frontera inclusiva (S-08), cierre irreversible (RN-32), `ownerWithdrawal` idempotente (RN-33) y recuperación al 100 % sin comisión (RN-31). |
+| `seed-ui.cjs` | Siembra sobre un contrato YA desplegado las deals que la UI necesita (autorizada, en espera, rechazada y pendiente), porque la entrega/rechazo como flujo es S-05. `--advance` avanza el reloj 5 días para la puerta 2. |
 | `pruebas-ui.md` | UI nueva: vista de vendedor (cobro por dos puertas) y panel de comisiones del propietario (T1-T6). |
 
 ## Prerrequisitos
