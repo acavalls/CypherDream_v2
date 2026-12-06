@@ -1,13 +1,12 @@
 # Revisión de cumplimiento constitucional — S-05 Entrega, autorización y recuperación
 
 **Feature**: `018-entrega-claves-recuperacion` · **Fecha**: 2026-12-06 ·
-**Resultado**: **PASS** (con validación manual de UI pendiente de ejecución en
-navegador, ver §4.5).
+**Resultado**: **PASS** (código, tests y validación manual T1-T8 ejecutados).
 
 Revisión obligatoria de cierre de módulo (`.specify/memory/constitution.md`,
-fase de modernización). El módulo está implementado y verificado con el árbitro y
-Vitest; **no se ha creado ningún commit** (pendiente de confirmación explícita
-del usuario).
+fase de modernización). El módulo está implementado, verificado con el árbitro,
+Vitest y validación manual; sus commits se crearon con confirmación explícita del
+usuario y se integraron en `main` (PR #8, merge `dad10d3e`).
 
 ## 1. Alcance y decisiones que amparan los cambios
 
@@ -110,7 +109,7 @@ descifrables solo por el comprador (A-06).
 | Comprobación | Comando | Resultado |
 |---|---|---|
 | Árbitro de caracterización | `npm test` (raíz) | **235/235 OK, 0 fallos** |
-| Tests del cliente | `npm test` (`client-v2`) | **309 passed, 0 skipped** (50 archivos) |
+| Tests del cliente | `npm test` (`client-v2`) | **312 passed, 0 skipped** (50 archivos) |
 | Tipos | `npx tsc -b` (`client-v2`) | **sin errores** |
 | Whitespace | `git diff --check` | **sin errores** |
 | Legado | `git diff -- client/ contracts/ installed_contracts/ migrations/ build/ server.js secret.js` | **vacío** |
@@ -121,7 +120,9 @@ Tests nuevos del módulo (todos en verde): `delivery-crypto` (9),
 `download-clients` (2), `download-sink` (6), `dataset-download` (4),
 `useDeliverKeys` (5), `useAllowWithdrawal` (5), `useRecovery` (8),
 `useBuyerDownload` (4), `PrivateKeyModal` (5), `DeliverKeysDialog` (5) y la
-ampliación de `SellerSalesList`/`useBuyerDatasets`.
+ampliación de `SellerSalesList`/`useBuyerDatasets`. La validación manual añadió
+además los arreglos **A-56** (`purchase.test.ts`, pubkey con `chainId`) y
+**A-57** (`SellerSalesList.test.tsx`, «Collecting…» por fila).
 
 ## 4. Desviaciones y observaciones
 
@@ -140,11 +141,16 @@ ampliación de `SellerSalesList`/`useBuyerDatasets`.
 4. **Clave privada como `string`**: JavaScript no permite borrar de forma segura
    una cadena de memoria. Se limpia el estado del campo tras enviar y no se
    persiste ni registra; el riesgo residual se deja para evolución.
-5. **Validación manual T1-T8 pendiente de ejecución en navegador**. El agente no
-   opera Chrome; el kit
-   (`validacion_manual/018-entrega-claves-recuperacion/`) queda preparado y la
-   fila del índice lo marca como pendiente, sin inventar fecha ni ejecutor. La
-   verificación automática sí se ha ejecutado completa.
+5. **Validación manual T1-T8 ejecutada** (2026-12-06; navegador y servicios
+   reales): T2 (autorización y cobro temprano), T3 (recuperación al 100 % y
+   compra deshecha), T4 (descarga+descifrado de 5 MiB), T5 (descarga con venta
+   cerrada, A-19), T7 (Service Worker, scope `/`) y T8 (2 GiB en 72 partes,
+   SHA-256 idéntico) en verde. T6 se omitió por decisión del operador y quedó
+   cubierto por `download-clients.test.ts`; T1 paso 4 quedó cubierto por
+   `useDeliverKeys.test.tsx:104` (RN-22). Registro en
+   `validacion_manual/018-entrega-claves-recuperacion/pruebas-ui.md` y en el
+   índice. La validación destapó y motivó dos correcciones: **A-56** (la pubkey
+   se recuperaba de un hash sin `chainId`) y **A-57** («Collecting…» compartido).
 6. **P2/P2b, la apelación humana y A-01** quedan fuera por la enmienda
    2026-12-06; el rechazo (`rejectPassword`) permanece congelado en el contrato
    pero no se expone en el cliente nuevo.
@@ -152,27 +158,16 @@ ampliación de `SellerSalesList`/`useBuyerDatasets`.
    `kubo-rpc-client` y son previos a S-05; `native-file-system-adapter` no
    aporta dependencias de runtime.
 
-## 5. Readiness y mensaje de commit (T040, sin ejecutar)
+## 5. Readiness y commits
 
-- Código, tests, tipos y comprobaciones de integridad en verde; legado y tests
+- Código, tests, tipos, integridad y validación manual en verde; legado y tests
   congelados intactos; única dependencia aprobada.
-- Bloqueante no automático: ejecutar la validación manual T1-T8 (incluida la
-  descarga de 2 GB con memoria acotada) antes de cerrar el módulo.
-- **No se crea ningún commit** sin confirmación explícita del usuario.
-
-Mensaje de commit propuesto (para cuando se autorice):
-
-```text
-S-05: entrega de claves, autorización y recuperación (modernizado)
-
-Implementa en client-v2 la entrega ECIES autoconsistente de IV+clave,
-la autorización idempotente del comprador, la recuperación inclusiva al
-100 % y la descarga y descifrado reales en streaming a disco, también en
-operaciones cerradas. Corrige A-14 (trato de claves), A-27 (modal único)
-y A-19 (descarga real); P2/P2b, la apelación humana y A-01 quedan fuera
-por la enmienda 2026-12-06. Añade native-file-system-adapter según
-stack §9 (2026-12-06); ECIES sin eth-ecies.
-
-No cambian el legado (client/, contracts/, migrations/, build/,
-server.js, secret.js) ni los tests congelados: el árbitro sigue 235/235.
-```
+- Commits (con confirmación explícita del usuario; integrados en `main` vía PR
+  #8, merge `dad10d3e`):
+  - `915c42bf` fix(018): recuperar la clave pública de compra con chainId (A-56)
+  - `d043dab5` feat(018): entrega de claves, autorización y recuperación (S-05)
+  - `c0618243` feat(018): entrega de claves en ventas y estado por fila (A-57)
+  - `b4463b81` docs(018): especificación, decisiones y anomalías de S-05
+  - `6c2fe84d` docs(validacion): kit y resultados T1-T8 de S-05
+- Árbitro tras el merge: `npm test` (raíz) **235/235, 0 fallos**; árbol de
+  trabajo limpio y `main` sincronizado con `origin/main`.
