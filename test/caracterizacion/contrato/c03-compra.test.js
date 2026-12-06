@@ -5,6 +5,9 @@
  * Evidencia: Marketplace.sol:232-273 (purchaseDataset), 284-304
  * (withdrawTransactionBalance), 391-400 (registerPublicKey), 236 (>=),
  * 239-243 (refund), 247 (balance += total), 267 (custodia del comprador).
+ * CAMBIO S-03 (decisión A-04): purchaseDataset verifica on-chain que el
+ * owner indicado es el propietario registrado; los tests de RN-15 pasan a
+ * esperar revert y ausencia de dinero congelado (comportamiento DESTINO).
  *
  * Método: ejecución del bytecode real en la EVM ya instalada con
  * timestamps controlados. Los valores esperados (saldos en wei, gas,
@@ -186,9 +189,14 @@ describe('c03-compra: RN-19 — el reloj de recuperación del comprador arranca 
   });
 });
 
-describe('c03-compra: RN-15 — el pago se liga al owner que diga el índice, sin verificar propiedad', function () {
-  it('CONGELA comportamiento actual (RN-15): comprar un dataset de vendedorA "a" vendedorB prospera (paga el precio)', async function () {
+// CAMBIO con decisión A-04 (modernización S-03): la compra verifica
+// on-chain que el owner indicado es el propietario registrado. El
+// comportamiento congelado original (comprar a un owner erróneo prospera y
+// congela el dinero) queda sustituido por el DESTINO.
+describe('c03-compra: RN-15/A-04 — la compra verifica on-chain que el owner indicado es el propietario', function () {
+  it('CONGELA comportamiento DESTINO (RN-15/A-04): comprar un dataset de vendedorA "a" vendedorB revierte y no mueve dinero', async function () {
     const m = await base();
+    const antes = await m.saldo('comprador');
     const r = await m.llamar({
       de: 'comprador',
       funcion: 'purchaseDataset',
@@ -197,19 +205,51 @@ describe('c03-compra: RN-15 — el pago se liga al owner que diga el índice, si
       valorWei: WEI.dosETH,
       timestamp: 3400,
     });
-    // No se comprueba que vendedorB sea el propietario del dataset: la TX
-    // prospera y el dinero queda en la custodia de vendedorB.
+    // A-04: vendedorB no es el propietario registrado del dataset: revierte.
+    assert.strictEqual(r.ok, false);
+    const despues = await m.saldo('comprador');
+    // Sin compra no hay transferencia de valor (solo el gas quemado).
+    assert.strictEqual(BigInt(despues), BigInt(antes) - BigInt(r.gasUsed.toString()));
+    // No queda custodia ni para el owner erróneo ni para el real:
+    for (const owner of ['vendedorB', 'vendedorA']) {
+      const bal = await m.leer({
+        de: 'comprador',
+        funcion: 'getTransactionBalance',
+        tipos: ['bytes32', 'address', 'address'],
+        args: [X4, DIRECCIONES.comprador.hex, DIRECCIONES[owner].hex],
+      });
+      assert.strictEqual(m.uint(bal), '0');
+    }
+  });
+
+  it('CONGELA comportamiento DESTINO (RN-15/A-04): comprar al propietario REAL prospera y la custodia queda ligada a él', async function () {
+    const m = await base();
+    const r = await m.llamar({
+      de: 'comprador',
+      funcion: 'purchaseDataset',
+      tipos: ['bytes32', 'address'],
+      args: [X4, DIRECCIONES.vendedorA.hex],
+      valorWei: WEI.dosETH,
+      timestamp: 3500,
+    });
     assert.strictEqual(r.ok, true);
     const bal = await m.leer({
       de: 'comprador',
       funcion: 'getTransactionBalance',
       tipos: ['bytes32', 'address', 'address'],
-      args: [X4, DIRECCIONES.comprador.hex, DIRECCIONES.vendedorB.hex],
+      args: [X4, DIRECCIONES.comprador.hex, DIRECCIONES.vendedorA.hex],
     });
     assert.strictEqual(m.uint(bal), WEI.dosETH);
+    const balErroneo = await m.leer({
+      de: 'comprador',
+      funcion: 'getTransactionBalance',
+      tipos: ['bytes32', 'address', 'address'],
+      args: [X4, DIRECCIONES.comprador.hex, DIRECCIONES.vendedorB.hex],
+    });
+    assert.strictEqual(m.uint(balErroneo), '0');
   });
 
-  it('CONGELA comportamiento actual (RN-15): el owner erróneo no puede retirar (no es propietario del dataset): dinero congelado', async function () {
+  it('CONGELA comportamiento DESTINO (RN-15/A-04): el owner erróneo no puede retirar y no retiene custodia (sin dinero congelado)', async function () {
     const m = await base();
     const r = await m.llamar({
       de: 'vendedorB',
@@ -218,30 +258,14 @@ describe('c03-compra: RN-15 — el pago se liga al owner que diga el índice, si
       args: [DIRECCIONES.comprador.hex, X4],
       timestamp: 8000,
     });
+    // onlyDataOwner: vendedorB no es propietario del dataset.
     assert.strictEqual(r.ok, false);
-  });
-
-  it('CONGELA comportamiento actual (RN-15): el propietario real retira 0 (su custodia propia está vacía): el dinero sigue congelado', async function () {
-    const m = await base();
-    const antes = await m.saldo('vendedorA');
-    const r = await m.llamar({
-      de: 'vendedorA',
-      funcion: 'withdrawTransactionBalance',
-      tipos: ['address', 'bytes32'],
-      args: [DIRECCIONES.comprador.hex, X4],
-      timestamp: 432001,
-    });
-    // La llamada de vendedorA (sí es data owner del id) prospera pero su
-    // transactionStatus propio está vacío: transfiere 0.
-    assert.strictEqual(r.ok, true);
-    const despues = await m.saldo('vendedorA');
-    assert.strictEqual(BigInt(despues), BigInt(antes) - BigInt(r.gasUsed.toString()));
-    // Y el dinero de la custodia de vendedorB sigue intacto:
+    // La única custodia es la del propietario real, intacta:
     const bal = await m.leer({
       de: 'comprador',
       funcion: 'getTransactionBalance',
       tipos: ['bytes32', 'address', 'address'],
-      args: [X4, DIRECCIONES.comprador.hex, DIRECCIONES.vendedorB.hex],
+      args: [X4, DIRECCIONES.comprador.hex, DIRECCIONES.vendedorA.hex],
     });
     assert.strictEqual(m.uint(bal), WEI.dosETH);
   });

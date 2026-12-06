@@ -15,7 +15,7 @@
       "paso": "despliegue del contrato (lo paga el owner)",
       "de": "owner",
       "ok": true,
-      "gasUsed": "3747869",
+      "gasUsed": "3762153",
       "timestamp": 1000
     },
     {
@@ -64,7 +64,7 @@
       "paso": "comprador compra X pagando 2.05 (el cliente flota: RN-23)",
       "de": "comprador",
       "ok": true,
-      "gasUsed": "315526",
+      "gasUsed": "315920",
       "timestamp": 9030
     },
     {
@@ -113,7 +113,7 @@
       "paso": "comprador compra Y con 1 ETH exacto",
       "de": "comprador",
       "ok": true,
-      "gasUsed": "292948",
+      "gasUsed": "293342",
       "timestamp": 9110
     },
     {
@@ -147,11 +147,11 @@
   ],
   "estadoFinal": {
     "saldos": {
-      "owner": "0x36372cf33e3beff84c",
+      "owner": "0x36372cf33e3befc080",
       "admin": "0x056bc75e2d63100000",
       "vendedorA": "0x058625861c543e6b30",
       "vendedorB": "0x056bc75e2d63100000",
-      "comprador": "0x055005f0c6143b9f52",
+      "comprador": "0x055005f0c6143b9c3e",
       "tercero": "0x056bc75e2d630e0543",
       "contrato": "0x"
     },

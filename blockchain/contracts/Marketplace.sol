@@ -313,6 +313,8 @@ contract Marketplace is Ownable, Destructible, Pausable {
     payable
     public {
         require(datasetActive[id] == true);
+        // A-04: the indicated owner must be the registered owner of the dataset.
+        require(dataOwner[owner][id] == true);
         require(msg.value >= datasetById[id].price);
         require(transactionStatus[owner][id][msg.sender].purchased != true);
 
