@@ -46,3 +46,4 @@
 | 2026-12-07 | 019-busqueda-indice-catalogo | UI manual T1-T11 (navegación, total/parcial, convergencia, igualdad, paginación, solo activos, una lectura, UI única) | 11/11 ok |
 | 2026-12-07 | 020-emergencia-ciclo-vida | Validación automática (árbitro 235/235, Hardhat 39/39, cliente 364/364, `build`) | ok |
 | 2026-12-07 | 020-emergencia-ciclo-vida | UI manual T1-T10 (MetaMask, cadena local; T9 por RPC y T10 con RPC caído revertido) | 10/10 ok |
+| 2026-12-07 | 023-deuda-cliente-nuevo | UI manual MetaMask (A-50..A-53) confirmada por el operador | ok |
