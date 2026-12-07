@@ -96,14 +96,16 @@ migrations/             1_initial_migration.js, 2_deploy_contracts.js — legado
 build/contracts/        artefactos compilados legacy (no editar)
 blockchain/             contrato portado a Solidity 0.8 (Hardhat); artifacts/ generados
 client/                 cliente legado: React 16 + IPFS + cifrado; node_modules presente
-client-v2/              cliente nuevo: Vite + React 19 + TS + Vitest; UI de S-02 en src/components/catalog
+client-v2/              cliente nuevo: Vite + React 19 + TS + Vitest; shell retro-futurista
+                        (Fase 10, spec 021) y UI de catálogo (S-02) en src/components/catalog
 catalog-api/            índice derivado del catálogo (S-02): node:http + pg, migraciones y tests
 server.js               Express + ipfs-cluster-api (puerto 3001 por defecto) — legado
 docker-compose.yml      entorno de demo: Postgres 16 + Kubo + IPFS Cluster
 test/                   test/TestMarketplace.js (comentado, legado) y
                         test/caracterizacion/ (red congelada, árbitro: 235 tests)
-specs/                  specs de la modernización (000 reconocimiento, 001-010 módulos,
-                        011 entorno) y registro de anomalías (000-reconocimiento/)
+specs/                  specs de la modernización (000 reconocimiento; 001-010 inversas;
+                        011 entorno; 012-021 implementación de S-01..S-09 y Fase 10 UI)
+                        y registro de anomalías (000-reconocimiento/)
 secret.js               material sensible (NO leer, NO mostrar, NO modificar)
 ipfs-config/            configuración del clúster IPFS local
 .specify/               andamiaje Spec Kit; memory/ solo constitution.md

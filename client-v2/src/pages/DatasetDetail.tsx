@@ -39,7 +39,7 @@ export default function DatasetDetail() {
   if (view.idError) {
     return (
       <main className="mx-auto max-w-3xl p-8">
-        <h1 className="text-2xl font-bold tracking-tight">Dataset</h1>
+        <h1 className="font-display text-2xl font-bold uppercase tracking-[0.08em]">Dataset</h1>
         <p role="alert" className="mt-4 text-sm text-destructive">
           Invalid dataset identifier: {view.idError}
         </p>
@@ -53,7 +53,7 @@ export default function DatasetDetail() {
 
   return (
     <main className="mx-auto max-w-3xl p-8">
-      <h1 className="text-2xl font-bold tracking-tight">Dataset</h1>
+      <h1 className="font-display text-2xl font-bold uppercase tracking-[0.08em]">Dataset</h1>
       <p className="mt-1 break-all font-mono text-xs text-muted-foreground">
         {view.id ?? rawId}
       </p>

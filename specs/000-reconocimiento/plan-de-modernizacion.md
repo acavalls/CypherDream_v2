@@ -23,7 +23,7 @@
    inventario completo de cambios de comportamiento autorizados.
 4. **Estrangulamiento**: el sistema nuevo se construye dominio a
    dominio; el sistema viejo queda levantable como referencia hasta el
-   corte final (Fase 10).
+   corte final (Fase 11).
 
 ## 1. Qué se moderniza (los cinco frentes)
 
@@ -83,13 +83,39 @@ comportamiento actual (sin disputas) es lo que se documenta»). Esta enmienda no
 altera el comportamiento congelado ni los 235 tests del árbitro. El detalle de
 estos puntos vive en `backlog-evolucion.md` §3.
 
-### Fase 10 — S-10 Gobernanza, corte y cierre
+### Fase 10 — UI retro-futurista del cliente nuevo
+
+- Enmienda 2026-12-07 (negocio: titular del repositorio): se inserta esta
+  fase ANTES de la gobernanza y el corte. Reutiliza los assets y textos
+  originales con un look retro-futurista NUEVO (rosa neón, morado
+  profundo, azul eléctrico), conforme a la decisión de stack §8
+  («look NUEVO, no réplica de Bootstrap»). Spec:
+  `specs/021-interfaz-retro-futurista/`.
+- Stack ya aprobado (decisión §7/§9): Vite + React 19 + TypeScript +
+  Tailwind v3 + shadcn/ui. Sin dependencias nuevas: la fuente de display
+  se sirve como recurso web y el acordeón usa `<details>` nativo.
+- Se preservan rutas, textos y `aria` que asertan los tests de cliente;
+  el estilo visual no está congelado por ningún test de caracterización
+  (decisión §8, punto de Impacto).
+- Pantallas: Home (hero, «What is CypherDream?», «Buy biological data»,
+  «Join the revolution»), Tutorial (reescrito al comportamiento ACTUAL:
+  plazo de 5 días, sin disputas, claves solo del vendedor), Marketplace,
+  DatasetDetail, Profile, MyDatasets, PublishDataset y paneles de
+  emergencia/catálogo.
+- **Salida de la fase**: shell con Layout/Navbar/Footer, tokens y assets
+  aplicados; `npm test` (raíz) 235/235 y `npm run build` del cliente en
+  verde.
+
+### Fase 11 — S-10 Gobernanza, corte y cierre
 
 - Rotación TOTAL de credenciales en el corte (acta §2.7): secret.js
   fuera del repositorio, Infura nuevo, material antiguo no reutilizado.
 - Limpieza de trabajos abandonados (A-29), `npm audit` (A-13),
   retirada del cliente viejo y de server.js (cutover final).
 - Revisión constitucional final y cierre de la fase de modernización.
+- **Nota de lectura**: las referencias a «Fase 10» que aluden al corte en
+  documentos cerrados (specs 011-020) se interpretan como esta Fase 11
+  tras la enmienda del 2026-12-07. No se reescribe el histórico.
 
 ## 3. Ciclo de trabajo por fase (framework Spec Kit)
 
@@ -157,7 +183,7 @@ Tras cada extracción/implementación: `node test/caracterizacion/run.js`
 en verde + levantar el entorno de demo (docker-compose + contrato
 desplegado + cliente nuevo `npm run dev`) y verificar la pantalla del
 dominio. El cliente viejo queda disponible como referencia de
-comparación hasta el cutover de la Fase 10.
+comparación hasta el cutover de la Fase 11.
 
 ## 6. Estado de aprobaciones
 
@@ -167,6 +193,9 @@ comparación hasta el cutover de la Fase 10.
 - Partición S-01..S-10: APROBADA por el negocio (2026-12-02), primer
   hito de la Fase 0 (aprobación registrada en
   propuesta-particion-specs.md).
+- Enmienda de fases: APROBADA por el negocio (2026-12-07). La UI
+  retro-futurista pasa a ser Fase 10 y la gobernanza/corte pasa a ser
+  Fase 11. No altera el comportamiento congelado ni los 235 tests.
 
 ## 7. Backlog de evolución del producto
 
