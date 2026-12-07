@@ -147,6 +147,14 @@ resultado; no disponible en todo el registro), **NEGOCIO** (quién y cuándo).
   nueva: el negocio no considera el sistema en producción (primera
   evidencia del estado real de despliegue). La exposición del material
   versionado persiste mientras tanto (R3 sigue vivo).
+- **Actualización 2026-12-07** (cierre de la Fase 11,
+  `specs/022-gobernanza-corte-cierre/`): `secret.js` y `truffle.js` retirados
+  del árbol (solo en historial git). El negocio (titular, 2026-12-07) declara
+  que **ya no dispone del proyecto de Infura**: el ID publicado deja de ser una
+  credencial activa y se redacta en la documentación (aquí y en
+  `registro-riesgos.md` R3). El mnemónico de `secret.js` permanece solo en el
+  historial; su rotación/valor es una cuestión de negocio independiente. T013
+  de la Fase 11 queda cerrada con esta declaración.
 
 ## A-06 — La publicación toca dos sistemas sin atomicidad: contrato e índice pueden quedar a medias
 

@@ -79,9 +79,11 @@ versionado es el mismo que ya usaba el árbitro desde la Fase 0.
 
 - `git ls-files secret.js` = **0**; `secret.js` no existe en el árbol y está en
   `.gitignore`.
-- Sin ID de Infura en el árbol de código (solo referencias documentales
-  genéricas). La invalidación real del proyecto de Infura la ejecuta el negocio
-  (T013, fuera del repositorio).
+- Sin ID de Infura en el árbol: el único literal que quedaba
+  (`registro-riesgos.md` R3) se redacta el 2026-12-07. El negocio (titular,
+  2026-12-07) declara que ya no dispone del proyecto de Infura, por lo que el
+  ID publicado no es una credencial activa; T013 queda cerrada. El material
+  sensible solo permanece en el historial git.
 
 ## 3. Verificación ejecutada
 
@@ -119,4 +121,6 @@ versionado es el mismo que ya usaba el árbitro desde la Fase 0.
   Infura en el árbol.
 - Commits creados por el agente a petición explícita del usuario (2026-12-07);
   la PR, el merge y el despliegue los realiza el negocio.
-- Pendiente exclusivamente de negocio: rotación real de Infura (T013).
+- T013 (Infura) cerrada el 2026-12-07: el negocio declara que ya no dispone del
+  proyecto; el ID publicado deja de ser una credencial activa y se redacta de la
+  documentación.

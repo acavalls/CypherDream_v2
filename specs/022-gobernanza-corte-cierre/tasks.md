@@ -40,4 +40,7 @@
 
 - [x] T011 Actualizar `AGENTS.md` y plan.
 - [x] T012 Revisión de cumplimiento constitucional (PASS).
-- [ ] T013 Confirmar por el negocio la rotación real de Infura (fuera del repo).
+- [x] T013 Confirmar por el negocio la rotación real de Infura (fuera del repo).
+  Cerrada el 2026-12-07: el negocio (titular) declara que ya no dispone del
+  proyecto de Infura; el ID publicado no es una credencial activa y queda
+  redactado en la documentación (A-05/R3).
