@@ -8,3 +8,6 @@ secret.js
 # Las de los subproyectos (client-v2, blockchain, catalog-api) y el vendor
 # del árbitro tienen su propio tratamiento.
 /node_modules/
+
+# Runtime del script de arranque local (logs y PIDs)
+/.dev-stack/
