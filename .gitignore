@@ -11,3 +11,6 @@ secret.js
 
 # Runtime del script de arranque local (logs y PIDs)
 /.dev-stack/
+
+# Configuración local (solo se versiona .env.example)
+/.env

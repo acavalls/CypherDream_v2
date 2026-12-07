@@ -8,6 +8,10 @@
 #   3. Cadena local Hardhat en 127.0.0.1:8545 y despliegue del contrato.
 #   4. Cliente nuevo (Vite) en http://localhost:5173.
 #
+# La configuración se toma de `.env` en la raíz del repo (si no existe, se crea
+# a partir de `.env.example`). Tras el despliegue, el script añade a ese mismo
+# `.env` la dirección del contrato y las variables `VITE_*`.
+#
 # Uso:
 #   ./scripts/dev-stack.sh            # = up
 #   ./scripts/dev-stack.sh up
@@ -16,13 +20,13 @@
 #   ./scripts/dev-stack.sh down        # para app y contenedores (conserva datos)
 #   ./scripts/dev-stack.sh down --wipe # además borra los volúmenes (datos)
 #
-# Requisitos: Node.js 20+, npm y Docker con el daemon en marcha.
-# Las dependencias de los subproyectos se instalan solas si faltan.
+# Requisitos: Node.js 20+ (con `process.loadEnvFile`), npm y Docker con el
+# daemon en marcha. Las dependencias de los subproyectos se instalan solas si
+# faltan.
 #
 # Notas de estado actual:
 #   - El contrato se despliega con `--network localhost` (el script `npm run
 #     deploy` apunta a la red en proceso; ver anomalía A-60).
-#   - La dirección desplegada se escribe en client-v2/.env.local.
 #   - Los procesos se lanzan desacoplados (setsid); sus logs y PIDs quedan en
 #     .dev-stack/. Este directorio está ignorado por git.
 
@@ -33,16 +37,34 @@ RUNTIME="$ROOT/.dev-stack"
 LOGS="$RUNTIME/logs"
 PIDS="$RUNTIME/pids"
 
-HARDHAT_PORT=8545
-CATALOG_PORT=3002
-VITE_PORT=5173
-CHAIN_ID=31337
-RPC_URL="http://127.0.0.1:${HARDHAT_PORT}"
-DATABASE_URL="${DATABASE_URL:-postgres://demo:demo@127.0.0.1:5432/indice}"
-
 log() { printf '\033[1;36m[dev-stack]\033[0m %s\n' "$*"; }
 ok()  { printf '\033[1;32m[dev-stack]\033[0m %s\n' "$*"; }
 err() { printf '\033[1;31m[dev-stack]\033[0m %s\n' "$*" >&2; }
+
+# Cargar la configuración local (.env en la raíz). Si falta, se crea desde
+# .env.example para que cualquiera pueda arrancar sin configurar nada.
+ENV_FILE="$ROOT/.env"
+ENV_EXAMPLE="$ROOT/.env.example"
+if [ ! -f "$ENV_FILE" ]; then
+  if [ -f "$ENV_EXAMPLE" ]; then
+    cp "$ENV_EXAMPLE" "$ENV_FILE"
+    log "No existía .env; creado a partir de .env.example."
+  else
+    err "Falta $ENV_FILE y $ENV_EXAMPLE."
+    exit 1
+  fi
+fi
+set -a
+# shellcheck disable=SC1090
+. "$ENV_FILE"
+set +a
+
+HARDHAT_PORT="${HARDHAT_PORT:-8545}"
+CATALOG_PORT="${CATALOG_API_PORT:-3002}"
+VITE_PORT="${VITE_PORT:-5173}"
+CHAIN_ID="${CHAIN_ID:-31337}"
+RPC_URL="${RPC_URL:-http://127.0.0.1:${HARDHAT_PORT}}"
+DATABASE_URL="${DATABASE_URL:-postgres://demo:demo@127.0.0.1:5432/indice}"
 
 need() {
   command -v "$1" >/dev/null 2>&1 || { err "Falta '$1' en el PATH."; exit 1; }
@@ -104,6 +126,19 @@ ensure_deps() {
       ( cd "$dir" && npm install )
     fi
   fi
+}
+
+# set_env_var <fichero> <CLAVE> <valor>: fija CLAVE=valor en el fichero sin
+# duplicar la entrada (reemplaza la existente o la añade al final).
+set_env_var() {
+  local file="$1" key="$2" value="$3" tmp
+  tmp="$(mktemp)"
+  awk -v k="$key" -v v="$value" '
+    index($0, k "=") == 1 { print k "=" v; found = 1; next }
+    { print }
+    END { if (!found) print k "=" v }
+  ' "$file" >"$tmp"
+  mv "$tmp" "$file"
 }
 
 start_bg() {
@@ -190,12 +225,10 @@ up() {
   fi
   ok "Contrato desplegado en $address"
 
-  log "Escribiendo client-v2/.env.local ..."
-  cat >"$ROOT/client-v2/.env.local" <<EOF
-VITE_CONTRACT_ADDRESS=$address
-VITE_CHAIN_ID=$CHAIN_ID
-VITE_RPC_URL=$RPC_URL
-EOF
+  log "Añadiendo la dirección del contrato y las variables VITE_* a .env ..."
+  set_env_var "$ENV_FILE" VITE_CONTRACT_ADDRESS "$address"
+  set_env_var "$ENV_FILE" VITE_CHAIN_ID "$CHAIN_ID"
+  set_env_var "$ENV_FILE" VITE_RPC_URL "$RPC_URL"
 
   log "Arrancando catalog-api en 127.0.0.1:${CATALOG_PORT} ..."
   start_bg catalog "$ROOT/catalog-api" \
@@ -203,11 +236,12 @@ EOF
     MARKETPLACE_ADDRESS="$address" \
     CHAIN_ID="$CHAIN_ID" \
     DATABASE_URL="$DATABASE_URL" \
+    CATALOG_API_PORT="$CATALOG_PORT" \
     npm start
   wait_for_http "http://127.0.0.1:${CATALOG_PORT}/catalog-api/health" "catalog-api"
 
   log "Arrancando el cliente Vite en http://localhost:${VITE_PORT} ..."
-  start_bg vite "$ROOT/client-v2" npm run dev -- --strictPort
+  start_bg vite "$ROOT/client-v2" npm run dev -- --strictPort --port "$VITE_PORT"
   wait_for_port "$VITE_PORT" "Vite"
 
   cat <<EOF
@@ -224,6 +258,7 @@ $(ok "Stack de CypherDream v2 arriba.")
     "test test test test test test test test test test test junk"
   (claves completas en ${LOGS}/hardhat.log).
 
+  Configuración: .env (raíz; el script añade VITE_CONTRACT_ADDRESS)
   Logs:  ${LOGS}/
   Estado: ./scripts/dev-stack.sh status
   Parar:  ./scripts/dev-stack.sh down
@@ -273,7 +308,7 @@ down() {
 }
 
 status() {
-  local name
+  local name state
   for name in hardhat catalog vite; do
     if pid_running "$name"; then
       state="up (pid $(cat "$PIDS/$name.pid"))"
@@ -309,7 +344,7 @@ logs() {
 }
 
 usage() {
-  sed -n '2,34p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+  sed -n '2,31p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
 
 cmd="${1:-up}"
