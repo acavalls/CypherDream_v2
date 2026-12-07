@@ -6,10 +6,10 @@
  * Principio IV).
  *
  * Qué hace:
- *  - Despliega el bytecode real de build/contracts/Marketplace.json
- *    (verificado idéntico al código actual por
- *    verificar-artefacto.js, salvo el hash swarm de metadatos, que no
- *    es código ejecutable).
+ *  - Despliega el bytecode real del contrato portado
+ *    (blockchain/artifacts/contracts/Marketplace.sol/Marketplace.json,
+ *    Solidity 0.8 + OpenZeppelin 5), versionado como referencia del
+ *    árbitro.
  *  - Crea cuentas deterministas (claves privadas fijas -> direcciones
  *    fijas congelables) y las financia escribiendo directamente en el
  *    trie del estado.
@@ -50,28 +50,15 @@ LevelUP.prototype.createWriteStream = function () {
 };
 
 /*
- * ARTEFACTO: desde la Fase 0 de la modernización (spec 011, decisión §3
- * de decisiones-de-diseno-stack.md), el artefacto de referencia es el
- * portado (blockchain/artifacts/..., Solidity 0.8 + OpenZeppelin 5): el
- * master on-chain se regeneró con esa autorización y el árbitro custodia
- * el comportamiento del contrato de Fase 0. El artefacto histórico
- * congelado (build/contracts/Marketplace.json) sigue ejecutable
- * apuntando ARTEFACTO_011 a él (su master de 2026-12-01 queda en el
- * historial git). El hardfork de la VM se selecciona en consecuencia:
- * constantinople para el portado 0.8 (usa SHL/SHR/SAR/CREATE2, INVALID
- * en byzantium), byzantium (por defecto de la VM 2.4.0) para el
- * histórico.
+ * ARTEFACTO (Fase 0 + Fase 11): la única referencia del árbitro es el
+ * contrato portado (blockchain/artifacts/..., Solidity 0.8 +
+ * OpenZeppelin 5), versionado desde la Fase 11 para que un clon limpio no
+ * dependa del árbol legado. La VM usa constantinople: el portado 0.8 usa
+ * SHL/SHR/SAR/CREATE2 (INVALID en byzantium).
  */
-const RUTA_ARTEFACTO_HISTORICO = path.join(RAIZ, 'build', 'contracts', 'Marketplace.json');
-const RUTA_ARTEFACTO_NUEVO = path.join(
+const RUTA_ARTEFACTO = path.join(
   RAIZ, 'blockchain', 'artifacts', 'contracts', 'Marketplace.sol', 'Marketplace.json'
 );
-const RUTA_ARTEFACTO = process.env.ARTEFACTO_011
-  ? path.resolve(process.env.ARTEFACTO_011)
-  : (require('fs').existsSync(RUTA_ARTEFACTO_NUEVO)
-    ? RUTA_ARTEFACTO_NUEVO
-    : RUTA_ARTEFACTO_HISTORICO);
-const ES_ARTEFACTO_NUEVO = RUTA_ARTEFACTO === RUTA_ARTEFACTO_NUEVO;
 const ARTEFACTO = require(RUTA_ARTEFACTO);
 
 // Claves privadas fijas -> direcciones deterministas congelables.
@@ -118,7 +105,7 @@ class Mundo {
     // Hardfork según artefacto: constantinople para el portado 0.8 (ver
     // comentario del bloque ARTEFACTO arriba), byzantium para el
     // histórico (su hardfork original).
-    const vm = new VM(ES_ARTEFACTO_NUEVO ? { hardfork: 'constantinople' } : {});
+    const vm = new VM({ hardfork: 'constantinople' });
 
     // Financiación directa en el trie (warmCache de runTx lee del trie).
     for (const nombre of Object.keys(DIRECCIONES)) {

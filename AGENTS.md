@@ -5,33 +5,33 @@
 CypherDream es "a biological data marketplace and a scientific services
 platform" (README.md:1-2). Internamente el paquete se llama `newmarketplace`
 (package.json:2). Es un marketplace de datos biológicos sobre Ethereum con
-almacenamiento off-chain en IPFS:
+almacenamiento off-chain en IPFS. Tras la Fase 11 (corte, 2026-12-07) solo
+existe la versión modernizada:
 
-- **Contrato inteligente**: `contracts/Marketplace.sol` (Solidity `^0.4.24`,
-  Marketplace.sol:1), hereda de Ownable, Destructible y Pausable de zeppelin
-  local (Marketplace.sol:3-7). Gestiona registro de datasets, compra,
-  entrega de IV/clave cifradas, retiradas con 5 % de comisión
-  (Marketplace.sol:294-297) y periodo de espera de 5 minutos
-  (Marketplace.sol:35).
-- **Servidor HTTP**: `server.js`, Express con endpoint `POST /api` que fija
-  un CID en el clúster IPFS local (server.js:5-6, 18-29).
-- **Cliente**: `client/`, React 16 con react-app-rewired
-  (client/package.json:25, scripts), integración IPFS y cifrado
-  (client/src/ipfs.js; dependencias crypto-js, eth-ecies, @cubbit/enigma en
-  client/package.json:5-18).
+- **Contrato inteligente**: `blockchain/contracts/Marketplace.sol`
+  (Solidity `^0.8.24`, OpenZeppelin 5: `Ownable` + `Pausable`; sin
+  `Destructible` por P12). Gestiona registro de datasets, compra, entrega de
+  IV/clave cifradas, retiradas con 5 % de comisión y plazos de negocio de 5
+  días. Su artefacto compilado
+  (`blockchain/artifacts/contracts/Marketplace.sol/Marketplace.json`) está
+  versionado porque es la referencia del árbitro.
+- **Cliente**: `client-v2/`, Vite + React 19 + TypeScript + Vitest +
+  TanStack Query + Tailwind/shadcn. Consume el contrato por ABI vendada
+  (`client-v2/src/lib/marketplace-abi.json`) y `VITE_CONTRACT_ADDRESS`.
+- **Índice del catálogo**: `catalog-api/` (`node:http` + PostgreSQL; A-06).
+- **Entorno de demo**: `docker-compose.yml` (Postgres + Kubo + IPFS Cluster,
+  decisiones §4 y §6).
 
-En la fase de modernización se añadió (sin tocar lo anterior): el contrato
-portado a Solidity 0.8 en `blockchain/` (candidato a sustituir al legado,
-decisión §3), el shell del cliente nuevo `client-v2/` (Vite+React 19+TS,
-decisión §7), el entorno de demo `docker-compose.yml` (Postgres+Kubo+
-Cluster, decisiones §4 y §6) y, con S-02, el índice derivado del catálogo
-`catalog-api/` (`node:http` + PostgreSQL; A-06). Ver `Estructura` más abajo.
+El árbol legado (`contracts/`, `installed_contracts/`, `migrations/`,
+`build/`, `client/`, `server.js`, `truffle*.js`, `secret.js` y
+`test/TestMarketplace.*`) se retiró en la Fase 11 por decisión del negocio
+(titular, 2026-12-07). Solo permanece en el historial git.
 
 ## Constitución (obligatoria antes de cualquier trabajo)
 
 Lee y respeta `.specify/memory/constitution.md`. La fase de documentación y
-protección quedó CERRADA; estamos en fase de **modernización** (v2.0.0,
-ratificada 2026-11-17, modificada 2026-12-02). Principios en vigor:
+protección quedó CERRADA; estamos en fase de **modernización** (v2.2.0,
+ratificada 2026-11-17, modificada 2026-12-03). Principios en vigor:
 
 1. **El comportamiento actual es sagrado POR DEFECTO**: ningún cambio de
    comportamiento observable sin decisión de negocio registrada en
@@ -58,9 +58,9 @@ ratificada 2026-11-17, modificada 2026-12-02). Principios en vigor:
 Restricciones vigentes: evidencia obligatoria (fichero:línea, dato real o
 testimonio del negocio) en toda afirmación (constitution.md:104-107); los
 hallazgos se registran, no se corrigen, salvo dentro del módulo con
-decisión registrada (constitution.md:108-111); no se tocan `secret.js`,
-`truffle.js`, `truffle-config.js`, `migrations/` ni `build/` sin
-autorización de la spec del módulo (constitution.md:112-114); sin
+decisión registrada (constitution.md:108-111); el material sensible o legado
+retirado en la Fase 11 (`secret.js`, `truffle*.js`, `migrations/`, `build/`,
+`client/`, `server.js`) no se reintroduce sin decisión de negocio; sin
 despliegues a redes nuevas (constitution.md:115-117).
 
 Esta guía no sustituye a la constitución: si hay conflicto, gana la
@@ -78,35 +78,31 @@ constitución.
 | Migrar índice del catálogo (S-02) | `npm run migrate` en `catalog-api/` (PostgreSQL) | catalog-api/package.json; specs/014-catalogo-publicacion-precio/plan.md |
 | Arrancar API del catálogo (S-02) | `npm start` en `catalog-api/` (127.0.0.1:3002) | catalog-api/src/server.js; specs/014-catalogo-publicacion-precio/plan.md |
 | Tests del catálogo (S-02) | `npm test` en `catalog-api/` (`node --test`; los de PostgreSQL se saltan si no hay base) | catalog-api/package.json |
-| Servidor HTTP legado | `npm start` (ejecuta `node ./server.js`) | package.json:11 |
-| Cliente legado | `npm start` dentro de `client/` (react-app-rewired) | client/package.json: scripts |
-| Compilar/desplegar/tests legados | `truffle compile` / `truffle migrate` / `truffle test` — TRUFFLE NO ESTÁ INSTALADO y queda descartado (decisión §2) | truffle.js:6-19; AGENTS.md v1 marcaba su presencia como SUPOSICIÓN: resuelto, no existe |
+| Instalar dependencias de la raíz | `npm ci` (reproduce el árbol del árbitro desde `package-lock.json`) | package.json; package-lock.json |
+| Tests del cliente nuevo (S-01..S-09, Fase 10) | `npm test` en `client-v2/` (Vitest) | client-v2/package.json: scripts |
+| Build del cliente nuevo | `npm run build` en `client-v2/` | client-v2/package.json: scripts |
 
-Nota legado: `truffle test` no está disponible y la fase de protección usó el
-corredor nativo `node test/caracterizacion/run.js` como desviación documentada
-(test/caracterizacion/contrato/LEEME.md:66-73). La red de caracterización corre
-sobre EVM in-process: no necesita Docker ni cadena externa.
+Nota: la fase de protección usó el corredor nativo
+`node test/caracterizacion/run.js` como desviación documentada
+(test/caracterizacion/contrato/LEEME.md). La red de caracterización corre
+sobre EVM in-process: no necesita Docker ni cadena externa. El árbol legado de
+Truffle se retiró en la Fase 11.
 
 ## Estructura
 
 ```
-contracts/              Marketplace.sol (0.4), Migrations.sol — legado, no tocar
-installed_contracts/    zeppelin local (Ownable, Destructible, Pausable) — legado
-migrations/             1_initial_migration.js, 2_deploy_contracts.js — legado
-build/contracts/        artefactos compilados legacy (no editar)
-blockchain/             contrato portado a Solidity 0.8 (Hardhat); artifacts/ generados
-client/                 cliente legado: React 16 + IPFS + cifrado; node_modules presente
+blockchain/             contrato moderno (Solidity 0.8 + OpenZeppelin 5) y deploy.ts;
+                        artifacts/contracts/Marketplace.sol/Marketplace.json VERSIONADO
+                        (referencia del árbitro); Hardhat
 client-v2/              cliente nuevo: Vite + React 19 + TS + Vitest; shell retro-futurista
                         (Fase 10, spec 021) y UI de catálogo (S-02) en src/components/catalog
 catalog-api/            índice derivado del catálogo (S-02): node:http + pg, migraciones y tests
-server.js               Express + ipfs-cluster-api (puerto 3001 por defecto) — legado
 docker-compose.yml      entorno de demo: Postgres 16 + Kubo + IPFS Cluster
-test/                   test/TestMarketplace.js (comentado, legado) y
-                        test/caracterizacion/ (red congelada, árbitro: 235 tests)
+test/caracterizacion/   red congelada (árbitro: 235 tests) + vendor/bs58 (dependencia
+                        vendorizada del árbitro)
 specs/                  specs de la modernización (000 reconocimiento; 001-010 inversas;
-                        011 entorno; 012-021 implementación de S-01..S-09 y Fase 10 UI)
-                        y registro de anomalías (000-reconocimiento/)
-secret.js               material sensible (NO leer, NO mostrar, NO modificar)
+                        011 entorno; 012-022 implementación) y registro de anomalías
+                        (000-reconocimiento/)
 ipfs-config/            configuración del clúster IPFS local
 .specify/               andamiaje Spec Kit; memory/ solo constitution.md
 .opencode/              comandos spec-kit y skills del agente
@@ -125,20 +121,21 @@ ipfs-config/            configuración del clúster IPFS local
   clasificación, evidencia); corregirlos solo dentro del módulo con decisión.
 - **Dependencias**: nada de paquetes nuevos sin justificación en la spec del
   módulo y aprobación explícita (bloque aprobado en
-  `specs/000-reconocimiento/decisiones-de-diseno-stack.md` §9). No tocar
-  `package.json` / `client/package.json` legados ni sus locks.
-- **Un módulo a la vez**: specs 001-010 delimitan los módulos; prohibido
-  reescribir más de uno simultáneamente (strangler).
-- **Ficheros intocables** sin autorización de la spec del módulo:
-  `secret.js`, `truffle.js`, `truffle-config.js`, `migrations/`, `build/`,
-  y el legado `contracts/`, `installed_contracts/`, `client/`, `server.js`.
+  `specs/000-reconocimiento/decisiones-de-diseno-stack.md` §9). El árbol del
+  árbitro se reproduce con `npm ci`; no se edita `package-lock.json` a mano.
+- **Un módulo a la vez**: cada spec de modernización delimita su módulo;
+  prohibido reescribir más de uno simultáneamente (strangler).
+- **Ficheros intocables** sin autorización de la spec del módulo: la red
+  congelada `test/caracterizacion/` (salvo desacoples autorizados) y el
+  artefacto versionado del contrato. El material legado retirado en la Fase 11
+  no se reintroduce sin decisión de negocio.
 - **Evidencia obligatoria**: cita fichero:línea, dato real o testimonio del
   negocio (nombre y fecha) en toda afirmación; lo no verificable es
   SUPOSICIÓN y se convierte en pregunta.
 - **Español de España** en todo contenido nuevo que no sea código
   (docs, commits).
-- **Secretos**: nunca imprimas el contenido de `secret.js` ni lo copies en
-  logs, commits o documentación.
+- **Secretos**: `secret.js` se retiró del árbol; no lo reintroduzcas ni copies
+  credenciales en logs, commits o documentación.
 - **Cierre de módulo**: exige revisión de cumplimiento constitucional
   documentada antes de darlo por cerrado (constitution.md:134-135; ejemplo:
   specs/011-entorno-modernizacion/revision-cumplimiento-constitucional.md).
@@ -156,7 +153,7 @@ Este proyecto usa Spec Kit integrado con opencode. Comandos disponibles:
 - `/speckit.analyze` y `/speckit.checklist` — verificación
 - `/speckit.git.*` — operaciones git de soporte
 
-La fase de modernización avanza por módulos (specs 001-010): cada módulo
+La fase de modernización avanza por módulos (specs 011-022): cada módulo
 sigue el ciclo spec → extracción → verificación de equivalencia
 (constitution.md:119-135) y cierra con revisión de cumplimiento
 constitucional documentada.

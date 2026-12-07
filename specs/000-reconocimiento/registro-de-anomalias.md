@@ -314,6 +314,13 @@ resultado; no disponible en todo el registro), **NEGOCIO** (quién y cuándo).
 - Tratamiento: corregir en modernización (upgrade controlado con tests de
   caracterización previos); no retroactivo.
 - Decisión pendiente: —.
+- **Actualización 2026-12-07** (Fase 11, `npm audit`):
+  - Raíz: 104 vulnerabilidades (5 low, 18 moderate, 40 high, 41 critical).
+  - `client-v2`: 10 vulnerabilidades (4 moderate, 4 high, 2 critical; vía
+    `ethers`→`ws`).
+  - Criterio: no se aplica `npm audit fix --force` (introduce cambios
+    mayores rompientes y no hay despliegue a redes nuevas, constitution:115-117).
+    Se registra como deuda; el legado se retira en el cutover (Fase 11).
 
 ## A-14 — La clave simétrica se muestra en claro y se gestiona a mano entre pantallas
 
@@ -591,6 +598,11 @@ resultado; no disponible en todo el registro), **NEGOCIO** (quién y cuándo).
   negocio.
 - **Actualización 2026-11-18** (acta, P23, NEGOCIO: RT): conservar tal
   cual como referencia histórica (comentados, sin ejecutar). CERRADA.
+- **Actualización 2026-12-07** (Fase 11, NEGOCIO: titular del repositorio):
+  se deroga P23 y se RETIRAN `test/TestMarketplace.sol` y
+  `test/TestMarketplace.js` del árbol. No los usa la app nueva ni el
+  árbitro de caracterización; el material sigue accesible en el historial
+  git. CERRADA.
 
 ## A-32 — [Anomalía positiva] Reglas protegidas de permisos y catálogo
 

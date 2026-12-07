@@ -116,6 +116,15 @@ estos puntos vive en `backlog-evolucion.md` §3.
 - **Nota de lectura**: las referencias a «Fase 10» que aluden al corte en
   documentos cerrados (specs 011-020) se interpretan como esta Fase 11
   tras la enmienda del 2026-12-07. No se reescribe el histórico.
+- **Estado (2026-12-07)**: EJECUTADA por `specs/022-gobernanza-corte-cierre/`.
+  Además del corte, la decisión del negocio (titular, 2026-12-07) retiró todo
+  el árbol legado que la app nueva no usa (`contracts/`, `installed_contracts/`,
+  `migrations/`, `build/`, `test/TestMarketplace.*`, `client/`, `server.js`,
+  `truffle*.js`, `secret.js`), versionó el artefacto del contrato nuevo como
+  única referencia del árbitro, podó las dependencias de la raíz y dejó de
+  rastrear `node_modules` (reproducible con `npm ci`). El cierre de las
+  anomalías del cliente nuevo (A-50..A-54) queda en la Fase 12
+  (`specs/023-deuda-cliente-nuevo/`).
 
 ## 3. Ciclo de trabajo por fase (framework Spec Kit)
 

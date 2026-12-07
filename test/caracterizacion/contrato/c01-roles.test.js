@@ -7,8 +7,8 @@
  * Tiempos: Marketplace.sol:35 (periodo), 541-546 (getTime).
  *
  * Método: cada valor esperado se transcribió EJECUTANDO el bytecode real
- * (build/contracts/Marketplace.json) en la EVM ya instalada
- * (ethereumjs-vm 2.4.0) con timestamps de bloque controlados. Los tests
+ * (blockchain/artifacts/.../Marketplace.json, portado 0.8) en la EVM ya
+ * instalada (ethereumjs-vm 2.4.0) con timestamps de bloque controlados. Los tests
  * están prefijados "CONGELA comportamiento actual:" cuando congelan una
  * anomalía o regla explícita del registro.
  */
