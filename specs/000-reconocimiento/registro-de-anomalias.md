@@ -1390,6 +1390,40 @@ resultado; no disponible en todo el registro), **NEGOCIO** (quién y cuándo).
 
 ---
 
+## A-60 — `npm run deploy` despliega en la red en proceso, no en el nodo local documentado
+
+- Descripción: `blockchain/package.json:8` define `deploy` como
+  `hardhat run scripts/deploy.ts` **sin `--network`**, y
+  `blockchain/hardhat.config.ts:20-23` solo declara la red `hardhat` (en
+  proceso). Hardhat usa por defecto esa red efímera, así que el comando
+  presentado como despliegue local (`AGENTS.md:76`; quickstarts de 011 y 020)
+  **no despliega en el `npx hardhat node`** de `127.0.0.1:8545`, sino en una
+  cadena en memoria que desaparece al terminar el proceso. La dirección
+  impresa coincide (`0x5FbDB…0aa3`) porque es el primer despliegue de una
+  cadena limpia, lo que oculta la discrepancia.
+- Testigos: CÓDIGO — `blockchain/package.json:8` (script sin `--network`) y
+  `blockchain/hardhat.config.ts:20-23` (solo red `hardhat`). DOCUMENTO —
+  `AGENTS.md:76` y `specs/020-emergencia-ciclo-vida/quickstart.md:60-64`
+  presentan `npm run deploy` como despliegue en el nodo local; también
+  `specs/011-entorno-modernizacion/quickstart.md:54`. DATOS — 2026-12-07: tras
+  `npm run deploy`, `eth_getCode` del contrato en el nodo (`127.0.0.1:8545`)
+  devolvió `0x` y `eth_blockNumber` `0x0`; con
+  `npx hardhat run scripts/deploy.ts --network localhost` quedó bytecode en
+  `8545` (bloque `0x1`). NEGOCIO: no disponible.
+- Clasificación: **ACCIDENTAL** (herramienta/documentación).
+- Depende de: —
+- Tratamiento: registrar; no corregir en esta fase. La forma correcta de
+  desplegar en el nodo es `npx hardhat run scripts/deploy.ts --network
+  localhost` (o añadir `--network localhost` al script y/o corregir los
+  quickstarts). Es una corrección técnica de herramienta/documentación, no un
+  cambio de comportamiento; su alcance (script frente a quickstarts ya
+  cerrados) queda por decidir.
+- Decisión pendiente: — (corrección técnica; alcance por decidir).
+- Congelado en: — (herramienta de despliegue; el árbitro no ejecuta
+  `deploy.ts`).
+
+---
+
 ## Tabla resumen
 
 > **Nota 2026-11-18**: esta tabla refleja el estado ANTES de la entrevista
