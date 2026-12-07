@@ -13,6 +13,7 @@ import {
 import type { CatalogEventType } from "@/lib/catalog-events";
 import {
   createIdempotencyKey,
+  discardEntry,
   enqueueDraft,
   markConfirmed,
   markFailure,
@@ -79,8 +80,9 @@ export function useCatalogMutations() {
     const signer = requireSigner();
     const contract = createSignedContract(signer);
     const entry = enqueueDraft(pending);
+    let tx: TransactionResponse | undefined;
     try {
-      const tx = await send(contract);
+      tx = await send(contract);
       markSent(entry.id, tx.hash);
       const receipt = await tx.wait();
       if (!receipt) {
@@ -108,7 +110,16 @@ export function useCatalogMutations() {
       }
       return { entryId: entry.id, txHash: tx.hash };
     } catch (error) {
-      markFailure(entry.id, errorMessage(error));
+      if (tx) {
+        // The transaction was broadcast and then failed/reverted on-chain:
+        // keep it visible as a real failure.
+        markFailure(entry.id, errorMessage(error));
+      } else {
+        // A-51: the transaction never left the wallet (rejected or the gas
+        // estimate reverted). Drop the draft so it never sticks to the
+        // dataset as a permanent "Failed" badge.
+        discardEntry(entry.id);
+      }
       throw error;
     }
   }

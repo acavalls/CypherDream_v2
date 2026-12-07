@@ -1056,6 +1056,11 @@ resultado; no disponible en todo el registro), **NEGOCIO** (quién y cuándo).
 - Decisión pendiente: — (corrección técnica clara; alcance por decidir).
 - Congelado en: — (comportamiento del cliente nuevo; el árbitro de
   caracterización no cubre client-v2).
+- **Actualización 2026-12-07 (Fase 12, `specs/023-deuda-cliente-nuevo/`)**:
+  CORREGIDA. La sesión escucha `accountsChanged`/`chainChanged` y se refresca
+  con `eth_accounts` sin volver a pedir permiso
+  (`client-v2/src/lib/web3.ts`, `client-v2/src/session.tsx`); si no hay cuenta
+  permitida queda en solo lectura. Tests: `web3.test.ts`, `session.test.tsx`.
 
 ---
 
@@ -1093,6 +1098,12 @@ resultado; no disponible en todo el registro), **NEGOCIO** (quién y cuándo).
 - Decisión pendiente: — (corrección técnica clara; alcance por decidir).
 - Congelado en: — (comportamiento del cliente nuevo; el árbitro de
   caracterización no cubre client-v2).
+- **Actualización 2026-12-07 (Fase 12, `specs/023-deuda-cliente-nuevo/`)**:
+  CORREGIDA. Si la transacción no llega a enviarse (rechazo de la cartera o
+  `estimateGas` revertido), el draft del outbox se descarta
+  (`client-v2/src/hooks/useCatalogMutations.ts`,
+  `client-v2/src/lib/outbox.ts`); solo una tx emitida y fallida queda como
+  `failed`. Tests: `useCatalogMutations.test.tsx`, `outbox.test.ts`.
 
 ---
 
@@ -1132,6 +1143,13 @@ resultado; no disponible en todo el registro), **NEGOCIO** (quién y cuándo).
   indexador de *backfill* sería decisión de negocio).
 - Congelado en: — (comportamiento del cliente nuevo; el árbitro de
   caracterización no cubre client-v2).
+- **Actualización 2026-12-07 (Fase 12, `specs/023-deuda-cliente-nuevo/`)**:
+  CORREGIDA (etiqueta). Un dataset sin entrada de outbox y sin fila en el
+  índice muestra «Not indexed» (`client-v2/src/lib/outbox.ts`,
+  `IndexSyncBadge.tsx`); si el índice no responde se conserva «Pending index»
+  (estado desconocido). Un *backfill* cadena→catálogo sigue siendo decisión de
+  negocio y no se implementa. Tests: `outbox.test.ts`,
+  `useSellerDatasets.test.tsx`, `IndexSyncBadge.test.tsx`.
 
 ---
 
@@ -1158,6 +1176,11 @@ resultado; no disponible en todo el registro), **NEGOCIO** (quién y cuándo).
   responde).
 - Decisión pendiente: — (corrección técnica clara).
 - Congelado en: — (cliente nuevo; el árbitro no cubre client-v2).
+- **Actualización 2026-12-07 (Fase 12, `specs/023-deuda-cliente-nuevo/`)**:
+  CORREGIDA. El `catch` de cancelación hace `removeDirectory` *best-effort*
+  (timeout y sin la señal ya abortada), de modo que un fallo de Kubo no
+  enmascara la cancelación (`client-v2/src/lib/dataset-pipeline.ts`). Test:
+  `dataset-pipeline.test.ts`.
 
 ---
 
@@ -1182,6 +1205,11 @@ resultado; no disponible en todo el registro), **NEGOCIO** (quién y cuándo).
   de esperar al timeout.
 - Decisión pendiente: —
 - Congelado en: — (proxy de desarrollo; el árbitro no lo cubre).
+- **Actualización 2026-12-07 (Fase 12, `specs/023-deuda-cliente-nuevo/`)**:
+  DOCUMENTADA, sin cambio de código. Es un artefacto del proxy de desarrollo de
+  Vite; en producción no hay proxy y la petición falla directamente. Si se
+  quiere robustez en desarrollo, se puede abortar al detectar
+  `ECONNREFUSED`/`ECONNRESET` (fuera de alcance de la Fase 12).
 
 ---
 

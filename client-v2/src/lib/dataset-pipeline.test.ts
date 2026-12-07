@@ -422,6 +422,8 @@ describe("publishDataset — resume, retries, timeout and cancellation (T025)", 
     controller.abort();
     await expect(promise).rejects.toBeInstanceOf(CancelledError);
     expect(await store.findByFingerprint(fileFingerprint(file), "cancel-seed")).toBeNull();
+    // A-53: the partial MFS directory is removed best-effort on cancel.
+    expect(kubo.removeDirectory).toHaveBeenCalled();
   });
 });
 

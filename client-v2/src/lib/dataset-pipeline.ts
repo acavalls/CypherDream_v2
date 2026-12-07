@@ -409,6 +409,18 @@ export async function publishDataset(
   } catch (error) {
     if (signal?.aborted || error instanceof CancelledError) {
       job.status = "cancelled";
+      // A-53: remove the partial MFS directory best-effort. It is not pinned
+      // yet and would otherwise leave orphan parts behind; a Kubo failure must
+      // not mask the cancellation.
+      try {
+        await withTimeout(
+          () => deps.kubo.removeDirectory(directory),
+          DIRECTORY_TIMEOUT_MS,
+          "Clean cancelled working directory"
+        );
+      } catch {
+        // Best effort: the local job state is cleared regardless.
+      }
       await deps.store.delete(job.id).catch(() => {});
       events.onStatus("cancelled");
       throw new CancelledError("publish");

@@ -6,6 +6,7 @@ import {
   backoffFor,
   clearOutbox,
   createIdempotencyKey,
+  discardEntry,
   enqueueDraft,
   getOutboxEntry,
   listOutbox,
@@ -15,6 +16,7 @@ import {
   markSent,
   markSignature,
   markSynced,
+  resolveIndexSyncState,
   type PendingEvent,
 } from "./outbox";
 
@@ -126,6 +128,23 @@ describe("outbox lifecycle", () => {
     expect(retry?.attempts).toBe(1);
     expect(retry?.nextAttemptAt).toBe(10_000 + 5_000);
     expect(retry?.lastError).toBe("service unavailable");
+  });
+});
+
+describe("discarding drafts and index state (A-51/A-52)", () => {
+  it("discardEntry removes an entry that never reached the chain", () => {
+    const entry = enqueueDraft(pendingEvent(), 1_000);
+    expect(listOutbox()).toHaveLength(1);
+    discardEntry(entry.id);
+    expect(listOutbox()).toHaveLength(0);
+  });
+
+  it("distinguishes synced, not-indexed and unknown (index down)", () => {
+    expect(resolveIndexSyncState(undefined, true)).toBe("synced");
+    expect(resolveIndexSyncState(undefined, false)).toBe("not-indexed");
+    expect(resolveIndexSyncState(undefined, false, true)).toBe("pending");
+    const entry = enqueueDraft(pendingEvent(), 1_000);
+    expect(resolveIndexSyncState(entry, false)).toBe("not-sent");
   });
 });
 

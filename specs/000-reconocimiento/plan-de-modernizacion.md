@@ -126,6 +126,16 @@ estos puntos vive en `backlog-evolucion.md` §3.
   anomalías del cliente nuevo (A-50..A-54) queda en la Fase 12
   (`specs/023-deuda-cliente-nuevo/`).
 
+### Fase 12 — Deuda del cliente nuevo (A-50..A-54)
+
+- Decisión del negocio (titular, 2026-12-07): saldar los bugs del cliente
+  nuevo detectados en fases anteriores y que no tenían fase asignada.
+- **Estado (2026-12-07)**: EJECUTADA por `specs/023-deuda-cliente-nuevo/`.
+  Corregidas A-50 (sesión reactiva a la cartera), A-51 (draft del outbox no
+  enviado), A-52 («Not indexed» vs. «Pending index») y A-53 (limpieza del MFS
+  al cancelar), con tests. A-54 se documenta (artefacto del proxy de
+  desarrollo). Sin cambios en el contrato ni en el árbitro (235/235).
+
 ## 3. Ciclo de trabajo por fase (framework Spec Kit)
 
 Cada fase de dominio ejecuta el ciclo completo con los comandos ya

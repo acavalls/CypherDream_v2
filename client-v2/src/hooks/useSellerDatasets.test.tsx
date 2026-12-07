@@ -98,7 +98,9 @@ describe("useSellerDatasets", () => {
     const retired = result.current.datasets.find((d) => d.id === RETIRED_ID)!;
     expect(retired.active).toBe(false);
     expect(retired.metadata).toBeNull();
-    expect(retired.indexState).toBe("pending");
+    // A-52: no outbox entry and no index row means "not indexed", not a
+    // pending sync that will ever happen.
+    expect(retired.indexState).toBe("not-indexed");
   });
 
   it("falls back to pending when the index is unavailable", async () => {

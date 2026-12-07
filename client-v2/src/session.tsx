@@ -6,8 +6,12 @@ import {
   useState,
   ReactNode,
 } from "react";
-import { BrowserProvider, JsonRpcSigner } from "ethers";
-import { connectWallet, WalletConnectionState } from "@/lib/web3";
+import { BrowserProvider, Eip1193Provider, JsonRpcSigner } from "ethers";
+import {
+  connectWallet,
+  refreshWalletConnection,
+  WalletConnectionState,
+} from "@/lib/web3";
 
 // Wallet session of the application (A-18 fixed: the three failures
 // yield explicit states and the application stays in read-only mode;
@@ -38,6 +42,34 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       vigente = false;
     };
   }, [attempt]);
+
+  // A-50: follow the wallet when the user switches account or network instead
+  // of keeping the session anchored to the account read on first load.
+  useEffect(() => {
+    const ethereum =
+      typeof window !== "undefined"
+        ? (window.ethereum as
+            | (Eip1193Provider & {
+                on?: (event: string, listener: () => void) => void;
+                removeListener?: (event: string, listener: () => void) => void;
+              })
+            | undefined)
+        : undefined;
+    if (!ethereum?.on) return;
+    let active = true;
+    const refresh = () => {
+      refreshWalletConnection().then((r) => {
+        if (active) setConnection(r);
+      });
+    };
+    ethereum.on("accountsChanged", refresh);
+    ethereum.on("chainChanged", refresh);
+    return () => {
+      active = false;
+      ethereum.removeListener?.("accountsChanged", refresh);
+      ethereum.removeListener?.("chainChanged", refresh);
+    };
+  }, []);
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
