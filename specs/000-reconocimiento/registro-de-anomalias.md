@@ -329,6 +329,10 @@ resultado; no disponible en todo el registro), **NEGOCIO** (quién y cuándo).
   - Criterio: no se aplica `npm audit fix --force` (introduce cambios
     mayores rompientes y no hay despliegue a redes nuevas, constitution:115-117).
     Se registra como deuda; el legado se retira en el cutover (Fase 11).
+  - **Cerrada 2026-12-07** (Fase 11, `specs/022-gobernanza-corte-cierre/tasks.md`
+    T005): auditoría ejecutada y registrada. La deuda restante del stack
+    moderno (avisos de `ethers`→`ws` y similares) queda como deuda conocida
+    para la fase de evolución; no se aplica `npm audit fix --force`.
 
 ## A-14 — La clave simétrica se muestra en claro y se gestiona a mano entre pantallas
 
@@ -1454,7 +1458,7 @@ resultado; no disponible en todo el registro), **NEGOCIO** (quién y cuándo).
 | A-10 | ACCIDENTAL | documentar; recalcular en modernización | — |
 | A-11 | PENDIENTE | documentar | ¿aprobación por posición o por dirección? (negocio) |
 | A-12 | ACCIDENTAL | tests de caracterización en modernización | — |
-| A-13 | ACCIDENTAL | upgrade controlado en modernización | — |
+| A-13 | ACCIDENTAL | cerrada en Fase 11 (audit registrado, 022 T005); deuda restante a evolución | — |
 | A-14 | PENDIENTE | documentar | ¿flujo manual de claves aceptado? (negocio) |
 | A-15 | PENDIENTE | documentar | ¿para qué era la seed? (negocio) |
 | A-16 | ACCIDENTAL | corregir (cosmético) | — |
@@ -1499,7 +1503,8 @@ resultado; no disponible en todo el registro), **NEGOCIO** (quién y cuándo).
 > Lo que queda ya NO requiere negocio: son decisiones de DISEÑO de
 > modernización (red de la fase de pruebas, base de datos índice nueva,
 > sistema de validación y su apelación, almacenamiento IPFS) y tareas
-> técnicas no bloqueantes (`npm audit`, A-13).
+> técnicas no bloqueantes. La tarea `npm audit` (A-13) se ejecutó y cerró
+> en la Fase 11 (`specs/022-gobernanza-corte-cierre/tasks.md` T005).
 >
 > **Actualización 2026-12-01 (A-49)**: registrada la divergencia
 > documental fundacional (whitepaper) sin pendiente de negocio nuevo;
