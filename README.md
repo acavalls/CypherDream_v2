@@ -67,6 +67,32 @@ Regla de oro: si una prueba falla, **se corrige la prueba, nunca el
 sistema**. Los «golden masters» (fotografías completas de operaciones) solo
 se regeneran con decisión de negocio documentada.
 
+## Entorno de desarrollo (demo local)
+
+El script `scripts/dev-stack.sh` levanta **todo el stack** de desarrollo con un
+único comando (requiere Node.js 20+ y el daemon de Docker en marcha):
+
+```bash
+./scripts/dev-stack.sh            # levanta todo (up)
+./scripts/dev-stack.sh status     # estado de procesos, puertos y Docker
+./scripts/dev-stack.sh logs [hardhat|catalog|vite]
+./scripts/dev-stack.sh down       # para la app y los contenedores (conserva datos)
+./scripts/dev-stack.sh down --wipe  # además borra los volúmenes (datos)
+```
+
+Arranca PostgreSQL + Kubo + IPFS Cluster (Docker), el índice (`catalog-api`), un
+nodo Hardhat local con el contrato desplegado y el cliente Vite, esperando a que
+cada pieza esté lista:
+
+- Cliente: <http://localhost:5173>
+- Catálogo API: <http://127.0.0.1:3002/catalog-api/health>
+- RPC local: <http://127.0.0.1:8545> (chainId `31337`)
+
+La configuración se toma de un único **`.env` en la raíz** (si no existe, el
+script lo crea desde [`.env.example`](.env.example)); tras el despliegue, el
+script añade ahí mismo la dirección del contrato y las variables `VITE_*`. **No
+subas `.env` a git**: solo se versiona `.env.example`.
+
 ## Documentación
 
 | Documento | Contenido |

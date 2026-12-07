@@ -29,6 +29,9 @@ function stripOriginForKubo(): Plugin {
 }
 
 export default defineConfig({
+  // Configuración local única en la raíz del repo (.env): el cliente comparte
+  // el mismo punto de verdad que el resto del stack.
+  envDir: path.resolve(raiz, ".."),
   plugins: [react(), stripOriginForKubo()],
   server: {
     headers: {

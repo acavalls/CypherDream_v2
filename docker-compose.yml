@@ -9,9 +9,9 @@ services:
     image: postgres:16-alpine
     container_name: cd2-postgres
     environment:
-      POSTGRES_USER: demo
-      POSTGRES_PASSWORD: demo
-      POSTGRES_DB: indice
+      POSTGRES_USER: ${POSTGRES_USER:-demo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-demo}
+      POSTGRES_DB: ${POSTGRES_DB:-indice}
     ports:
       - "5432:5432"
     volumes:
@@ -26,7 +26,7 @@ services:
     image: ipfs/kubo:v0.27.0
     container_name: cd2-kubo
     environment:
-      IPFS_PROFILE: server
+      IPFS_PROFILE: ${IPFS_PROFILE:-server}
     command: ["daemon", "--migrate=true"]
     ports:
       - "5001:5001"
