@@ -2,7 +2,7 @@
 # Servicios: índice (PostgreSQL), almacenamiento (Kubo + IPFS Cluster)
 # Decisiones: specs/000-reconocimiento/decisiones-de-diseno-stack.md §4 y §6
 # Credenciales de demo local únicamente (FR-010); la rotación real se
-# hace en el corte (Fase 10).
+# hace en el corte (Fase 11).
 
 services:
   postgres:
