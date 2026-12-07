@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "@/session";
+import { usePaused, assertMarketActive } from "@/hooks/usePaused";
 import { createSignedContract } from "@/lib/contract";
 import { errorMessage } from "@/hooks/useDeliverKeys";
 
@@ -20,6 +21,7 @@ export interface AllowWithdrawalResult {
 
 export function useAllowWithdrawal() {
   const session = useSession();
+  const paused = usePaused();
   const queryClient = useQueryClient();
 
   return useMutation<AllowWithdrawalResult, Error, AllowWithdrawalInput>({
@@ -27,6 +29,7 @@ export function useAllowWithdrawal() {
       if (!session.canWrite || !session.signer) {
         throw new Error("Connect a wallet to authorize the payment.");
       }
+      assertMarketActive(paused.state);
       if (!delivered) {
         throw new Error(
           "The seller has not delivered the keys yet; authorization is not available."

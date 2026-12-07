@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { BrowserProvider } from "ethers";
 import { useSession } from "@/session";
+import { usePaused, assertMarketActive } from "@/hooks/usePaused";
 import { createContract, createSignedContract } from "@/lib/contract";
 
 // S-04 owner fees (A-44): getFees() returns ONLY the accumulated
@@ -20,6 +21,7 @@ export interface OwnerFeesResult {
 
 export function useOwnerFees() {
   const session = useSession();
+  const paused = usePaused();
   const queryClient = useQueryClient();
 
   const query = useQuery<OwnerFeesSnapshot>({
@@ -41,6 +43,7 @@ export function useOwnerFees() {
       if (!session.canWrite || !session.signer) {
         throw new Error("Connect the owner wallet to withdraw fees.");
       }
+      assertMarketActive(paused.state);
       const contract = createSignedContract(session.signer);
       const tx = await contract.ownerWithdrawal();
       const receipt = await tx.wait();

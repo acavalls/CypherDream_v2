@@ -1,4 +1,5 @@
 import { useWithdrawSale } from "@/hooks/useWithdrawSale";
+import { usePaused } from "@/hooks/usePaused";
 import type { SellerSale } from "@/hooks/useSellerSales";
 import { formatSaleAmount, saleLabel } from "@/lib/settlement";
 import WithdrawalCountdown from "@/components/timing/WithdrawalCountdown";
@@ -22,6 +23,8 @@ export interface SellerSalesListProps {
 
 function SellerSaleRow({ sale }: { sale: SellerSale }) {
   const withdraw = useWithdrawSale();
+  const pause = usePaused();
+  const blocked = pause.state !== "active";
 
   return (
     <li className="rounded-lg border p-4">
@@ -55,9 +58,16 @@ function SellerSaleRow({ sale }: { sale: SellerSale }) {
       ) : null}
       {sale.collectable ? (
         <div className="mt-3">
+          {blocked ? (
+            <p role="alert" className="mb-2 text-sm text-destructive">
+              {pause.state === "paused"
+                ? "Market paused. Collection is disabled."
+                : "Market status unknown. Collection is disabled."}
+            </p>
+          ) : null}
           <Button
             size="sm"
-            disabled={withdraw.isPending}
+            disabled={withdraw.isPending || blocked}
             onClick={() =>
               withdraw.mutate({ id: sale.id, buyer: sale.buyer })
             }

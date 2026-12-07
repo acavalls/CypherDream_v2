@@ -1,6 +1,7 @@
 import WithdrawalCountdown from "@/components/timing/WithdrawalCountdown";
 import BuyerDownloadDialog from "@/components/catalog/BuyerDownloadDialog";
 import { useAllowWithdrawal } from "@/hooks/useAllowWithdrawal";
+import { usePaused } from "@/hooks/usePaused";
 import { useRecovery } from "@/hooks/useRecovery";
 import { useWithdrawalCountdown } from "@/hooks/useWithdrawalCountdown";
 import { formatWeiToEth } from "@/lib/price";
@@ -15,6 +16,8 @@ import { Button } from "@/components/ui/button";
 function BuyerDatasetRow({ dataset }: { dataset: BuyerDataset }) {
   const authorize = useAllowWithdrawal();
   const recovery = useRecovery();
+  const pause = usePaused();
+  const blocked = pause.state !== "active";
   const countdown = useWithdrawalCountdown(dataset.checkpoint);
 
   return (
@@ -40,10 +43,17 @@ function BuyerDatasetRow({ dataset }: { dataset: BuyerDataset }) {
 
       {!dataset.delivered && countdown.state === "expired" ? (
         <div className="mt-3">
+          {blocked ? (
+            <p role="alert" className="mb-2 text-sm text-destructive">
+              {pause.state === "paused"
+                ? "Market paused. Recovery is disabled."
+                : "Market status unknown. Recovery is disabled."}
+            </p>
+          ) : null}
           <Button
             size="sm"
             variant="outline"
-            disabled={recovery.isPending}
+            disabled={recovery.isPending || blocked}
             onClick={() =>
               recovery.mutate({
                 id: dataset.id,
@@ -75,9 +85,16 @@ function BuyerDatasetRow({ dataset }: { dataset: BuyerDataset }) {
 
       {dataset.delivered && !dataset.authorized ? (
         <div className="mt-3">
+          {blocked ? (
+            <p role="alert" className="mb-2 text-sm text-destructive">
+              {pause.state === "paused"
+                ? "Market paused. Authorization is disabled."
+                : "Market status unknown. Authorization is disabled."}
+            </p>
+          ) : null}
           <Button
             size="sm"
-            disabled={authorize.isPending}
+            disabled={authorize.isPending || blocked}
             onClick={() =>
               authorize.mutate({ id: dataset.id, delivered: dataset.delivered })
             }

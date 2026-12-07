@@ -1,4 +1,5 @@
 import { useSession } from "@/session";
+import { usePaused } from "@/hooks/usePaused";
 import { usePurchaseDataset } from "@/hooks/usePurchaseDataset";
 import { formatWeiToEth } from "@/lib/price";
 import type { IndexedDataset } from "@/lib/catalog-api";
@@ -27,7 +28,9 @@ export default function PurchasePanel({
   loading,
 }: PurchasePanelProps) {
   const session = useSession();
+  const pause = usePaused();
   const purchase = usePurchaseDataset();
+  const blocked = pause.state !== "active";
 
   const priceWei = chain ? chain.priceWei : index ? BigInt(index.priceWei) : null;
   const priceLabel = priceWei === null ? null : formatWeiToEth(priceWei);
@@ -74,9 +77,16 @@ export default function PurchasePanel({
 
   return (
     <div className="mt-4 space-y-3">
+      {blocked ? (
+        <p role="alert" className="text-sm text-destructive">
+          {pause.state === "paused"
+            ? "Market paused. Purchases are disabled."
+            : "Market status unknown. Purchases are disabled."}
+        </p>
+      ) : null}
       <div className="flex items-center gap-3">
         <Button
-          disabled={purchase.isPending}
+          disabled={purchase.isPending || blocked}
           onClick={() =>
             purchase.mutate({ id, index, chain })
           }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { usePaused } from "@/hooks/usePaused";
 import { Button } from "@/components/ui/button";
 
 export interface RemoveDatasetDialogProps {
@@ -14,6 +15,8 @@ export default function RemoveDatasetDialog({
   error,
   onConfirm,
 }: RemoveDatasetDialogProps) {
+  const pause = usePaused();
+  const blocked = pause.state !== "active";
   const [open, setOpen] = useState(false);
 
   if (!open) {
@@ -22,11 +25,18 @@ export default function RemoveDatasetDialog({
         <Button
           size="sm"
           variant="outline"
-          disabled={busy}
+          disabled={busy || blocked}
           onClick={() => setOpen(true)}
         >
           Remove
         </Button>
+        {blocked ? (
+          <p role="alert" className="mt-2 text-sm text-destructive">
+            {pause.state === "paused"
+              ? "Market paused. Removal is disabled."
+              : "Market status unknown. Removal is disabled."}
+          </p>
+        ) : null}
         {error ? (
           <p role="alert" className="mt-2 text-sm text-destructive">
             {error}
@@ -58,7 +68,7 @@ export default function RemoveDatasetDialog({
         </Button>
         <Button
           size="sm"
-          disabled={busy}
+          disabled={busy || blocked}
           onClick={() => {
             setOpen(false);
             onConfirm();
