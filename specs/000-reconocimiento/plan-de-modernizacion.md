@@ -80,7 +80,8 @@ absorbía en P2— pasan al backlog de EVOLUCIÓN del proyecto, no se implementa
 la fase de modernización. Respaldo documental: `entrevista-negocio.md:98`
 («diseño futuro») y `acta-cierre-pendientes.md:87-91` («no bloquea specs… el
 comportamiento actual (sin disputas) es lo que se documenta»). Esta enmienda no
-altera el comportamiento congelado ni los 235 tests del árbitro.
+altera el comportamiento congelado ni los 235 tests del árbitro. El detalle de
+estos puntos vive en `backlog-evolucion.md` §3.
 
 ### Fase 10 — S-10 Gobernanza, corte y cierre
 
@@ -166,3 +167,12 @@ comparación hasta el cutover de la Fase 10.
 - Partición S-01..S-10: APROBADA por el negocio (2026-12-02), primer
   hito de la Fase 0 (aprobación registrada en
   propuesta-particion-specs.md).
+
+## 7. Backlog de evolución del producto
+
+Los puntos diferidos de la modernización a la fase de **evolución del producto**
+—incluida la adopción de esquemas o modelos estándar ricos (Phenopackets, MIxS,
+LOINC y FHIR ImagingStudy/Device completo)— se mantienen en el documento
+canónico `backlog-evolucion.md`. Cada inclusión exige decisión de negocio y spec
+propia, y no altera el comportamiento actual ni los 235 tests del árbitro.
+Registro del hueco de metadatos: **A-59** en `registro-de-anomalias.md`.

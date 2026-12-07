@@ -1312,6 +1312,44 @@ resultado; no disponible en todo el registro), **NEGOCIO** (quién y cuándo).
 
 ---
 
+## A-59 — Metadatos estándar ricos (Phenopackets/MIxS/LOINC) diferidos a la evolución del producto
+
+- Descripción: la decisión de stack §5 fija que los metadatos del catálogo
+  adoptan estándares del sector y menciona **Phenopackets/MIxS** para la
+  genómica (`decisiones-de-diseno-stack.md:111`); el plan de modernización
+  menciona **LOINC** en la Fase 8 (`plan-de-modernizacion.md:69`). La
+  implementación de S-02/S-06 modela solo el subconjunto mínimo ya mapeado
+  (GA4GH BAM/CRAM/VCF, FHIR AdministrativeGender/Device, DICOM XR/PET, SNOMED CT
+  Leg/Pancreas; `client-v2/src/lib/catalog-metadata.ts:9-74`) y **no** incluye
+  Phenopackets, MIxS ni LOINC. No hay spec, tarea, modelo de datos ni campo de
+  búsqueda para ellos.
+- Testigos: CÓDIGO — `client-v2/src/lib/catalog-metadata.ts:9-16` (genómica:
+  `format`/`sex`/`age`/`country`) y `:64-74` (DICOM/SNOMED/Device);
+  `specs/014-catalogo-publicacion-precio/research.md:100-107` (mapeo real sin
+  LOINC/Phenopackets). DOCUMENTO — `decisiones-de-diseno-stack.md:111`
+  (Phenopackets/MIxS objetivo), `:121-124` (los metadatos ricos viven dentro del
+  dataset; el índice guarda campos de búsqueda + JSONB) y
+  `plan-de-modernizacion.md:69` (LOINC en Fase 8). NEGOCIO — titular del
+  repositorio, decisión del **2026-12-07**: incluir este tipo de esquemas o
+  modelos estándar en la fase de evolución del producto, no en la modernización.
+- Clasificación: **PENDIENTE** (alcance futuro; no es un defecto del
+  comportamiento actual).
+- Depende de: decisión de stack §5 (metadatos estándar), RN-38 (taxonomías
+  cerradas), S-02 (publicación) y S-06 (búsqueda), ya cerrados con el subconjunto
+  mínimo.
+- Tratamiento: **diferir a la evolución del producto**. La modernización no
+  cambia el modelo de metadatos; el índice sigue siendo un catálogo de venta
+  (campos de búsqueda + JSONB). La adopción de Phenopackets/MIxS/LOINC (y el
+  enriquecimiento FHIR ImagingStudy/Device) exigirá decisión de negocio y spec
+  propia en el backlog de evolución, con su migración y, si aplica, campos de
+  búsqueda. Ver `backlog-evolucion.md` §2.
+- Decisión: **2026-12-07**, titular del repositorio (conversación de cierre de
+  S-06): «pon este tipo de inclusión de esquemas o modelos estándar para la fase
+  de evolución del producto».
+- Congelado en: —
+
+---
+
 ## Tabla resumen
 
 > **Nota 2026-11-18**: esta tabla refleja el estado ANTES de la entrevista
