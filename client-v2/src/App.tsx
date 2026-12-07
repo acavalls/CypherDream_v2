@@ -12,6 +12,7 @@ import { SessionProvider, useSession } from "./session";
 import { PauseProvider } from "./hooks/usePaused";
 import PausedBanner from "./components/emergency/PausedBanner";
 import { Button } from "./components/ui/button";
+import Layout from "./components/layout/Layout";
 
 // Routes equivalent to the current client (App.js:69-124): Home (/),
 // Tutorial (/tutorial), Marketplace (/marketplace) and Profile (/profile).
@@ -55,7 +56,7 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <SessionProvider>
         <PauseProvider>
-          <div className="min-h-screen bg-background text-foreground">
+          <Layout>
             <SessionBanner />
             <PausedBanner />
             <Routes>
@@ -67,7 +68,7 @@ export default function App() {
               <Route path="/vendor/publish" element={<PublishDataset />} />
               <Route path="/vendor/datasets" element={<MyDatasets />} />
             </Routes>
-          </div>
+          </Layout>
         </PauseProvider>
       </SessionProvider>
     </QueryClientProvider>

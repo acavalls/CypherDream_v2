@@ -126,7 +126,7 @@ export default function Profile() {
 
   return (
     <main className="mx-auto max-w-3xl p-8">
-      <h1 className="text-2xl font-bold tracking-tight">Profile</h1>
+      <h1 className="font-display text-2xl font-bold uppercase tracking-[0.08em]">Profile</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         {session.account
           ? `Connected as ${session.account}`

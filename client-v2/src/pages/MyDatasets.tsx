@@ -20,7 +20,7 @@ export default function MyDatasets() {
   return (
     <main className="mx-auto max-w-3xl p-8">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold tracking-tight">My datasets</h1>
+        <h1 className="font-display text-2xl font-bold uppercase tracking-[0.08em]">My datasets</h1>
         <Link className="text-sm underline" to="/vendor/publish">
           Publish dataset
         </Link>

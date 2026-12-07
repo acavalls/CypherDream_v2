@@ -62,7 +62,7 @@ export default function Marketplace() {
 
   return (
     <main className="mx-auto max-w-5xl p-8">
-      <h1 className="text-2xl font-bold tracking-tight">Marketplace</h1>
+      <h1 className="font-display text-2xl font-bold uppercase tracking-[0.08em]">Marketplace</h1>
       <p className="mt-2 text-sm text-muted-foreground">
         Browse the active catalog or search it by standard metadata. Leave the
         fields empty to see everything available.
