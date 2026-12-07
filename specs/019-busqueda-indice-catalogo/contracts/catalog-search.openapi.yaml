@@ -1,0 +1,239 @@
+openapi: 3.1.0
+info:
+  title: CypherDream Catalog Search API
+  version: 1.0.0
+  description: |
+    Búsqueda y navegación del catálogo activo (S-06) sobre el índice derivado
+    de S-02 (PostgreSQL). Lectura pública, sin autenticación.
+
+    Dos modos: `total` (intersección exacta, AND) y `partial` (unión
+    deduplicada, OR). Igualdad exacta sin normalizar mayúsculas. Con cero
+    criterios devuelve el catálogo activo del tipo, paginado (A-58). Solo
+    datasets activos. Ver `search-semantics.md`.
+servers:
+  - url: http://127.0.0.1:3002/catalog-api
+paths:
+  /datasets:
+    get:
+      summary: Buscar y navegar el catálogo activo
+      parameters:
+        - name: type
+          in: query
+          required: false
+          description: Ámbito por tipo de dataset (AND).
+          schema:
+            type: string
+            enum: [genomics, imaging]
+        - name: mode
+          in: query
+          required: false
+          description: |
+            `total` = intersección (AND); `partial` = unión deduplicada (OR).
+            Por defecto `total`.
+          schema:
+            type: string
+            enum: [total, partial]
+            default: total
+        - name: owner
+          in: query
+          required: false
+          description: Dirección del propietario; igualdad en minúsculas.
+          schema:
+            type: string
+            pattern: "^0x[0-9a-fA-F]{40}$"
+        - name: format
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [BAM, CRAM, VCF]
+        - name: sex
+          in: query
+          required: false
+          description: Código FHIR AdministrativeGender.
+          schema:
+            type: string
+            enum: [male, female, other, unknown]
+        - name: age
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+        - name: country
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: modality
+          in: query
+          required: false
+          description: Código DICOM de modalidad.
+          schema:
+            type: string
+            enum: [XR, PET]
+        - name: anatomy
+          in: query
+          required: false
+          description: Código SNOMED CT de anatomía.
+          schema:
+            type: string
+            enum: ["30021000", "15776009"]
+        - name: device
+          in: query
+          required: false
+          description: Fabricante del dispositivo.
+          schema:
+            type: string
+            enum: [Shimadzu, "LG Biocare"]
+        - name: resolution
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        "200":
+          description: Página de resultados del catálogo activo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchResultPage"
+        "400":
+          description: Parámetro inválido (type, mode, page o pageSize)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  schemas:
+    Code:
+      type: object
+      required: [system, code, display]
+      properties:
+        system:
+          type: string
+        code:
+          type: string
+        display:
+          type: string
+    GenomicsMetadata:
+      type: object
+      required: [schemaVersion, type, format, sex]
+      properties:
+        schemaVersion:
+          type: string
+          const: "1.0"
+        type:
+          type: string
+          const: genomics
+        format:
+          type: string
+          enum: [BAM, CRAM, VCF]
+        sex:
+          $ref: "#/components/schemas/Code"
+        age:
+          type: integer
+          minimum: 0
+        country:
+          type: string
+    ImagingMetadata:
+      type: object
+      required: [schemaVersion, type, format, modality, anatomy]
+      properties:
+        schemaVersion:
+          type: string
+          const: "1.0"
+        type:
+          type: string
+          const: imaging
+        format:
+          type: string
+          const: DICOM
+        modality:
+          $ref: "#/components/schemas/Code"
+        anatomy:
+          $ref: "#/components/schemas/Code"
+        device:
+          type: object
+          required: [manufacturer]
+          properties:
+            manufacturer:
+              type: string
+              enum: [Shimadzu, "LG Biocare"]
+            type:
+              $ref: "#/components/schemas/Code"
+        resolution:
+          type: string
+    DatasetMetadata:
+      oneOf:
+        - $ref: "#/components/schemas/GenomicsMetadata"
+        - $ref: "#/components/schemas/ImagingMetadata"
+    Dataset:
+      type: object
+      required:
+        - id
+        - owner
+        - priceWei
+        - active
+        - metadata
+        - stateBlock
+        - stateLogIndex
+      properties:
+        id:
+          type: string
+          pattern: "^0x[0-9a-fA-F]{64}$"
+        owner:
+          type: string
+          pattern: "^0x[0-9a-fA-F]{40}$"
+        priceWei:
+          type: string
+          pattern: "^[0-9]+$"
+        active:
+          type: boolean
+          const: true
+        metadata:
+          $ref: "#/components/schemas/DatasetMetadata"
+        stateBlock:
+          type: integer
+          minimum: 0
+        stateLogIndex:
+          type: integer
+          minimum: 0
+    SearchResultPage:
+      type: object
+      required: [items, total, page, pageSize]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Dataset"
+        total:
+          type: integer
+          minimum: 0
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string

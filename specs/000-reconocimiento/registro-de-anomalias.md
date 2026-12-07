@@ -1279,6 +1279,39 @@ resultado; no disponible en todo el registro), **NEGOCIO** (quién y cuándo).
 
 ---
 
+## A-58 — Búsqueda sin criterios: el cliente nuevo navega el catálogo activo con paginación en vez de devolver vacío
+
+- Descripción: la spec inversa S-06 (`specs/006-busqueda-indice-catalogo/spec.md`,
+  RN-39/40) congela que con **cero criterios** los dos modos devuelven vacío
+  (test `02-busqueda`). El Marketplace moderno es «búsqueda y navegación de
+  catálogo»; con el formulario vacío el usuario espera ver el catálogo, no una
+  página en blanco. Decisión de negocio: en el **cliente NUEVO**, sin criterios
+  se muestran los datasets **activos** del tipo elegido, **paginados**, y al
+  introducir criterios se van filtrando los resultados. La propiedad de RN-40
+  (convergen con ≤1 criterio, divergen con 2+) se CONSERVA: con 0 y con 1 los
+  dos modos coinciden; el único cambio es el valor absoluto del caso «0
+  criterios» (de vacío a catálogo paginado), y solo en el cliente moderno.
+- Testigos: CÓDIGO — test/caracterizacion/02-busqueda-parcial-total.test.js:55-66
+  (0 criterios ⇒ parcial y total devuelven `[]`);
+  specs/006-busqueda-indice-catalogo/spec.md:32,87 (criterio de convergencia con
+  0-1 y «0 criterios → vacío»); specs/019-busqueda-indice-catalogo/spec.md
+  (S-06, FR de navegación paginada). NEGOCIO — titular del repositorio,
+  decisión del **2026-12-06** en la sesión de arranque de S-06: «Mostrar los
+  registros, con paginación es posible? Y cuando ponga criterios, que se vayan
+  filtrando los resultados».
+- Clasificación: **INTENCIONAL** (decisión de negocio; navegación de catálogo).
+- Depende de: RN-39/40 (semántica de los dos modos de búsqueda), A-20 (cerrada:
+  los dos modos son correctos).
+- Tratamiento: implementar en el cliente NUEVO con paginación; el test
+  `02-busqueda` del LEGADO **no cambia** (sigue congelando «vacío») y el árbitro
+  permanece **235/235**. La semántica total (intersección) / parcial (unión) y
+  la igualdad exacta sin normalización se preservan para ≥1 criterio.
+- Decisión: **2026-12-06**, titular del repositorio, confirmada en conversación
+  de arranque de S-06 («continuar con la modernización de búsqueda»).
+- Congelado en: — (cliente nuevo; el árbitro cubre el cliente legado).
+
+---
+
 ## Tabla resumen
 
 > **Nota 2026-11-18**: esta tabla refleja el estado ANTES de la entrevista

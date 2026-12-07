@@ -42,3 +42,5 @@
 | 2026-12-06 | 018-entrega-claves-recuperacion | UI manual T7 (Service Worker registrado con scope `/`) | ok |
 | 2026-12-06 | 018-entrega-claves-recuperacion | UI manual T8 (descarga de 2 GB con memoria acotada) | ok; 72 partes, SHA-256 idéntico al original, heap acotado |
 | 2026-12-06 | 018-entrega-claves-recuperacion | Kit de validación (T1-T8; descarga de 2 GB con memoria acotada) | T1(paso 4)/T2/T3/T4/T5/T7/T8 ejecutados; T6 omitido (decisión del operador; fallback cubierto por tests); T1 paso 4 y T6 cubiertos por tests |
+| 2026-12-06 | 019-busqueda-indice-catalogo | Validación automática (API 23/23, cliente 338/338, `build` y árbitro 235/235) | ok |
+| 2026-12-07 | 019-busqueda-indice-catalogo | UI manual T1-T11 (navegación, total/parcial, convergencia, igualdad, paginación, solo activos, una lectura, UI única) | 11/11 ok |
