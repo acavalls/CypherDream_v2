@@ -13,6 +13,7 @@ import {
   RpcUnavailableError,
   VerificationError,
 } from "./verify.js";
+import { searchDatasets, SearchParamError } from "./search.js";
 
 const MAX_BODY_BYTES = 64 * 1024;
 const DATASET_ID_PATTERN = /^0x[0-9a-fA-F]{64}$/;
@@ -137,6 +138,12 @@ export function createServer(deps) {
         return;
       }
 
+      if (req.method === "GET" && pathname === "/catalog-api/datasets") {
+        const result = await searchDatasets(deps.pool, url.searchParams);
+        sendJson(res, 200, result);
+        return;
+      }
+
       const datasetMatch = pathname.match(/^\/catalog-api\/datasets\/([^/]+)$/);
       if (req.method === "GET" && datasetMatch) {
         await handleDataset(res, decodeURIComponent(datasetMatch[1]), deps);
@@ -153,6 +160,10 @@ export function createServer(deps) {
         const payload = { error: error.message };
         if (error.details) payload.details = error.details;
         sendJson(res, error.status, payload);
+        return;
+      }
+      if (error instanceof SearchParamError) {
+        sendJson(res, 400, { error: error.message });
         return;
       }
       console.error("catalog-api: error no controlado", error);

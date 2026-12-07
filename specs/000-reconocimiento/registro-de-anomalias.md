@@ -1279,6 +1279,77 @@ resultado; no disponible en todo el registro), **NEGOCIO** (quién y cuándo).
 
 ---
 
+## A-58 — Búsqueda sin criterios: el cliente nuevo navega el catálogo activo con paginación en vez de devolver vacío
+
+- Descripción: la spec inversa S-06 (`specs/006-busqueda-indice-catalogo/spec.md`,
+  RN-39/40) congela que con **cero criterios** los dos modos devuelven vacío
+  (test `02-busqueda`). El Marketplace moderno es «búsqueda y navegación de
+  catálogo»; con el formulario vacío el usuario espera ver el catálogo, no una
+  página en blanco. Decisión de negocio: en el **cliente NUEVO**, sin criterios
+  se muestran los datasets **activos** del tipo elegido, **paginados**, y al
+  introducir criterios se van filtrando los resultados. La propiedad de RN-40
+  (convergen con ≤1 criterio, divergen con 2+) se CONSERVA: con 0 y con 1 los
+  dos modos coinciden; el único cambio es el valor absoluto del caso «0
+  criterios» (de vacío a catálogo paginado), y solo en el cliente moderno.
+- Testigos: CÓDIGO — test/caracterizacion/02-busqueda-parcial-total.test.js:55-66
+  (0 criterios ⇒ parcial y total devuelven `[]`);
+  specs/006-busqueda-indice-catalogo/spec.md:32,87 (criterio de convergencia con
+  0-1 y «0 criterios → vacío»); specs/019-busqueda-indice-catalogo/spec.md
+  (S-06, FR de navegación paginada). NEGOCIO — titular del repositorio,
+  decisión del **2026-12-06** en la sesión de arranque de S-06: «Mostrar los
+  registros, con paginación es posible? Y cuando ponga criterios, que se vayan
+  filtrando los resultados».
+- Clasificación: **INTENCIONAL** (decisión de negocio; navegación de catálogo).
+- Depende de: RN-39/40 (semántica de los dos modos de búsqueda), A-20 (cerrada:
+  los dos modos son correctos).
+- Tratamiento: implementar en el cliente NUEVO con paginación; el test
+  `02-busqueda` del LEGADO **no cambia** (sigue congelando «vacío») y el árbitro
+  permanece **235/235**. La semántica total (intersección) / parcial (unión) y
+  la igualdad exacta sin normalización se preservan para ≥1 criterio.
+- Decisión: **2026-12-06**, titular del repositorio, confirmada en conversación
+  de arranque de S-06 («continuar con la modernización de búsqueda»).
+- Congelado en: — (cliente nuevo; el árbitro cubre el cliente legado).
+
+---
+
+## A-59 — Metadatos estándar ricos (Phenopackets/MIxS/LOINC) diferidos a la evolución del producto
+
+- Descripción: la decisión de stack §5 fija que los metadatos del catálogo
+  adoptan estándares del sector y menciona **Phenopackets/MIxS** para la
+  genómica (`decisiones-de-diseno-stack.md:111`); el plan de modernización
+  menciona **LOINC** en la Fase 8 (`plan-de-modernizacion.md:69`). La
+  implementación de S-02/S-06 modela solo el subconjunto mínimo ya mapeado
+  (GA4GH BAM/CRAM/VCF, FHIR AdministrativeGender/Device, DICOM XR/PET, SNOMED CT
+  Leg/Pancreas; `client-v2/src/lib/catalog-metadata.ts:9-74`) y **no** incluye
+  Phenopackets, MIxS ni LOINC. No hay spec, tarea, modelo de datos ni campo de
+  búsqueda para ellos.
+- Testigos: CÓDIGO — `client-v2/src/lib/catalog-metadata.ts:9-16` (genómica:
+  `format`/`sex`/`age`/`country`) y `:64-74` (DICOM/SNOMED/Device);
+  `specs/014-catalogo-publicacion-precio/research.md:100-107` (mapeo real sin
+  LOINC/Phenopackets). DOCUMENTO — `decisiones-de-diseno-stack.md:111`
+  (Phenopackets/MIxS objetivo), `:121-124` (los metadatos ricos viven dentro del
+  dataset; el índice guarda campos de búsqueda + JSONB) y
+  `plan-de-modernizacion.md:69` (LOINC en Fase 8). NEGOCIO — titular del
+  repositorio, decisión del **2026-12-07**: incluir este tipo de esquemas o
+  modelos estándar en la fase de evolución del producto, no en la modernización.
+- Clasificación: **PENDIENTE** (alcance futuro; no es un defecto del
+  comportamiento actual).
+- Depende de: decisión de stack §5 (metadatos estándar), RN-38 (taxonomías
+  cerradas), S-02 (publicación) y S-06 (búsqueda), ya cerrados con el subconjunto
+  mínimo.
+- Tratamiento: **diferir a la evolución del producto**. La modernización no
+  cambia el modelo de metadatos; el índice sigue siendo un catálogo de venta
+  (campos de búsqueda + JSONB). La adopción de Phenopackets/MIxS/LOINC (y el
+  enriquecimiento FHIR ImagingStudy/Device) exigirá decisión de negocio y spec
+  propia en el backlog de evolución, con su migración y, si aplica, campos de
+  búsqueda. Ver `backlog-evolucion.md` §2.
+- Decisión: **2026-12-07**, titular del repositorio (conversación de cierre de
+  S-06): «pon este tipo de inclusión de esquemas o modelos estándar para la fase
+  de evolución del producto».
+- Congelado en: —
+
+---
+
 ## Tabla resumen
 
 > **Nota 2026-11-18**: esta tabla refleja el estado ANTES de la entrevista
