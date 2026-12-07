@@ -30,7 +30,7 @@ export class CatalogApiError extends Error {
   }
 }
 
-async function toApiError(response: Response): Promise<CatalogApiError> {
+export async function toApiError(response: Response): Promise<CatalogApiError> {
   let message = `Catalog API request failed with status ${response.status}.`;
   let details: unknown;
   try {
