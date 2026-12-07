@@ -2,15 +2,15 @@
 
 **Un mercado de datos biológicos y una plataforma de servicios científicos**
 
-> ⚠️ **Este repositorio es un proyecto legacy (2018) en proceso de
-> modernización.** El código original no se toca: se está modernizando
-> mediante ingeniería inversa — el comportamiento actual está congelado
-> con 235 pruebas automáticas y especificado en 10 especificaciones
-> inversas — para después reconstruirlo con tecnologías actuales
-> respetando ese contrato. Completada la modernización, se podrán crear
-> nuevas especificaciones para ampliar funcionalidades (p. ej. los
-> servicios científicos descritos en el whitepaper fundacional, hoy fuera
-> de alcance) o para pivotar hacia otro tipo de producto.
+> ✅ **Proyecto legacy (2018) modernizado.** La modernización está
+> completada (Fases 1-12, 2026-12-07): el comportamiento original quedó
+> congelado con 235 pruebas automáticas y especificado en 10
+> especificaciones inversas, y se reconstruyó sobre el stack nuevo
+> (Hardhat + React/Vite + PostgreSQL) respetando ese contrato. Las nuevas
+> funcionalidades (p. ej. los servicios científicos descritos en el
+> whitepaper fundacional, hoy fuera de alcance) se planifican en la fase de
+> **evolución del producto**
+> (`specs/000-reconocimiento/backlog-evolucion.md`).
 
 ## ¿Qué es CypherDream?
 
@@ -51,10 +51,11 @@ flowchart LR
 |---|---|
 | Reconocimiento (ingeniería inversa) | ✅ Completo: 10 especificaciones (`specs/001..010/`) |
 | Red de seguridad | ✅ 235/235 pruebas en verde (`npm test`) |
-| Registro de anomalías | ✅ 49 hallazgos documentados (A-01..A-49) |
+| Registro de anomalías | ✅ 60 hallazgos documentados (A-01..A-60) |
 | Decisiones de negocio | ✅ Todas ratificadas (lista de pendientes vacía) |
-| Congelado pendiente | ⏳ Rutas HTTP y remesa end-to-end (primera tarea de la modernización) |
-| Modernización | 🔜 Siguiente fase |
+| Congelado pendiente | ✅ Completo: rutas HTTP y remesa end-to-end congeladas |
+| Modernización | ✅ Completada (Fases 1-12, 2026-12-07): specs `011..023` |
+| Evolución del producto | 🔜 Siguiente fase (`backlog-evolucion.md`) |
 | Servicios científicos / token | 🚫 Fuera de alcance (solo en una ampliación futura) |
 
 ## Ejecutar las pruebas
