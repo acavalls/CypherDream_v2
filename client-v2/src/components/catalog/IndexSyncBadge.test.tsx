@@ -3,13 +3,14 @@ import { describe, expect, it } from "vitest";
 import IndexSyncBadge from "./IndexSyncBadge";
 
 describe("IndexSyncBadge", () => {
-  it("renders the five synchronization states", () => {
+  it("renders the six synchronization states", () => {
     const cases = [
       { state: "synced", label: "Synced" },
       { state: "pending", label: "Pending index" },
       { state: "needs-signature", label: "Needs signature" },
       { state: "failed", label: "Failed" },
       { state: "not-sent", label: "Not sent" },
+      { state: "not-indexed", label: "Not indexed" },
     ] as const;
     for (const { state, label } of cases) {
       const { unmount } = render(<IndexSyncBadge state={state} />);

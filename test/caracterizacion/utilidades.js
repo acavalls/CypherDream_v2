@@ -17,9 +17,11 @@ const path = require('path');
 
 // Dependencias YA INSTALADAS en el repositorio (cero dependencias nuevas):
 // - bignumber.js ^8.0.1 en node_modules raíz (package.json:15)
-// - bs58 ^4.0.1 en client/node_modules (client/package.json:7)
+// - bs58 ^4.0.1 vendorizado en test/caracterizacion/vendor/bs58 (ver su
+//   README): copia literal de client/node_modules/bs58 para no depender del
+//   cliente legado.
 const BigNumber = require(path.join(__dirname, '..', '..', 'node_modules', 'bignumber.js'));
-const bs58 = require(path.join(__dirname, '..', '..', 'client', 'node_modules', 'bs58'));
+const bs58 = require(path.join(__dirname, 'vendor', 'bs58'));
 
 // ---------------------------------------------------------------------
 // 1. Conversión ETH -> wei (regla RN-23, anomalías A-23, contradicción-04)

@@ -200,6 +200,13 @@ export function markSynced(id: string): void {
   writeEntries(entries);
 }
 
+// A-51: drop an entry that never reached the chain (the wallet rejected it or
+// the gas estimate reverted). It must not stay attached to the dataset as a
+// permanent "Failed" badge.
+export function discardEntry(id: string): void {
+  markSynced(id);
+}
+
 export function markFailure(
   id: string,
   message: string,
@@ -240,7 +247,8 @@ export type IndexSyncState =
   | "pending"
   | "needs-signature"
   | "failed"
-  | "not-sent";
+  | "not-sent"
+  | "not-indexed";
 
 export function indexSyncState(
   entry: OutboxEntry | undefined
@@ -252,11 +260,17 @@ export function indexSyncState(
   return entry.signature ? "pending" : "needs-signature";
 }
 
+// A-52: a dataset with no outbox entry and no index row will never be indexed
+// by this client (it was registered outside the flow, or its outbox was
+// cleared). That is a distinct state from a real pending sync. If the index is
+// simply unavailable we keep "pending" (the truth is unknown until it answers).
 export function resolveIndexSyncState(
   entry: OutboxEntry | undefined,
-  indexed: boolean
+  indexed: boolean,
+  indexUnavailable = false
 ): IndexSyncState {
   const state = indexSyncState(entry);
   if (state) return state;
-  return indexed ? "synced" : "pending";
+  if (indexed) return "synced";
+  return indexUnavailable ? "pending" : "not-indexed";
 }

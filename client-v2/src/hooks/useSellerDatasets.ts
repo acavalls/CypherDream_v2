@@ -89,7 +89,11 @@ export function useSellerDatasets(account: string | null) {
             active,
             metadata,
             indexed,
-            indexState: resolveIndexSyncState(entry, indexed),
+            indexState: resolveIndexSyncState(
+              entry,
+              indexed,
+              indexError !== undefined
+            ),
             outboxId: entry?.id,
             indexError,
           } satisfies SellerDataset;

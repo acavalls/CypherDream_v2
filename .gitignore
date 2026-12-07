@@ -1,2 +1,10 @@
 # Artefactos de Windows (marca de zona al copiar ficheros)
 *:Zone.Identifier
+
+# Material sensible retirado del repositorio (Fase 11)
+secret.js
+
+# Dependencias instaladas en la raíz (se reproducen con `npm ci`).
+# Las de los subproyectos (client-v2, blockchain, catalog-api) y el vendor
+# del árbitro tienen su propio tratamiento.
+/node_modules/

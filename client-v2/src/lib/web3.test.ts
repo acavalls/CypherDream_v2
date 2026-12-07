@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { connectWallet, EXPECTED_CHAIN_ID } from "./web3";
+import {
+  connectWallet,
+  EXPECTED_CHAIN_ID,
+  refreshWalletConnection,
+} from "./web3";
 
 // FR-012/FR-013 (A-18 fixed): the three wallet connection failures
 // produce explicit states with clear messages and the application stays
@@ -69,5 +73,35 @@ describe("wallet connection with failure handling (A-18)", () => {
       expect(r.account.toLowerCase()).toBe(ACCOUNT.toLowerCase());
       expect(r.chainId).toBe(EXPECTED_CHAIN_ID);
     }
+  });
+});
+
+describe("session refresh without prompting (A-50)", () => {
+  const OTHER = "0x2222222222222222222222222222222222222222";
+
+  it("follows the wallet's current account via eth_accounts", async () => {
+    installWallet(({ method }) => {
+      if (method === "eth_accounts") return Promise.resolve([OTHER]);
+      if (method === "eth_requestAccounts") {
+        return Promise.reject(new Error("must not prompt"));
+      }
+      if (method === "eth_chainId") return Promise.resolve("0x7a69");
+      return Promise.reject(new Error(`unexpected method: ${method}`));
+    });
+    const r = await refreshWalletConnection();
+    expect(r.state).toBe("connected");
+    if (r.state === "connected") {
+      expect(r.account.toLowerCase()).toBe(OTHER.toLowerCase());
+    }
+  });
+
+  it("drops to read-only when the wallet reports no permitted account", async () => {
+    installWallet(({ method }) => {
+      if (method === "eth_accounts") return Promise.resolve([]);
+      if (method === "eth_chainId") return Promise.resolve("0x7a69");
+      return Promise.reject(new Error(`unexpected method: ${method}`));
+    });
+    const r = await refreshWalletConnection();
+    expect(r.state).toBe("permission-rejected");
   });
 });

@@ -2,9 +2,10 @@
 
 ## Qué es esta red
 
-Congelación del comportamiento ACTUAL del contrato inteligente
-`contracts/Marketplace.sol` mediante **ejecución real de su bytecode**
-(no de mocks, no de transcripciones). Constituye la cobertura del hueco
+Congelación del comportamiento del contrato inteligente portado
+(`blockchain/contracts/Marketplace.sol`, Solidity 0.8) mediante
+**ejecución real de su bytecode** (no de mocks, no de transcripciones).
+Constituye la cobertura del hueco
 declarado en el reconocimiento: «la ley del mercado» era la única parte
 del sistema sin red de caracterización.
 
@@ -27,25 +28,27 @@ La API es describe/it/assert nativos, compatible con mocha (y con
 `truffle test` si algún día se dispone de él; hoy truffle NO está
 instalado — ver nota de corredor abajo).
 
-## Evidencia previa: el artefacto es el código actual
+## El artefacto del árbitro
 
-`verificar-artefacto.js` compila `Marketplace.sol` con el **solc 0.4.25
-ya instalado** (el mismo compilador que produjo el artefacto, según el
-metadato de `build/contracts/Marketplace.json`) y compara:
-
-- Código ejecutable: **IDÉNTICO** al del artefacto (23848 hex).
-- Difiere solo el hash swarm final de los metadatos (no es código
-  ejecutable; truffle lo regenera con sus propios nombres de fichero).
-
-Por eso el harness despliega el bytecode del ARTEFACTO de producción.
+Desde la Fase 0 (2026-12-02) el contrato de referencia es el portado
+(`blockchain/contracts/Marketplace.sol`, Solidity 0.8 + OpenZeppelin 5).
+Desde la Fase 11 (2026-12-07) su artefacto
+(`blockchain/artifacts/contracts/Marketplace.sol/Marketplace.json`) está
+versionado y es la ÚNICA referencia del harness. El árbol legado
+(`contracts/`, `installed_contracts/`, `migrations/`, `build/`) se retiró
+por decisión del negocio (titular, 2026-12-07). El master on-chain se
+regeneró con el artefacto portado y el árbitro custodia su
+comportamiento (235/235). El artefacto legado y el master histórico
+siguen en el historial git.
 
 ## El harness (`harness.js`)
 
-- **Cero dependencias nuevas** (constitución, Principio IV): usa lo que
-  ya está en `node_modules` como transitivas: `ethereumjs-vm 2.4.0` (la
-  EVM real; ganache de la época está construido sobre ella), 
-  `ethereumjs-tx 1.3.7`, `ethereumjs-abi 0.6.7`, `ethereumjs-util 6.0.0`,
-  `solc 0.4.25`.
+- **Dependencias del árbitro** (declaradas en el `package.json` raíz desde
+  la Fase 11, aprobadas en la spec 022): `ethereumjs-vm 2.4.0` (la EVM
+  real; ganache de la época está construido sobre ella), `ethereumjs-tx
+  1.3.7`, `ethereumjs-account 2.0.5`, `ethereumjs-block 1.7.1`,
+  `ethereumjs-abi 0.6.7`, `ethereumjs-util 6.0.0`, `levelup 1.3.9`,
+  `bignumber.js 8.0.1`.
 - Cuentas deterministas: claves privadas fijas → direcciones fijas
   congelables (`owner`, `admin`, `vendedorA`, `vendedorB`, `comprador`,
   `tercero`). Fondos iniciales: owner 1000 ETH (paga el despliegue),
@@ -113,12 +116,12 @@ Con la decisión §3 de `specs/000-reconocimiento/decisiones-de-diseno-stack.md`
 portado (`blockchain/contracts/Marketplace.sol`, compilado en
 `blockchain/artifacts/`) y el master on-chain se REGENERÓ con esa
 autorización: desde entonces el árbitro custodia el comportamiento del
-contrato portado (235/235 en verde por defecto). El master histórico de
-2026-12-01 y el artefacto congelado (`build/contracts/Marketplace.json`)
-quedan en el historial git; el modo histórico se ejecuta con
-`ARTEFACTO_011=<raíz>/build/contracts/Marketplace.json node test/caracterizacion/run.js`
-(su comparación contra el master actual dará 1 divergencia esperada: el
-gas). Detalle completo: `blockchain/test/portado/CHECKLIST-PORTADO.md`.
+contrato portado (235/235 en verde por defecto). Desde la Fase 11
+(2026-12-07) el artefacto portado está versionado y es la única
+referencia del harness; el modo histórico `ARTEFACTO_011`, el master de
+2026-12-01 y el artefacto `build/contracts/Marketplace.json` quedan en el
+historial git y ya no forman parte del árbol. Detalle completo:
+`blockchain/test/portado/CHECKLIST-PORTADO.md`.
 
 ## Regeneración del 2026-12-03 (refresco de bytecode, sin cambio de conducta)
 
