@@ -202,9 +202,9 @@ async function ejecutarEscenario() {
 
   return {
     descripcion: 'Golden master ON-CHAIN del contrato Marketplace.sol (bytecode real en EVM in-process)',
-    // Regenerado el 2026-12-06: S-04, decisiones A-10 (reparto sin
-    // huérfanos), A-44 (getFees) y A-45 (sin flag en el retiro del vendedor).
-    fechaCongelacion: '2026-12-06',
+    // Regenerado el 2026-12-07: S-09, decisión P12 (retirada de
+    // destroy/destroyAndSend; cambia el gas de despliegue).
+    fechaCongelacion: '2026-12-07',
     cuentas: {
       owner: DIRECCIONES.owner.hex,
       admin: DIRECCIONES.admin.hex,

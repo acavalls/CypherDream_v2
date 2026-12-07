@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BrowserProvider, Contract, JsonRpcSigner, isAddress } from "ethers";
 import { useSession } from "@/session";
+import { usePaused, assertMarketActive } from "@/hooks/usePaused";
 import { createContract, createSignedContract } from "@/lib/contract";
 
 // Staff operations BY IDENTITY (FR-005..FR-008, P13/P24): the pending
@@ -10,6 +11,7 @@ import { createContract, createSignedContract } from "@/lib/contract";
 
 export function usePermissions() {
   const session = useSession();
+  const paused = usePaused();
   const queryClient = useQueryClient();
 
   const query = useQuery<string[]>({
@@ -30,6 +32,7 @@ export function usePermissions() {
   ) {
     return useMutation({
       mutationFn: async (args: TArgs) => {
+        assertMarketActive(paused.state);
         for (const a of args) {
           if (!isAddress(a)) throw new Error(`Invalid address: ${a}`);
         }

@@ -1,4 +1,5 @@
 import { useOwnerFees } from "@/hooks/useOwnerFees";
+import { usePaused } from "@/hooks/usePaused";
 import { formatWeiToEth } from "@/lib/price";
 import { Button } from "@/components/ui/button";
 
@@ -14,6 +15,8 @@ export interface OwnerFeesPanelProps {
 
 export default function OwnerFeesPanel({ canWithdraw }: OwnerFeesPanelProps) {
   const fees = useOwnerFees();
+  const pause = usePaused();
+  const blocked = pause.state !== "active";
 
   return (
     <section className="rounded-lg border p-4">
@@ -46,9 +49,16 @@ export default function OwnerFeesPanel({ canWithdraw }: OwnerFeesPanelProps) {
 
       {canWithdraw ? (
         <div className="mt-3">
+          {blocked ? (
+            <p role="alert" className="mb-2 text-sm text-destructive">
+              {pause.state === "paused"
+                ? "Market paused. Withdrawals are disabled."
+                : "Market status unknown. Withdrawals are disabled."}
+            </p>
+          ) : null}
           <Button
             size="sm"
-            disabled={fees.withdraw.isPending || fees.loading}
+            disabled={fees.withdraw.isPending || fees.loading || blocked}
             onClick={() => fees.withdraw.mutate()}
           >
             {fees.withdraw.isPending

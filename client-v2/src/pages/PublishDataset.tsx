@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useSession } from "@/session";
 import { useRoles } from "@/hooks/useRoles";
 import { useCatalogMutations } from "@/hooks/useCatalogMutations";
+import { usePaused } from "@/hooks/usePaused";
 import { useOutboxSync } from "@/hooks/useOutboxSync";
 import { useDatasetPublishJob } from "@/hooks/useDatasetPublishJob";
 import PublishDatasetForm from "@/components/catalog/PublishDatasetForm";
@@ -21,6 +22,8 @@ export default function PublishDataset() {
   const session = useSession();
   const roles = useRoles();
   const { publish } = useCatalogMutations();
+  const pause = usePaused();
+  const blocked = pause.state !== "active";
   const job = useDatasetPublishJob();
   useOutboxSync();
 
@@ -70,6 +73,13 @@ export default function PublishDataset() {
             </CardDescription>
           </CardHeader>
           <CardContent>
+            {blocked ? (
+              <p role="alert" className="mb-4 text-sm text-destructive">
+                {pause.state === "paused"
+                  ? "Market paused. Publishing on-chain is disabled until the owner unpauses."
+                  : "Market status unknown. Publishing on-chain is disabled."}
+              </p>
+            ) : null}
             {step === "upload" ? (
               <DatasetUploadStep
                 job={job}
@@ -81,7 +91,7 @@ export default function PublishDataset() {
             ) : (
               <>
                 <PublishDatasetForm
-                  busy={publish.isPending}
+                  busy={publish.isPending || blocked}
                   error={publish.error ? publish.error.message : null}
                   defaultDatasetId={datasetId}
                   onSubmit={(value) => publish.mutate(value)}

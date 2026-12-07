@@ -4,7 +4,24 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { IndexedDataset } from "@/lib/catalog-api";
 
+const pause = vi.hoisted(() => ({
+  state: "active" as "active" | "paused" | "unknown",
+}));
+
 vi.mock("@/session", () => ({ useSession: vi.fn() }));
+vi.mock("@/hooks/usePaused", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/hooks/usePaused")>();
+  return {
+    ...actual,
+    usePaused: () => ({
+      state: pause.state,
+      paused: pause.state === "paused",
+      isLoading: false,
+      error: null,
+      refetch: () => {},
+    }),
+  };
+});
 vi.mock("@/lib/contract", () => ({ createSignedContract: vi.fn() }));
 vi.mock("@/lib/purchase", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/purchase")>();
@@ -67,6 +84,7 @@ function configureContract({
 
 beforeEach(() => {
   vi.clearAllMocks();
+  pause.state = "active";
   vi.mocked(useSession).mockReturnValue({
     state: "connected",
     message: null,
@@ -141,6 +159,18 @@ describe("usePurchaseDataset (S-03/A-04/A-02)", () => {
         chain: CHAIN,
       })
     ).rejects.toThrow(/disagree about the dataset owner/);
+    expect(contract.purchaseDataset).not.toHaveBeenCalled();
+  });
+
+  it("refuses to buy while the market is paused (S-09, FR-008)", async () => {
+    const contract = configureContract();
+    pause.state = "paused";
+    const { result } = renderHook(() => usePurchaseDataset(), {
+      wrapper: wrapper(),
+    });
+    await expect(
+      result.current.mutateAsync({ id: ID, index: INDEX, chain: CHAIN })
+    ).rejects.toThrow("Market is paused.");
     expect(contract.purchaseDataset).not.toHaveBeenCalled();
   });
 

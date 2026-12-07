@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { usePaused } from "@/hooks/usePaused";
 import { Button } from "@/components/ui/button";
 import { formatWeiToEth, parseEthToWei } from "@/lib/price";
 
@@ -25,6 +26,8 @@ export default function PriceEditor({
   error,
   onSave,
 }: PriceEditorProps) {
+  const pause = usePaused();
+  const blocked = pause.state !== "active";
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(() => toEth(currentPriceWei));
   const [localError, setLocalError] = useState<string | null>(null);
@@ -52,9 +55,21 @@ export default function PriceEditor({
   if (!editing) {
     return (
       <div>
-        <Button size="sm" variant="outline" disabled={busy} onClick={start}>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={busy || blocked}
+          onClick={start}
+        >
           Edit price
         </Button>
+        {blocked ? (
+          <p role="alert" className="mt-2 text-sm text-destructive">
+            {pause.state === "paused"
+              ? "Market paused. Price updates are disabled."
+              : "Market status unknown. Price updates are disabled."}
+          </p>
+        ) : null}
         {error ? (
           <p role="alert" className="mt-2 text-sm text-destructive">
             {error}
@@ -76,7 +91,7 @@ export default function PriceEditor({
         value={value}
         onChange={(event) => setValue(event.target.value)}
       />
-      <Button type="submit" size="sm" disabled={busy}>
+      <Button type="submit" size="sm" disabled={busy || blocked}>
         Save
       </Button>
       <Button

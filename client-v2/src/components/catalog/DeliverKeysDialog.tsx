@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useDeliverKeys } from "@/hooks/useDeliverKeys";
+import { usePaused } from "@/hooks/usePaused";
 import { Button } from "@/components/ui/button";
 
 // S-05 seller delivery dialog (FR-014, A-14). The seller re-enters the IV
@@ -19,6 +20,8 @@ export default function DeliverKeysDialog({
   delivered,
 }: DeliverKeysDialogProps) {
   const deliver = useDeliverKeys();
+  const pause = usePaused();
+  const blocked = pause.state !== "active";
   const [open, setOpen] = useState(false);
   const [ivHex, setIvHex] = useState("");
   const [keyHex, setKeyHex] = useState("");
@@ -33,18 +36,30 @@ export default function DeliverKeysDialog({
 
   if (!open) {
     return (
-      <Button
-        size="sm"
-        disabled={deliver.isPending}
-        onClick={() => setOpen(true)}
-      >
-        Deliver keys
-      </Button>
+      <div>
+        <Button
+          size="sm"
+          disabled={deliver.isPending || blocked}
+          onClick={() => setOpen(true)}
+        >
+          Deliver keys
+        </Button>
+        {blocked ? (
+          <p role="alert" className="mt-1 text-xs text-destructive">
+            {pause.state === "paused"
+              ? "Market paused. Delivery is disabled."
+              : "Market status unknown. Delivery is disabled."}
+          </p>
+        ) : null}
+      </div>
     );
   }
 
   const canSend =
-    !deliver.isPending && ivHex.trim() !== "" && keyHex.trim() !== "";
+    !deliver.isPending &&
+    !blocked &&
+    ivHex.trim() !== "" &&
+    keyHex.trim() !== "";
 
   return (
     <div
@@ -80,6 +95,13 @@ export default function DeliverKeysDialog({
         value={keyHex}
         onChange={(event) => setKeyHex(event.target.value)}
       />
+      {blocked ? (
+        <p role="alert" className="mt-2 text-sm text-destructive">
+          {pause.state === "paused"
+            ? "Market paused. Delivery is disabled."
+            : "Market status unknown. Delivery is disabled."}
+        </p>
+      ) : null}
       <div className="mt-3 flex gap-2">
         <Button
           size="sm"

@@ -3,11 +3,13 @@ import { useSession } from "@/session";
 import { useRoles } from "@/hooks/useRoles";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useChainClock } from "@/hooks/useChainClock";
+import { usePaused } from "@/hooks/usePaused";
 import AdminPanel from "@/components/admin/AdminPanel";
 import WithdrawalCountdown from "@/components/timing/WithdrawalCountdown";
 import BuyerDatasetList from "@/components/catalog/BuyerDatasetList";
 import SellerSalesList from "@/components/catalog/SellerSalesList";
 import OwnerFeesPanel from "@/components/catalog/OwnerFeesPanel";
+import EmergencyPanel from "@/components/emergency/EmergencyPanel";
 import { useBuyerDatasets } from "@/hooks/useBuyerDatasets";
 import { useSellerSales } from "@/hooks/useSellerSales";
 import { Button } from "@/components/ui/button";
@@ -53,6 +55,8 @@ function VendorView() {
 
 function BuyerView() {
   const session = useSession();
+  const pause = usePaused();
+  const blocked = pause.state !== "active";
   const { requestVendorRole } = usePermissions();
   const purchases = useBuyerDatasets(session.account);
   return (
@@ -66,10 +70,17 @@ function BuyerView() {
         loading={purchases.loading}
         error={purchases.error}
       />
+      {blocked ? (
+        <p role="alert" className="text-sm text-destructive">
+          {pause.state === "paused"
+            ? "Market paused. Role requests are disabled."
+            : "Market status unknown. Role requests are disabled."}
+        </p>
+      ) : null}
       <Button
         size="sm"
         variant="outline"
-        disabled={requestVendorRole.isPending}
+        disabled={requestVendorRole.isPending || blocked}
         onClick={() => requestVendorRole.mutate([])}
       >
         Request vendor status
@@ -139,16 +150,19 @@ export default function Profile() {
       ) : null}
 
       {session.state === "connected" && roles.data ? (
-        roles.data.role === "admin" ? (
-          <div className="mt-6 space-y-6">
-            <AdminPanel />
-            <OwnerFeesPanel canWithdraw={roles.data.owner} />
-          </div>
-        ) : roles.data.role === "vendor" ? (
-          <VendorView />
-        ) : (
-          <BuyerView />
-        )
+        <div className="mt-6 space-y-6">
+          {roles.data.owner ? <EmergencyPanel /> : null}
+          {roles.data.role === "admin" ? (
+            <div className="space-y-6">
+              <AdminPanel />
+              <OwnerFeesPanel canWithdraw={roles.data.owner} />
+            </div>
+          ) : roles.data.role === "vendor" ? (
+            <VendorView />
+          ) : (
+            <BuyerView />
+          )}
+        </div>
       ) : null}
 
       {session.state === "connected" ? <CountdownPreview /> : null}

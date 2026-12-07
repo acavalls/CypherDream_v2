@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "@/session";
+import { usePaused, assertMarketActive } from "@/hooks/usePaused";
 import { createSignedContract } from "@/lib/contract";
 import type { IndexedDataset } from "@/lib/catalog-api";
 import {
@@ -41,6 +42,7 @@ function errorMessage(error: unknown): string {
 
 export function usePurchaseDataset() {
   const session = useSession();
+  const paused = usePaused();
   const queryClient = useQueryClient();
 
   return useMutation<PurchaseResult, Error, PurchaseInput>({
@@ -53,6 +55,7 @@ export function usePurchaseDataset() {
       ) {
         throw new Error("Connect a wallet to buy this dataset.");
       }
+      assertMarketActive(paused.state);
       if (session.account.toLowerCase() === chain.owner.toLowerCase()) {
         throw new Error("You already own this dataset.");
       }

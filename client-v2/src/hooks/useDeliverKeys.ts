@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "@/session";
+import { usePaused, assertMarketActive } from "@/hooks/usePaused";
 import { createSignedContract } from "@/lib/contract";
 import { encryptToPublicKey } from "@/lib/delivery-crypto";
 
@@ -52,6 +53,7 @@ function parseSecret(hex: string, bytes: number, label: string): Uint8Array {
 
 export function useDeliverKeys() {
   const session = useSession();
+  const paused = usePaused();
   const queryClient = useQueryClient();
 
   return useMutation<DeliverKeysResult, Error, DeliverKeysInput>({
@@ -59,6 +61,7 @@ export function useDeliverKeys() {
       if (!session.canWrite || !session.signer) {
         throw new Error("Connect a wallet to deliver these keys.");
       }
+      assertMarketActive(paused.state);
 
       let iv: Uint8Array | undefined;
       let key: Uint8Array | undefined;

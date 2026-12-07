@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "@/session";
+import { usePaused, assertMarketActive } from "@/hooks/usePaused";
 import { createSignedContract } from "@/lib/contract";
 
 // S-04 seller collection: withdrawTransactionBalance for one buyer/deal.
@@ -18,6 +19,7 @@ export interface WithdrawSaleResult {
 
 export function useWithdrawSale() {
   const session = useSession();
+  const paused = usePaused();
   const queryClient = useQueryClient();
 
   return useMutation<WithdrawSaleResult, Error, WithdrawSaleInput>({
@@ -25,6 +27,7 @@ export function useWithdrawSale() {
       if (!session.canWrite || !session.signer) {
         throw new Error("Connect a wallet to collect this sale.");
       }
+      assertMarketActive(paused.state);
       const contract = createSignedContract(session.signer);
       const tx = await contract.withdrawTransactionBalance(buyer, id);
       const receipt = await tx.wait();

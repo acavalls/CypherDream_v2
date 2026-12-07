@@ -9,6 +9,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { usePermissions } from "@/hooks/usePermissions";
+import { usePaused } from "@/hooks/usePaused";
 
 // Administration panel (equivalent to the legacy Admin, Admin.js:120-217,
 // with the BY IDENTITY operations of Phase 1, FR-002..FR-009):
@@ -89,7 +90,11 @@ export default function AdminPanel() {
     removeVendor,
   } = usePermissions();
 
+  const pause = usePaused();
+  const blocked = pause.state !== "active";
+
   const busy =
+    blocked ||
     approveRequest.isPending ||
     rejectRequest.isPending ||
     addAdmin.isPending ||
@@ -98,6 +103,13 @@ export default function AdminPanel() {
 
   return (
     <div className="space-y-4">
+      {blocked ? (
+        <p role="alert" className="text-sm text-destructive">
+          {pause.state === "paused"
+            ? "Market paused. Administration is disabled."
+            : "Market status unknown. Administration is disabled."}
+        </p>
+      ) : null}
       <Card>
         <CardHeader>
           <CardTitle>Vendor requests</CardTitle>

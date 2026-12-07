@@ -132,42 +132,37 @@ describe('c07-emergencia: RN-50 — la pausa congela las mutaciones pero no las 
   });
 });
 
-describe('c07-emergencia: RN-51/A-34 — el freezer de capacidad: destroyAndSend drena TODO', function () {
-  it('CONGELA comportamiento actual (RN-51): destroyAndSend desde una cuenta que no es el propietario revierte', async function () {
+// Decisión P12 (acta 2026-11-18, A-34 CERRADA): la destrucción se retira.
+// Los antiguos 3 casos de drenaje se sustituyen por pruebas de retirada: las
+// funciones no existen (llamarlas revierte) y el balance/custodia permanecen.
+// c07 sigue con 8 casos (5 de pausa arriba + 3 de retirada aquí).
+describe('c07-emergencia: P12 — la destrucción se retira (A-34 CERRADA, A-47 eliminada)', function () {
+  it('CONGELA comportamiento DESTINO (P12): destroyAndSend desde un no-propietario revierte y el contrato conserva su custodia', async function () {
     const m = await base();
     const r = await m.llamar({ de: 'admin', funcion: 'destroyAndSend', tipos: ['address'], args: [DIRECCIONES.admin.hex], timestamp: 8510 });
     assert.strictEqual(r.ok, false);
     assert.strictEqual(BigInt(await m.saldoContrato()) > 0n, true, 'el contrato sigue vivo y con su custodia');
   });
 
-  it('CONGELA comportamiento actual (RN-51/A-34): destroyAndSend transfiere TODO el balance del contrato (incluidas las custodias) a la cuenta designada', async function () {
+  it('CONGELA comportamiento DESTINO (P12): destroyAndSend desde el propietario tampoco drena el balance (el selector no existe)', async function () {
     const m = await base();
-    // Custodia viva de 2 ETH en el contrato + 0 de fees.
-    const antesTercero = await m.saldo('tercero');
     const antesContrato = await m.saldoContrato();
+    const antesTercero = await m.saldo('tercero');
     const r = await m.llamar({ de: 'owner', funcion: 'destroyAndSend', tipos: ['address'], args: [DIRECCIONES.tercero.hex], timestamp: 8500 });
-    assert.strictEqual(r.ok, true);
-    const despuesTercero = await m.saldo('tercero');
-    // selfdestruct no cuesta gas al destinatario: el tercero recibe TODO.
-    assert.strictEqual(
-      BigInt(despuesTercero),
-      BigInt(antesTercero) + BigInt(antesContrato)
-    );
-    // El comprador pierde su custodia sin recuperación posible: el código
-    // ya no existe (getTransactionBalance leería del struct destruido).
-    assert.strictEqual(BigInt(await m.saldoContrato()), 0n);
+    assert.strictEqual(r.ok, false);
+    assert.strictEqual(BigInt(await m.saldoContrato()), BigInt(antesContrato), 'la custodia no se mueve');
+    assert.strictEqual(BigInt(await m.saldo('tercero')), BigInt(antesTercero), 'el tercero no recibe nada');
   });
 
-  it('CONGELA comportamiento actual (A-47): tras la destrucción, TODAS las llamadas «prosperan» como no-ops silenciosos', async function () {
+  it('CONGELA comportamiento DESTINO (P12/A-47): no hay estado post-destrucción ni no-ops silenciosos', async function () {
     const m = await base();
-    // El contrato ya fue destruido por el test anterior: sin código, la
-    // EVM ejecuta una cuenta vacía y devuelve éxito con retorno vacío.
-    const r1 = await m.llamar({ de: 'owner', funcion: 'getWithdrawalPeriod', tipos: [], args: [], timestamp: 8600 });
-    assert.strictEqual(r1.ok, true, 'la lectura prospera (no-op)');
-    assert.strictEqual(r1.retorno.length, 0, 'retorno vacío: no hay código que responda');
-    const r2 = await m.llamar({ de: 'vendedorA', funcion: 'passwordUpload', tipos: ['address', 'bytes32', 'string', 'string'], args: [DIRECCIONES.comprador.hex, X, 'IV=', 'key='], timestamp: 8601 });
-    assert.strictEqual(r2.ok, true, 'la escritura también «prospera» (no-op): nada se guarda');
-    // La custodia no vuelve: el dinero ya se fue con el selfdestruct.
-    assert.strictEqual(BigInt(await m.saldoContrato()), 0n);
+    const r1 = await m.llamar({ de: 'owner', funcion: 'destroy', tipos: [], args: [], timestamp: 8600 });
+    assert.strictEqual(r1.ok, false, 'destroy ya no existe');
+    // El contrato sigue con código: las lecturas responden con valor real.
+    const r2 = await m.leer({ de: 'owner', funcion: 'getWithdrawalPeriod', tipos: [], args: [] });
+    assert.strictEqual(m.uint(r2), '432000');
+    const r3 = await m.leer({ de: 'owner', funcion: 'getDatasetPrice', tipos: ['bytes32'], args: [X] });
+    assert.strictEqual(m.uint(r3), WEI.dosETH);
+    assert.strictEqual(BigInt(await m.saldoContrato()) > 0n, true);
   });
 });

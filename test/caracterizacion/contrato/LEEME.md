@@ -133,3 +133,18 @@ saldo del resto cambia (2 divergencias mecánicas sobre 18 pasos). Con
 autorización del titular (2026-12-03) el master se REGENERÓ con el
 guion de siempre para alinearlo con el bytecode resultante de la
 decisión; fecha de congelación sin cambio (2026-12-03).
+
+## Regeneración del 2026-12-07 (S-09, decisión P12: sin destrucción)
+
+La Fase 9 (S-09) aplica la decisión de negocio **P12** (acta 2026-11-18,
+A-34 CERRADA): se retira `Destructible` y, con él, `destroy`/`destroyAndSend`.
+El contrato deja de ser destructible y su balance no puede drenarse (A-47
+eliminada). El cambio de bytecode altera el **gas de despliegue** que congela el
+master (`pasos[0].gasUsed`); el escenario no invoca ninguna función de
+destrucción, por lo que el flujo, los estados y los saldos no cambian, solo el
+gas. Con P12 como decisión documentada que lo autoriza, el master se REGENERÓ
+con `node test/caracterizacion/contrato/master-contrato/generar.js`; la fecha de
+congelación pasa a **2026-12-07** (`escenario.js` y la aserción de
+`master-contrato.test.js`). Los 3 antiguos casos de destrucción de
+`c07-emergencia.test.js` se sustituyen por pruebas de retirada (c07 sigue con
+8 casos: 5 de pausa + 3 de retirada).

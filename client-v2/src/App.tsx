@@ -9,6 +9,8 @@ import Profile from "./pages/Profile";
 import PublishDataset from "./pages/PublishDataset";
 import MyDatasets from "./pages/MyDatasets";
 import { SessionProvider, useSession } from "./session";
+import { PauseProvider } from "./hooks/usePaused";
+import PausedBanner from "./components/emergency/PausedBanner";
 import { Button } from "./components/ui/button";
 
 // Routes equivalent to the current client (App.js:69-124): Home (/),
@@ -52,18 +54,21 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <SessionProvider>
-        <div className="min-h-screen bg-background text-foreground">
-          <SessionBanner />
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/tutorial" element={<Tutorial />} />
-            <Route path="/marketplace" element={<Marketplace />} />
-            <Route path="/marketplace/:id" element={<DatasetDetail />} />
-            <Route path="/profile" element={<Profile />} />
-            <Route path="/vendor/publish" element={<PublishDataset />} />
-            <Route path="/vendor/datasets" element={<MyDatasets />} />
-          </Routes>
-        </div>
+        <PauseProvider>
+          <div className="min-h-screen bg-background text-foreground">
+            <SessionBanner />
+            <PausedBanner />
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/tutorial" element={<Tutorial />} />
+              <Route path="/marketplace" element={<Marketplace />} />
+              <Route path="/marketplace/:id" element={<DatasetDetail />} />
+              <Route path="/profile" element={<Profile />} />
+              <Route path="/vendor/publish" element={<PublishDataset />} />
+              <Route path="/vendor/datasets" element={<MyDatasets />} />
+            </Routes>
+          </div>
+        </PauseProvider>
       </SessionProvider>
     </QueryClientProvider>
   );

@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { Contract, JsonRpcSigner, TransactionResponse } from "ethers";
 import { useSession } from "@/session";
+import { usePaused, assertMarketActive } from "@/hooks/usePaused";
 import { createSignedContract } from "@/lib/contract";
 import { normalizeDatasetId } from "@/lib/identifier";
 import { parseEthToWei } from "@/lib/price";
@@ -52,12 +53,14 @@ function errorMessage(error: unknown): string {
 
 export function useCatalogMutations() {
   const session = useSession();
+  const paused = usePaused();
   const queryClient = useQueryClient();
 
   function requireSigner(): JsonRpcSigner {
     if (!session.canWrite || !session.signer || !session.account) {
       throw new Error("Connect a wallet to operate on the catalog.");
     }
+    assertMarketActive(paused.state);
     return session.signer;
   }
 

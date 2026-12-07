@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "@/session";
 import { useChainClock } from "@/hooks/useChainClock";
+import { usePaused, assertMarketActive } from "@/hooks/usePaused";
 import { createSignedContract } from "@/lib/contract";
 import { errorMessage } from "@/hooks/useDeliverKeys";
 import { isEmptyCheckpoint, isExpired } from "@/lib/time";
@@ -27,6 +28,7 @@ export interface RecoveryResult {
 export function useRecovery() {
   const session = useSession();
   const clock = useChainClock();
+  const paused = usePaused();
   const queryClient = useQueryClient();
 
   return useMutation<RecoveryResult, Error, RecoveryInput>({
@@ -34,6 +36,7 @@ export function useRecovery() {
       if (!session.canWrite || !session.signer) {
         throw new Error("Connect a wallet to recover the funds.");
       }
+      assertMarketActive(paused.state);
       if (delivered) {
         throw new Error(
           "This dataset was delivered; the funds cannot be recovered."

@@ -3,7 +3,6 @@ pragma solidity ^0.8.24;
 
 import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts/utils/Pausable.sol";
-import "./Destructible.sol";
 
 /*
  * Port of the Marketplace to Solidity 0.8 (contracts/Marketplace.sol,
@@ -20,8 +19,9 @@ import "./Destructible.sol";
  *  - `constructor() public` -> OpenZeppelin 5 base with explicit
  *    owner (Marketplace.sol:39-42).
  *  - `constant` getters -> `view`; `.length--` -> `.pop()`.
- *  - Destructible ported to 0.8 (NOT removed): c07-emergencia.test.js
- *    freezes its behavior (A-34).
+ *  - Destructible REMOVED (S-09, decision P12, act 2026-11-18): the
+ *    contract is no longer destructible and its balance cannot be
+ *    drained (A-34 closed, A-47 eliminated).
  *  - Pausable: pause()/unpause() wrappers over _pause()/_unpause() of
  *    OpenZeppelin 5 (the Paused/Unpaused events change signature; no
  *    frozen test decodes them).
@@ -39,7 +39,7 @@ import "./Destructible.sol";
  *  - New `pendingRequest`; `DataOwnerStatusRequestRemoved` now carries
  *    the resolved address.
  */
-contract Marketplace is Ownable, Destructible, Pausable {
+contract Marketplace is Ownable, Pausable {
 
     // Maps and arrays definition: Permissions.
     mapping (address => bool) private administrators;
@@ -77,7 +77,7 @@ contract Marketplace is Ownable, Destructible, Pausable {
     uint256 fees;
 
     // Constructor definition.
-    constructor() Destructible(msg.sender) Pausable() {
+    constructor() Ownable(msg.sender) Pausable() {
         administrators[msg.sender] = true;
         propietary[msg.sender] = true;
     }
